@@ -23,12 +23,34 @@ export interface NewApiToken extends ApiToken {
   token: string
 }
 
-/** Bon-Drucker: Adresse, an die „Drucken“ die Einkaufsliste schickt, und Breite in Zeichen. */
+/** Symbole für Druck-Apps (wie PrintAppIcon in backend/app/api/integrations.py). */
+export const PRINT_APP_ICONS = [
+  'printer',
+  'label',
+  'receipt',
+  'horse-face',
+  'unicorn',
+  'teddy-bear',
+  'artist-palette',
+  'camera',
+  'memo',
+  'sparkles',
+] as const
+export type PrintAppIcon = (typeof PRINT_APP_ICONS)[number]
+export const MAX_PRINT_APPS = 6
+
+/** Webseite einer Druck-App (z. B. Etiketten), am Display als eigene Seite unter `/apps/1` … */
+export interface PrintApp {
+  name: string
+  url: string
+  icon: PrintAppIcon
+}
+
+/** Bon-Drucker: Adresse, an die „Drucken“ Einkaufsliste und Kalender schickt, Breite in Zeichen. */
 export interface Printer {
   url: string | null
   width: number
-  /** Webseite der Druck-App (Etiketten, eigene Bons), in der Küchenansicht hinter dem Drucker-Symbol. */
-  app_url: string | null
+  apps: PrintApp[]
 }
 
 export const TOKENS_KEY = ['integrations', 'tokens'] as const
@@ -68,4 +90,11 @@ export const useSavePrinter = () =>
 export const usePrintShopping = () =>
   useMutation({
     mutationFn: (lang: string) => api<{ items: number }>('POST', '/shopping/print', { lang }),
+  })
+
+/** Schickt eine Woche des Kalenders an den Bon-Drucker (ohne Eltern-PIN). */
+export const usePrintCalendar = () =>
+  useMutation({
+    mutationFn: ({ offset, lang }: { offset: number; lang: string }) =>
+      api<{ events: number }>('POST', '/calendar/print', { offset, lang }),
   })

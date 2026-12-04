@@ -12,9 +12,12 @@ import MealIcon from '~icons/fluent-emoji-flat/fork-and-knife-with-plate'
 import CartIcon from '~icons/fluent-emoji-flat/shopping-cart'
 import CookIcon from '~icons/fluent-emoji-flat/cook'
 import PawIcon from '~icons/fluent-emoji-flat/paw-prints'
+import PrinterIcon from '~icons/fluent-emoji-flat/printer'
 
 import { useCalendarStatus } from '../api/calendar'
+import { usePrinter } from '../api/integrations'
 import { mealieUrl, useMealie } from '../api/mealie'
+import { APP_ICONS } from '../pages/apps/icons'
 import { childrenOf, useMembers } from '../api/members'
 import { usePhotos } from '../api/photos'
 import { useToday } from '../api/today'
@@ -81,16 +84,21 @@ export function AppShell() {
   // Mealie gibt es, wenn es im Elternbereich eingeschaltet ist.
   const hasMealie = mealieUrl(useMealie().data) !== null
   const onMealie = pathname.startsWith('/mealie')
+  // Druck-Apps (z. B. Etiketten, Pferdekarten): eine mit eigenem Symbol, mehrere als Drucker.
+  const apps = usePrinter().data?.apps ?? []
+  const onApps = pathname.startsWith('/apps')
   // Tier und Belohnungen je nach Einstellung der Kinder (ohne Kinder bleibt das Geschenk).
   const kids = childrenOf(useMembers().data ?? [])
   const hasCompanion = kids.some((kid) => kid.companion_mode !== 'rewards')
   const hasRewards = kids.length === 0 || kids.some((kid) => kid.companion_mode !== 'companion')
   // Nach Leerlauf nur, wenn es auf diesem Gerät eingeschaltet ist (gelesen beim Betreten). Nicht
-  // in Mealie: Tippen im Rahmen merkt die Seite nicht, der Bilderrahmen käme mitten im Kochen.
+  // in Mealie und den Druck-Apps: Tippen im Rahmen merkt die Seite nicht, der Bilderrahmen käme
+  // mitten im Kochen oder Drucken.
   const [idleMinutes] = useState(getFrameIdleMinutes)
   const navigate = useNavigate()
-  useIdleTimeout(hasPhotos && idleMinutes > 0 && !onMealie ? idleMinutes * 60 * 1000 : null, () =>
-    navigate('/frame'),
+  useIdleTimeout(
+    hasPhotos && idleMinutes > 0 && !onMealie && !onApps ? idleMinutes * 60 * 1000 : null,
+    () => navigate('/frame'),
   )
 
   return (
@@ -139,6 +147,16 @@ export function AppShell() {
             label={t('nav.mealie')}
             icon={CookIcon}
             active={onMealie}
+            className="max-sm:hidden"
+          />
+        )}
+        {apps.length > 0 && (
+          // Am Handy ist die Leiste voll; gedruckt wird ohnehin am Display.
+          <NavItem
+            to="/apps"
+            label={apps.length === 1 ? apps[0].name : t('nav.apps')}
+            icon={apps.length === 1 ? APP_ICONS[apps[0].icon] : PrinterIcon}
+            active={onApps}
             className="max-sm:hidden"
           />
         )}

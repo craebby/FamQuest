@@ -8,7 +8,10 @@ import TrashIcon from '~icons/fluent-emoji-flat/wastebasket'
 import CopyIcon from '~icons/lucide/copy'
 
 import {
+  MAX_PRINT_APPS,
   type NewApiToken,
+  PRINT_APP_ICONS,
+  type PrintApp,
   TOKEN_SCOPES,
   type TokenScope,
   useAddApiToken,
@@ -19,6 +22,7 @@ import {
 } from '../../api/integrations'
 import { Alert, Button, Section, TextField } from '../../components/ui'
 import { errorMessage } from '../../errors'
+import { APP_ICONS } from '../apps/icons'
 import { ChoiceTile, Field } from './formParts'
 
 /** Breite des Bons in Zeichen: 32 passt auf 58-mm-Papier, 48 auf 80 mm. */
@@ -47,24 +51,35 @@ function PrinterSettings({ onSaved }: { onSaved: (message: string) => void }) {
   const save = useSavePrinter()
   const [url, setUrl] = useState<string | null>(null)
   const [width, setWidth] = useState<number | null>(null)
-  const [appUrl, setAppUrl] = useState<string | null>(null)
+  const [apps, setApps] = useState<PrintApp[] | null>(null)
   const data = printer.data
   if (!data) return printer.error ? <Alert>{errorMessage(t, printer.error)}</Alert> : null
   const shownUrl = url ?? data.url ?? ''
   const shownWidth = width ?? data.width
-  const shownAppUrl = appUrl ?? data.app_url ?? ''
+  const shownApps = apps ?? data.apps
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
     save.mutate(
-      { url: shownUrl.trim() || null, width: shownWidth, app_url: shownAppUrl.trim() || null },
+      {
+        url: shownUrl.trim() || null,
+        width: shownWidth,
+        // Leere Zeilen (ohne Adresse) fallen weg.
+        apps: shownApps
+          .map((app) => ({
+            ...app,
+            name: app.name.trim() || t('apps.default_name'),
+            url: app.url.trim(),
+          }))
+          .filter((app) => app.url),
+      },
       {
         onSuccess: (saved) => {
           setUrl(null)
           setWidth(null)
-          setAppUrl(null)
+          setApps(null)
           onSaved(
-            saved.url || saved.app_url
+            saved.url || saved.apps.length > 0
               ? t('integrations.printer_saved')
               : t('integrations.printer_removed'),
           )
@@ -109,21 +124,87 @@ function PrinterSettings({ onSaved }: { onSaved: (message: string) => void }) {
           ))}
         </div>
       </Field>
-      <TextField
-        label={t('integrations.app_url')}
-        hint={t('integrations.app_url_hint')}
-        type="url"
-        inputMode="url"
-        placeholder="http://druck.fritz.box:8200"
-        value={shownAppUrl}
-        onChange={(event) => setAppUrl(event.target.value)}
-        maxLength={300}
-        autoComplete="off"
-      />
+      <PrintApps apps={shownApps} onChange={setApps} />
       <Button type="submit" className="self-start" disabled={save.isPending}>
         {t('actions.save')}
       </Button>
     </form>
+  )
+}
+
+/** Druck-Apps: Webseiten, die am Display als eigene Seite eingebettet werden. */
+function PrintApps({ apps, onChange }: { apps: PrintApp[]; onChange: (apps: PrintApp[]) => void }) {
+  const { t } = useTranslation()
+  const change = (index: number, patch: Partial<PrintApp>) =>
+    onChange(apps.map((app, i) => (i === index ? { ...app, ...patch } : app)))
+  return (
+    <Field label={t('apps.settings')}>
+      <p className="-mt-1 text-base text-slate-500">{t('apps.settings_hint')}</p>
+      <ul className="flex flex-col gap-4">
+        {apps.map((app, index) => (
+          <li key={index} className="flex flex-col gap-3 rounded-3xl border-2 border-slate-200 p-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <TextField
+                label={t('apps.name')}
+                value={app.name}
+                maxLength={60}
+                onChange={(event) => change(index, { name: event.target.value })}
+              />
+              <TextField
+                label={t('apps.url')}
+                type="url"
+                inputMode="url"
+                placeholder="http://drucker.fritz.box:8200/"
+                value={app.url}
+                maxLength={300}
+                autoComplete="off"
+                onChange={(event) => change(index, { url: event.target.value })}
+              />
+            </div>
+            <fieldset>
+              <legend className="mb-2 text-lg font-bold text-slate-700">{t('apps.icon')}</legend>
+              <div className="flex flex-wrap gap-2">
+                {PRINT_APP_ICONS.map((icon) => {
+                  const Icon = APP_ICONS[icon]
+                  return (
+                    <label key={icon} className="cursor-pointer">
+                      <input
+                        type="radio"
+                        name={`app-icon-${index}`}
+                        checked={app.icon === icon}
+                        onChange={() => change(index, { icon })}
+                        className="peer sr-only"
+                        aria-label={t(`apps.icons.${icon}`)}
+                      />
+                      <span className="flex size-16 items-center justify-center rounded-2xl border-2 border-slate-200 peer-checked:border-orange-500 peer-checked:bg-orange-50 peer-focus-visible:outline-4 peer-focus-visible:outline-orange-400">
+                        <Icon className="size-10" aria-hidden="true" />
+                      </span>
+                    </label>
+                  )
+                })}
+              </div>
+            </fieldset>
+            <Button
+              variant="secondary"
+              className="self-start"
+              onClick={() => onChange(apps.filter((_, i) => i !== index))}
+            >
+              <TrashIcon className="size-6" aria-hidden="true" />
+              {t('apps.remove')}
+            </Button>
+          </li>
+        ))}
+      </ul>
+      {apps.length < MAX_PRINT_APPS && (
+        <Button
+          variant="secondary"
+          className="self-start"
+          onClick={() => onChange([...apps, { name: '', url: '', icon: 'printer' }])}
+        >
+          {t('apps.add')}
+        </Button>
+      )}
+    </Field>
   )
 }
 

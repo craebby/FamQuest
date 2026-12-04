@@ -1014,7 +1014,7 @@ The picture frame can't tell whether someone is in the room. If the display wake
 ## Integrations (receipt printer, Home Assistant)
 
 Other programs on your home network can read and change parts of FamQuest: a receipt printer prints
-the shopping list, Home Assistant shows what's missing, what's due and what's for dinner, and can
+the shopping list and the calendar week, Home Assistant shows what's missing, what's due and what's for dinner, and can
 add items. Set this up in the parents' area under **Calendar & weather → Integrations**.
 
 ### API keys
@@ -1038,6 +1038,10 @@ add items. Set this up in the parents' area under **Calendar & weather → Integ
 | `POST /api/v1/todos` | add | Add to "To do": `{"title": "Get chicken feed"}` |
 | `POST /api/v1/todos/{id}/done` | add | Tick off a "To do" entry |
 | `GET /api/v1/summary` | read | Today at a glance (see below) |
+| `GET /api/v1/calendar/week` | read | Events of a week (Monday to Sunday) with people as assigned in FamQuest; `?offset=1` next week, `?member=2` only that person (plus family events), `?lang=en` |
+| `GET /api/v1/calendar/receipt` | read | The week as receipt text; `?offset=…`, `?member=…`, `?width=32`, `?format=markup` |
+| `POST /api/v1/calendar/print` | add | Send a week to the receipt printer; `?offset=1` for next week |
+| `GET /api/v1/calendar.ics` | read | Calendar subscription (iCalendar) for calendar apps; `?member=…` for one person. Here the key may also be given as `?key=fq_…` |
 
 The answers of `/api/v1` stay stable across versions; all other addresses under `/api` belong to
 the app itself and may change. All requests are listed with their fields at `/api/docs`.
@@ -1072,7 +1076,8 @@ FamQuest doesn't drive a printer itself. Under **Receipt printer**, enter the ad
 printer app or a webhook (e.g. `http://printer.fritz.box:8090/print`) and the receipt width (32
 characters for 58 mm paper, 48 for 80 mm). The shopping list then shows a **Print** button
 (printer). It needs no parent PIN, appears only with a connection and waits until changes from the
-phone have arrived.
+phone have arrived. The calendar has the same button (**Print week**): it prints the week shown,
+day by day, with times and the people as assigned in FamQuest.
 
 A tap sends a `POST` with JSON to the address:
 
@@ -1098,11 +1103,19 @@ out itself. If the address doesn't answer with a 2xx status, the display says so
 printer app can also fetch the receipt itself whenever you like with a read-only key
 (`GET /api/v1/shopping/receipt`).
 
-If your printer app has its own web page (e.g. for labels), enter it under **Printer app address**
-(e.g. `http://printer.fritz.box:8200`). The kitchen view then shows a printer icon at the top that
-opens the page as a layer over the kitchen; ✕ goes back. If the frame stays empty, "Open in
-browser" opens it directly. If FamQuest runs over HTTPS and the printer app only over `http://`,
-the browser would block it inside the frame; the icon then opens the printer app in its own tab.
+The calendar week arrives the same way with `"kind": "calendar_week"`, `week` (ISO week number),
+`start` (Monday), `text`, `markup` (`# Week 49`, `## Monday, Nov 30`, `- 08:00 Gym (Lena)`,
+`- All day: Trip (Family)`) and `days` with the events and their `people`.
+
+**Print apps:** if your print station has its own web pages (e.g. labels, or horse cards for the
+children), add them under **Print apps**, each with a name, address and symbol (up to six). Each
+gets its own symbol in the navigation bar on the display (several share a printer symbol with a
+choice) and at the top of the kitchen view, and opens **as its own page inside FamQuest**, not in a
+new window: kiosk browsers like Fully Kiosk don't open pop-ups. If the print station needs a key,
+put it into the address if the page supports that (e.g. `https://print.example.com/?key=…`). If
+FamQuest runs over HTTPS and a print app only over `http://`, the browser blocks it inside
+FamQuest; then make the print app reachable over HTTPS as well (e.g. through the same reverse
+proxy) or open FamQuest over `http://` on that device.
 
 ### Home Assistant
 
@@ -1182,6 +1195,44 @@ Expose the script to Alexa (Settings → Voice assistants → Alexa, or `alexa: 
 include_entities`, or Nabu Casa), create a routine with your phrase in the Alexa app and turn on
 the script "Print shopping list" as its action. Without a routine Alexa only starts scripts with
 "Alexa, turn on …".
+
+**Calendar in Home Assistant:** the [Remote Calendar](https://www.home-assistant.io/integrations/remote_calendar/)
+integration (Settings → Devices & services → Add integration → Remote Calendar) subscribes to the
+FamQuest calendar with a read-only key in the address:
+
+```text
+http://famquest.local:8080/api/v1/calendar.ics?key=fq_…
+```
+
+The events carry the people in brackets ("Gym (Lena)") and as categories, family events the
+family's name. With `&member=2` (the person's id, see `members` in `/api/v1/summary`) you get one
+calendar per person, with their events and the family's. Keys in addresses can end up in the logs
+of proxies; use a read-only key here.
+
+**Printing the week:** with a key that may add, a command prints a week; an automation prints the
+new week every Sunday evening:
+
+```yaml
+rest_command:
+  famquest_print_week:
+    url: "http://famquest.local:8080/api/v1/calendar/print?offset={{ offset | default(0) }}"
+    method: post
+    headers:
+      Authorization: !secret famquest_auth
+
+automation:
+  - alias: "Print next week on Sunday evening"
+    triggers:
+      - trigger: time
+        at: "19:00:00"
+    conditions:
+      - condition: time
+        weekday: sun
+    actions:
+      - action: rest_command.famquest_print_week
+        data:
+          offset: 1
+```
 
 What `/api/v1/summary` returns:
 

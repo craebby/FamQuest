@@ -1,4 +1,4 @@
-"""Einkaufsliste an einen Bon-Drucker schicken.
+"""Einkaufsliste und Kalenderwoche an einen Bon-Drucker schicken.
 
 FamQuest druckt nicht selbst: Es schickt die Liste per POST (JSON) an eine Adresse, die die Eltern
 eintragen, z. B. eine kleine Drucker-App oder einen Webhook in Home Assistant. Die Adresse darf im
@@ -9,6 +9,7 @@ import httpx2 as httpx
 from fastapi import status
 from sqlalchemy.orm import Session
 
+from app.calendar_print import PrintWeek, print_week, week_markup, week_text
 from app.errors import ApiError
 from app.logs import logger
 from app.models import Family
@@ -48,11 +49,47 @@ def payload(db: Session, family: Family, lang: str | None = None) -> dict:
     }
 
 
-def send(db: Session, family: Family, lang: str | None = None) -> int:
-    """Schickt die offene Liste an den Drucker; antwortet mit der Zahl der Artikel."""
+def _event(event) -> dict:
+    return {
+        "title": event.title,
+        "all_day": event.all_day,
+        "start": event.start_at.isoformat(),
+        "end": event.end_at.isoformat(),
+        "location": event.location,
+        "people": event.people,
+    }
+
+
+def calendar_payload(db: Session, family: Family, offset: int = 0, lang: str | None = None) -> dict:
+    """Eine Kalenderwoche für den Drucker: fertiger Text, Markup und die Tage zum Gestalten."""
+    lang = language(family, lang)
+    data: PrintWeek = print_week(db, family, offset, lang)
+    return {
+        "kind": "calendar_week",
+        "family": family.name,
+        "date": family_now(family).date().isoformat(),
+        "language": lang,
+        "width": family.print_width,
+        "week": data.number,
+        "start": data.start.isoformat(),
+        "text": week_text(family, data, width=family.print_width, lang=lang),
+        # Wie bei der Einkaufsliste: `# Woche 49`, `## Montag, 30.11.`, `- 08:00 Termin (Lena)`.
+        "markup": week_markup(data, lang=lang),
+        "days": [
+            {
+                "date": day.date.isoformat(),
+                "holidays": day.holidays,
+                "events": [_event(event) for event in day.events],
+            }
+            for day in data.days
+        ],
+        "events": data.count,
+    }
+
+
+def _post(family: Family, body: dict) -> None:
     if not family.print_url:
         raise ApiError(status.HTTP_409_CONFLICT, "print.not_configured")
-    body = payload(db, family, lang)
     try:
         with httpx.Client(timeout=15, transport=transport) as client:
             response = client.post(family.print_url, json=body)
@@ -60,4 +97,21 @@ def send(db: Session, family: Family, lang: str | None = None) -> int:
     except httpx.HTTPError as exc:
         logger.warning("Drucken an %s fehlgeschlagen: %s", family.print_url, exc)
         raise ApiError(status.HTTP_502_BAD_GATEWAY, "print.failed") from exc
+
+
+def send(db: Session, family: Family, lang: str | None = None) -> int:
+    """Schickt die offene Liste an den Drucker; antwortet mit der Zahl der Artikel."""
+    if not family.print_url:
+        raise ApiError(status.HTTP_409_CONFLICT, "print.not_configured")
+    body = payload(db, family, lang)
+    _post(family, body)
     return len(body["items"])
+
+
+def send_calendar(db: Session, family: Family, offset: int = 0, lang: str | None = None) -> int:
+    """Schickt eine Kalenderwoche an den Drucker; antwortet mit der Zahl der Termine."""
+    if not family.print_url:
+        raise ApiError(status.HTTP_409_CONFLICT, "print.not_configured")
+    body = calendar_payload(db, family, offset, lang)
+    _post(family, body)
+    return body["events"]

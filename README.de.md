@@ -1042,7 +1042,7 @@ Fully Kiosk Browser mit Bewegungserkennung), gelten die Kalender-Zeitfenster tro
 ## Schnittstellen (Bon-Drucker, Home Assistant)
 
 Andere Programme im Heimnetz können Teile von FamQuest lesen und ändern: Ein Bon-Drucker druckt die
-Einkaufsliste, Home Assistant zeigt, was fehlt, was fällig ist und was es zum Abendessen gibt, und
+Einkaufsliste und die Kalenderwoche, Home Assistant zeigt, was fehlt, was fällig ist und was es zum Abendessen gibt, und
 kann Artikel eintragen. Eingerichtet wird das im Elternbereich unter **Kalender & Wetter →
 Schnittstellen**.
 
@@ -1068,6 +1068,10 @@ Schnittstellen**.
 | `POST /api/v1/todos` | eintragen | Bei „Zu erledigen“ eintragen: `{"title": "Hühnerfutter holen"}` |
 | `POST /api/v1/todos/{id}/done` | eintragen | Einen Eintrag bei „Zu erledigen“ abhaken |
 | `GET /api/v1/summary` | lesen | Heute auf einen Blick (siehe unten) |
+| `GET /api/v1/calendar/week` | lesen | Termine einer Woche (Montag bis Sonntag) mit den Personen, wie in FamQuest zugeordnet; `?offset=1` nächste Woche, `?member=2` nur diese Person (plus Familientermine), `?lang=en` |
+| `GET /api/v1/calendar/receipt` | lesen | Die Woche als Bon-Text; `?offset=…`, `?member=…`, `?width=32`, `?format=markup` |
+| `POST /api/v1/calendar/print` | eintragen | Eine Woche an den Bon-Drucker schicken; `?offset=1` für die nächste |
+| `GET /api/v1/calendar.ics` | lesen | Kalender-Abo (iCalendar) für Kalender-Programme; `?member=…` für eine Person. Hier darf der Schlüssel auch als `?key=fq_…` in der Adresse stehen |
 
 Die Antworten unter `/api/v1` bleiben über Versionen stabil; alle anderen Adressen unter `/api`
 gehören zur App selbst und können sich ändern. Alle Anfragen mit ihren Feldern stehen unter
@@ -1103,7 +1107,9 @@ FamQuest steuert keinen Drucker selbst. Unter **Bon-Drucker** kommt die Adresse 
 Drucker-App oder eines Webhooks hin (z. B. `http://drucker.fritz.box:8090/print`) und die Breite des
 Bons (32 Zeichen für 58-mm-Papier, 48 für 80 mm). Die Einkaufsliste zeigt dann einen Knopf
 **Drucken** (Drucker). Er braucht keine Eltern-PIN, erscheint nur mit Netz und wartet, bis
-Änderungen vom Handy angekommen sind.
+Änderungen vom Handy angekommen sind. Der Kalender hat denselben Knopf (**Woche drucken**): Er
+druckt die gezeigte Woche Tag für Tag, mit Uhrzeiten und den Personen, wie sie in FamQuest
+zugeordnet sind.
 
 Ein Tipp schickt ein `POST` mit JSON an die Adresse:
 
@@ -1128,12 +1134,19 @@ der Reihenfolge des Laufwegs, `---` am Ende. `items` ist für Apps, die ganz sel
 Drucker-App kann den Bon auch jederzeit selbst abholen, mit einem Schlüssel zum Lesen
 (`GET /api/v1/shopping/receipt`).
 
-Hat die Drucker-App eine eigene Webseite (z. B. für Etiketten), kommt deren Adresse unter
-**Adresse der Druck-App** hin (z. B. `http://druck.fritz.box:8200`). Die Küchenansicht zeigt dann
-oben ein Drucker-Symbol, das die Seite als Ebene über der Küche öffnet; ✕ führt zurück. Bleibt der
-Rahmen leer, öffnet „Im Browser öffnen“ sie direkt. Läuft FamQuest über HTTPS und die Druck-App
-nur über `http://`, würde der Browser sie im Rahmen blockieren; das Symbol öffnet die Druck-App dann
-in einem eigenen Tab.
+Die Kalenderwoche kommt genauso an, mit `"kind": "calendar_week"`, `week` (Kalenderwoche), `start`
+(Montag), `text`, `markup` (`# Woche 49`, `## Montag, 30.11.`, `- 08:00 Turnen (Lena)`,
+`- Ganztägig: Ausflug (Familie)`) und `days` mit den Terminen und ihren `people`.
+
+**Druck-Apps:** Hat deine Druckstation eigene Webseiten (z. B. Etiketten oder Pferdekarten für die
+Kinder), kommen sie unter **Druck-Apps** hin, je mit Name, Adresse und Symbol (bis zu sechs). Jede
+bekommt am Display ein eigenes Symbol in der Navigationsleiste (mehrere teilen sich ein
+Drucker-Symbol mit Auswahl) und oben in der Küchenansicht und öffnet sich **als eigene Seite in
+FamQuest**, nicht in einem neuen Fenster: Kiosk-Browser wie Fully Kiosk öffnen keine Pop-ups.
+Braucht die Druckstation einen Schlüssel, kommt er in die Adresse, wenn die Seite das kann (z. B.
+`https://druck.example.de/?key=…`). Läuft FamQuest über HTTPS und eine Druck-App nur über
+`http://`, blockiert der Browser sie in FamQuest; dann die Druck-App ebenfalls per HTTPS erreichbar
+machen (z. B. über denselben Reverse Proxy) oder FamQuest an diesem Gerät über `http://` öffnen.
 
 ### Home Assistant
 
@@ -1213,6 +1226,45 @@ am Display. Das Skript für Alexa freigeben (Einstellungen → Sprachassistenten
 `alexa: smart_home: filter: include_entities` bzw. Nabu Casa), in der Alexa-App eine Routine mit
 dem Wunschsatz anlegen und als Aktion das Skript „Einkaufsliste drucken“ einschalten. Ohne Routine
 startet Alexa Skripte nur mit „Alexa, schalte … ein“.
+
+**Kalender in Home Assistant:** Die Integration [Remote Calendar](https://www.home-assistant.io/integrations/remote_calendar/)
+(Einstellungen → Geräte & Dienste → Integration hinzufügen → Remote Calendar) abonniert den
+FamQuest-Kalender mit einem Schlüssel zum Lesen in der Adresse:
+
+```text
+http://famquest.local:8080/api/v1/calendar.ics?key=fq_…
+```
+
+Die Termine tragen die Personen in Klammern („Turnen (Lena)“) und als Kategorien,
+Familientermine den Namen der Familie. Mit `&member=2` (die Id der Person, siehe `members` in
+`/api/v1/summary`) gibt es einen Kalender je Person, mit ihren Terminen und denen der Familie.
+Schlüssel in Adressen können in Protokollen von Proxys landen; hier einen Schlüssel nur zum Lesen
+nehmen.
+
+**Woche drucken:** Mit einem Schlüssel zum Eintragen druckt ein Befehl eine Woche; eine
+Automatisierung druckt jeden Sonntagabend die neue Woche:
+
+```yaml
+rest_command:
+  famquest_print_week:
+    url: "http://famquest.local:8080/api/v1/calendar/print?offset={{ offset | default(0) }}"
+    method: post
+    headers:
+      Authorization: !secret famquest_auth
+
+automation:
+  - alias: "Sonntagabend die neue Woche drucken"
+    triggers:
+      - trigger: time
+        at: "19:00:00"
+    conditions:
+      - condition: time
+        weekday: sun
+    actions:
+      - action: rest_command.famquest_print_week
+        data:
+          offset: 1
+```
 
 Was `/api/v1/summary` liefert:
 

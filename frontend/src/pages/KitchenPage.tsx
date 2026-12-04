@@ -5,7 +5,6 @@ import StarIcon from '~icons/fluent-emoji-flat/glowing-star'
 import CartIcon from '~icons/fluent-emoji-flat/shopping-cart'
 import CalendarIcon from '~icons/fluent-emoji-flat/spiral-calendar'
 import CookIcon from '~icons/fluent-emoji-flat/cook'
-import PrinterIcon from '~icons/fluent-emoji-flat/printer'
 
 import { useMe } from '../api/auth'
 import { DEFAULT_FRAME_SETTINGS, useFrameSettings } from '../api/frame'
@@ -18,6 +17,7 @@ import { useNow } from '../useNow'
 import { formatLongDate } from '../weekdays'
 import { ChoresPage } from './ChoresPage'
 import { ShoppingPage } from './ShoppingPage'
+import { APP_ICONS } from './apps/icons'
 import { NewEventToday } from './calendar/NewEventButton'
 import { NightScreen } from './frame/NightScreen'
 import { MealieOverlay } from './mealie/MealieFrame'
@@ -69,8 +69,10 @@ export function KitchenPage() {
   const mealie = mealieUrl(useMealie().data)
   // Bleibt beim Zurückspringen nach Ruhe offen: Wer nach Rezept kocht, tippt selten.
   const [cooking, setCooking] = useState(false)
-  const printApp = usePrinter().data?.app_url ?? null
-  const [printing, setPrinting] = useState(false)
+  // Druck-Apps je mit eigenem Symbol (z. B. Etiketten, Pferdekarten), als Ebene statt Pop-up.
+  const apps = usePrinter().data?.apps ?? []
+  const [printing, setPrinting] = useState<number | null>(null)
+  const printApp = printing === null ? undefined : apps[printing]
   const night =
     settings.night_enabled && isNightTime(now, settings.night_start, settings.night_end, timeZone)
 
@@ -114,21 +116,25 @@ export function KitchenPage() {
               <CookIcon className="size-9" aria-hidden="true" />
             </button>
           )}
-          {printApp && (
-            <button
-              type="button"
-              aria-label={t('integrations.app_open')}
-              title={t('integrations.app_open')}
-              onClick={() =>
-                opensInTab(printApp)
-                  ? window.open(printApp, '_blank', 'noopener')
-                  : setPrinting(true)
-              }
-              className="flex size-14 items-center justify-center rounded-2xl opacity-50 hover:bg-white/80 focus-visible:outline-4 focus-visible:outline-orange-400"
-            >
-              <PrinterIcon className="size-9" aria-hidden="true" />
-            </button>
-          )}
+          {apps.map((app, index) => {
+            const AppIcon = APP_ICONS[app.icon]
+            return (
+              <button
+                key={index}
+                type="button"
+                aria-label={app.name}
+                title={app.name}
+                onClick={() =>
+                  opensInTab(app.url)
+                    ? window.open(app.url, '_blank', 'noopener')
+                    : setPrinting(index)
+                }
+                className="flex size-14 items-center justify-center rounded-2xl opacity-50 hover:bg-white/80 focus-visible:outline-4 focus-visible:outline-orange-400"
+              >
+                <AppIcon className="size-9" aria-hidden="true" />
+              </button>
+            )
+          })}
         </nav>
         {today && (
           <p className="min-w-0 truncate text-xl font-bold text-slate-600">
@@ -178,12 +184,12 @@ export function KitchenPage() {
       </div>
 
       {cooking && mealie && <MealieOverlay src={mealie} onClose={() => setCooking(false)} />}
-      {printing && printApp && (
+      {printApp && (
         <MealieOverlay
-          src={printApp}
-          title={t('integrations.app_title')}
-          closeLabel={t('integrations.app_close')}
-          onClose={() => setPrinting(false)}
+          src={printApp.url}
+          title={printApp.name}
+          closeLabel={t('apps.close', { name: printApp.name })}
+          onClose={() => setPrinting(null)}
         />
       )}
 

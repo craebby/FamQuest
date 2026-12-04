@@ -59,7 +59,8 @@
     "shopping": "Shopping",
     "household": "Household",
     "mealie": "Mealie",
-    "companion": "Pet"
+    "companion": "Pet",
+    "apps": "Print"
   },
   "kitchen": {
     "title": "Kitchen view",
@@ -713,7 +714,10 @@
       "9": "Blueberry",
       "10": "Basil",
       "11": "Tomato"
-    }
+    },
+    "print_label": "Print week",
+    "printed_one": "Sent the week with 1 event.",
+    "printed_other": "Sent the week with {{count}} events."
   },
   "regions": {
     "BW": "Baden-Württemberg",
@@ -1275,12 +1279,7 @@
     "last_used": "last used {{time}}",
     "never_used": "never used",
     "delete": "Delete key “{{name}}”",
-    "delete_confirm": "Really delete",
-    "app_url": "Printer app address",
-    "app_url_hint": "Web page of your printer app, e.g. http://printer.local:8200. The kitchen view then shows a printer icon at the top that opens it (labels, your own receipts). Leave empty for no icon.",
-    "app_title": "Printer app",
-    "app_open": "Open printer app",
-    "app_close": "Close printer app"
+    "delete_confirm": "Really delete"
   },
   "companion": {
     "title": "My pet",
@@ -1392,5 +1391,30 @@
     },
     "hungry": "{{name}} is hungry: go to tasks",
     "hungry_egg": "{{name}} is waiting for you: go to tasks"
+  },
+  "apps": {
+    "title": "Print apps",
+    "close": "Close {{name}}",
+    "blocked": "FamQuest runs over https here, the print app over http, so the browser won’t show it inside FamQuest. Fix: make the print app reachable over https as well, or open FamQuest over http on this device.",
+    "settings": "Print apps",
+    "settings_hint": "Web pages of your print station, e.g. labels or horse cards. Each gets its own symbol in the bar on the display and in the kitchen view and opens as its own page, without a new window (Fully Kiosk doesn’t open pop-ups).",
+    "name": "Name",
+    "url": "Address",
+    "icon": "Symbol",
+    "add": "Add print app",
+    "remove": "Remove",
+    "default_name": "Print app",
+    "icons": {
+      "printer": "Printer",
+      "label": "Label",
+      "receipt": "Receipt",
+      "horse-face": "Horse",
+      "unicorn": "Unicorn",
+      "teddy-bear": "Teddy",
+      "artist-palette": "Painting",
+      "camera": "Photo",
+      "memo": "Note",
+      "sparkles": "Sparkles"
+    }
   }
 }

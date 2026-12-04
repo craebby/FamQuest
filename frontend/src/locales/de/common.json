@@ -59,7 +59,8 @@
     "shopping": "Einkauf",
     "household": "Haushalt",
     "mealie": "Mealie",
-    "companion": "Tier"
+    "companion": "Tier",
+    "apps": "Drucken"
   },
   "kitchen": {
     "title": "Küchenansicht",
@@ -713,7 +714,10 @@
       "9": "Heidelbeere",
       "10": "Basilikum",
       "11": "Tomate"
-    }
+    },
+    "print_label": "Woche drucken",
+    "printed_one": "Woche mit 1 Termin geschickt.",
+    "printed_other": "Woche mit {{count}} Terminen geschickt."
   },
   "regions": {
     "BW": "Baden-Württemberg",
@@ -1275,12 +1279,7 @@
     "last_used": "zuletzt benutzt {{time}}",
     "never_used": "noch nie benutzt",
     "delete": "Schlüssel „{{name}}“ löschen",
-    "delete_confirm": "Wirklich löschen",
-    "app_url": "Adresse der Druck-App",
-    "app_url_hint": "Webseite deiner Drucker-App, z. B. http://druck.fritz.box:8200. Die Küchenansicht zeigt dann oben ein Drucker-Symbol, das sie öffnet (Etiketten, eigene Bons). Leer lassen = kein Symbol.",
-    "app_title": "Druck-App",
-    "app_open": "Druck-App öffnen",
-    "app_close": "Druck-App schließen"
+    "delete_confirm": "Wirklich löschen"
   },
   "companion": {
     "title": "Mein Tier",
@@ -1392,5 +1391,30 @@
     },
     "hungry": "{{name}} hat Hunger: zu den Aufgaben",
     "hungry_egg": "{{name}} wartet auf dich: zu den Aufgaben"
+  },
+  "apps": {
+    "title": "Druck-Apps",
+    "close": "{{name}} schließen",
+    "blocked": "FamQuest läuft hier über https, die Druck-App über http. Deshalb lässt der Browser sie nicht in FamQuest anzeigen. Abhilfe: die Druck-App auch über https erreichbar machen oder FamQuest an diesem Gerät über http öffnen.",
+    "settings": "Druck-Apps",
+    "settings_hint": "Webseiten deiner Druckstation, z. B. Etiketten oder Pferdekarten. Jede bekommt am Display ein eigenes Symbol in der Leiste und in der Küchenansicht und öffnet sich als eigene Seite, ohne neues Fenster (Fully Kiosk öffnet keine Pop-ups).",
+    "name": "Name",
+    "url": "Adresse",
+    "icon": "Symbol",
+    "add": "Druck-App hinzufügen",
+    "remove": "Entfernen",
+    "default_name": "Druck-App",
+    "icons": {
+      "printer": "Drucker",
+      "label": "Etikett",
+      "receipt": "Bon",
+      "horse-face": "Pferd",
+      "unicorn": "Einhorn",
+      "teddy-bear": "Teddy",
+      "artist-palette": "Malen",
+      "camera": "Foto",
+      "memo": "Notiz",
+      "sparkles": "Glitzer"
+    }
   }
 }
