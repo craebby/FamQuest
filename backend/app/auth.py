@@ -7,6 +7,7 @@ from fastapi import Depends, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app import tenancy
 from app.db import get_db
 from app.errors import ApiError
 from app.logs import logger
@@ -70,7 +71,7 @@ def start_session(db: Session, request: Request, response: Response, user: User)
     db.add(auth_session)
     response.set_cookie(
         SESSION_COOKIE,
-        token,
+        tenancy.cookie_value(token),
         max_age=int(SESSION_LIFETIME.total_seconds()),
         httponly=True,
         samesite="lax",
@@ -87,7 +88,8 @@ def end_session(db: Session, response: Response, auth_session: AuthSession) -> N
 
 def current_session(request: Request, db: DbSession) -> AuthSession:
     """Angemeldete Session; bei schreibenden Requests zusätzlich mit CSRF-Prüfung."""
-    token = request.cookies.get(SESSION_COOKIE)
+    # Die Familie davor (f2.…) hat die Middleware schon ausgewertet (app.tenancy).
+    token = tenancy.split_cookie(request.cookies.get(SESSION_COOKIE, ""))[1]
     auth_session = (
         db.scalars(select(AuthSession).where(AuthSession.token_hash == token_hash(token))).first()
         if token

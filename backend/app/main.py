@@ -46,6 +46,7 @@ from app.demo_mode import block_while_resetting, run_resets
 from app.errors import register_error_handlers
 from app.logs import configure_logging
 from app.mealie import run_periodically as run_mealie_sync
+from app.tenancy import FamilyMiddleware
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -79,6 +80,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     register_error_handlers(app)
+    if settings.multi_family:
+        app.add_middleware(FamilyMiddleware)
     if settings.demo_mode:
         app.middleware("http")(block_while_resetting)
 

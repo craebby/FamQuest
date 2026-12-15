@@ -10,8 +10,8 @@ from pathlib import Path
 from fastapi import Request, status
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from app import tenancy
 from app.avatars import read_body
-from app.config import get_settings
 from app.errors import ApiError
 
 # Handyfotos sind oft 5–15 MB groß; der Server verkleinert sie ohnehin.
@@ -89,7 +89,7 @@ def process_photo(data: bytes) -> ProcessedPhoto:
 
 
 def photo_dir() -> Path:
-    return get_settings().upload_dir / "photos"
+    return tenancy.upload_dir() / "photos"
 
 
 def _paths(key: str) -> tuple[Path, Path]:

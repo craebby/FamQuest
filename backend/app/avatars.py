@@ -6,7 +6,7 @@ from pathlib import Path
 from fastapi import Request, status
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from app.config import get_settings
+from app import tenancy
 from app.errors import ApiError
 
 AVATAR_SIZE = 512
@@ -70,7 +70,7 @@ def process_avatar(data: bytes) -> bytes:
 
 
 def image_dir(folder: str) -> Path:
-    return get_settings().upload_dir / folder
+    return tenancy.upload_dir() / folder
 
 
 def store_image(folder: str, data: bytes) -> str:

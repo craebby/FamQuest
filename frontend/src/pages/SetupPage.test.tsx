@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -94,6 +94,34 @@ describe('Setup', () => {
       password: 'sehr-geheim-123',
       pin: '1234',
     })
+  })
+
+  it('richtet mit einem Einladungslink die eingeladene Familie ein', async () => {
+    window.history.replaceState(null, '', '/setup?invite=einladung-123')
+    try {
+      const user = userEvent.setup()
+      const calls = mockApi({
+        'GET /api/setup/status': setupRequired,
+        'POST /api/setup': Response.json(makeMe(), { status: 201 }),
+      })
+      renderApp('/setup')
+
+      await user.type(await screen.findByLabelText('Familienname'), 'Familie Berger')
+      await user.type(screen.getByLabelText('E-Mail'), 'anna@berger.example')
+      await user.type(screen.getByLabelText('Passwort'), 'sehr-geheim-123')
+      await user.type(screen.getByLabelText('Passwort wiederholen'), 'sehr-geheim-123')
+      await user.click(screen.getByRole('button', { name: 'Weiter' }))
+      await enterPin(user, '1234')
+      await enterPin(user, '1234')
+
+      await waitFor(() => expect(calls.some((c) => c.key === 'POST /api/setup')).toBe(true))
+      const setupCall = calls.find((call) => call.key === 'POST /api/setup')
+      expect(setupCall?.body).toMatchObject({ invite: 'einladung-123' })
+      const fetchMock = vi.mocked(fetch)
+      expect(String(fetchMock.mock.calls[0][0])).toContain('/setup/status?invite=einladung-123')
+    } finally {
+      window.history.replaceState(null, '', '/')
+    }
   })
 
   it('verlangt die PIN erneut, wenn die Wiederholung abweicht', async () => {

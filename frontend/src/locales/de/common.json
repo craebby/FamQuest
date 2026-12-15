@@ -393,11 +393,14 @@
       "not_authenticated": "Bitte melde dich an",
       "invalid_credentials": "E-Mail oder Passwort ist falsch",
       "rate_limited": "Zu viele Versuche. Bitte warte ein paar Minuten.",
-      "csrf_failed": "Sicherheitsprüfung fehlgeschlagen. Bitte lade die Seite neu."
+      "csrf_failed": "Sicherheitsprüfung fehlgeschlagen. Bitte lade die Seite neu.",
+      "family_suspended": "Diese Familie ist gesperrt. Bitte wende dich an den Betreiber."
     },
     "setup": {
       "already_done": "Die Einrichtung ist bereits abgeschlossen",
-      "required": "Die App ist noch nicht eingerichtet"
+      "required": "Die App ist noch nicht eingerichtet",
+      "invite_invalid": "Der Einladungslink ist ungültig, abgelaufen oder schon benutzt",
+      "email_taken": "Diese E-Mail-Adresse gehört schon zu einer anderen Familie"
     },
     "pin": {
       "wrong": "Falsche PIN",

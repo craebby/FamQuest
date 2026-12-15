@@ -248,6 +248,7 @@ Manche Familien pflegen alle Termine in einem Kalender und erkennen die Person a
 - Eine zentrale Kontenliste ordnet E-Mail-Adressen den Familien zu. Jede Familie hat ihre eigene Datenbank auf demselben PostgreSQL (harte Trennung); Passwörter, Sessions und alle Daten liegen dort. Die bestehende Datenbank wird die erste Familie, ohne Umkopieren.
 - Je Familie getrennt: Migrationen beim Start, Kalender- und Mealie-Abgleich im Hintergrund, Uploads, API-Schlüssel (der Schlüssel trägt die Familie; bisherige gelten für die erste).
 - Verwaltung nur für den Betreiber (Elternbereich der ersten Familie): Familien sehen, per Einladungslink anlegen (die neue Familie richtet sich selbst ein wie beim ersten Start), sperren. Registrierung bleibt gesperrt.
+- Umsetzung Etappe 1: zentrale Datenbank `<POSTGRES_DB>_central` (Familien, Konten), weitere Familien in `<POSTGRES_DB>_f<Nummer>`; Session-Cookies weiterer Familien beginnen mit `f<Nummer>.`, API-Schlüssel mit `fq<Nummer>_` (ohne Kennung: erste Familie); Uploads unter `uploads/f<Nummer>/`; Migrationen beim Start per `python -m app.cli migrate`; Familien anlegen und sperren vorerst per Kommandozeile (`add-family`, `suspend`), die Verwaltung im Elternbereich folgt in Etappe 2.
 
 ## 3. Setup, Anmeldung und Familienmitglieder
 

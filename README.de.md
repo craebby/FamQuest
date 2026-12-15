@@ -1301,6 +1301,7 @@ Die Konfiguration erfolgt ausschließlich über Umgebungsvariablen in `.env`. Al
 | `PUBLIC_URL` | – | Öffentliche Adresse, z. B. `https://familie.example.com`; legt die Google-Weiterleitungs-URI hinter einem Reverse Proxy fest |
 | `CALENDAR_SYNC_MINUTES` | `5` | Minuten zwischen zwei Kalender-Synchronisationen im Hintergrund; `0` = aus |
 | `MEALIE_SYNC_MINUTES` | `10` | Minuten zwischen zwei Abgleichen mit [Mealie](#mealie) im Hintergrund; `0` = nur von Hand |
+| `MULTI_FAMILY` | `false` | Mehrere Familien unter einer Adresse, siehe [Mehrere Familien](#mehrere-familien) |
 
 Daten liegen in zwei Docker-Volumes: `db-data` (PostgreSQL) und `uploads` (hochgeladene Bilder).
 Wie ihr sie sichert, steht unter [Backup und Restore](#backup-und-restore).
@@ -1394,6 +1395,39 @@ Anfrage; dort daher `client_max_body_size 30m;` setzen (im Nginx Proxy Manager u
 
 Die App muss auf einer eigenen (Sub-)Domain laufen, z. B. `familie.example.com`. Ein Unterpfad wie
 `example.com/familie` wird nicht unterstützt.
+
+## Mehrere Familien
+
+*Neu in 1.7 (in Arbeit).* Eine Installation kann mehrere Familien beherbergen, z. B. die eigene
+und die der Großeltern. Alle nutzen dieselbe Adresse; **das Login entscheidet, welche Familie man
+sieht**. Jede Familie hat ihre eigene Datenbank auf demselben PostgreSQL, ihre eigenen Bilder und
+ihre eigenen API-Schlüssel. Familien sehen nichts voneinander.
+
+Eingeschaltet wird es in der `.env`:
+
+```sh
+MULTI_FAMILY=true
+PUBLIC_URL=https://familie.example.com   # für den Einladungslink
+```
+
+Nach `docker compose up -d` legt die App eine zentrale Datenbank (`<POSTGRES_DB>_central`) mit der
+Liste der Familien und ihrer E-Mail-Adressen an. Die bestehende Familie wird dort die erste, ohne
+dass etwas umkopiert wird; angemeldete Geräte und API-Schlüssel gelten weiter. Ohne
+`MULTI_FAMILY` bleibt alles wie bisher.
+
+Neue Familien legt nur der Betreiber an. Der Befehl gibt einen Einladungslink aus (7 Tage gültig,
+nur einmal nutzbar); wer ihn öffnet, richtet die Familie ein wie beim ersten Start:
+
+```sh
+docker compose exec app python -m app.cli add-family "Familie Muster"
+docker compose exec app python -m app.cli families        # alle Familien
+docker compose exec app python -m app.cli suspend 2       # Familie 2 sperren (unsuspend 2 hebt es auf)
+```
+
+Eine gesperrte Familie kann sich nicht mehr anmelden, ihre Geräte und Schlüssel funktionieren
+nicht mehr (nach spätestens 30 Sekunden). Die erste Familie lässt sich nicht sperren. Jede
+E-Mail-Adresse gehört zu genau einer Familie. Die Verwaltung im Elternbereich und eine
+Datensicherung je Familie folgen; bis dahin sichert `scripts/backup.sh` nur die erste Familie.
 
 ## Öffentliche Demo
 

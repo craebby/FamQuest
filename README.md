@@ -1269,6 +1269,7 @@ described in [`.env.example`](.env.example).
 | `PUBLIC_URL` | – | Public address, e.g. `https://family.example.com`; fixes the Google redirect URI behind a reverse proxy |
 | `CALENDAR_SYNC_MINUTES` | `5` | Minutes between calendar syncs in the background; `0` = off |
 | `MEALIE_SYNC_MINUTES` | `10` | Minutes between [Mealie](#mealie) syncs in the background; `0` = only by hand |
+| `MULTI_FAMILY` | `false` | Several families under one address, see [Several families](#several-families) |
 
 Data lives in two Docker volumes: `db-data` (PostgreSQL) and `uploads` (uploaded images). How to
 back them up is described under [Backup and restore](#backup-and-restore).
@@ -1362,6 +1363,39 @@ set `client_max_body_size 30m;` there (in Nginx Proxy Manager under "Advanced").
 
 The app must run on its own (sub)domain, e.g. `family.example.com`. A sub-path such as
 `example.com/family` is not supported.
+
+## Several families
+
+*New in 1.7 (in progress).* One installation can host several families, e.g. your own and the
+grandparents'. They all use the same address; **the login decides which family you see**. Each
+family has its own database on the same PostgreSQL, its own pictures and its own API keys.
+Families see nothing of each other.
+
+Turn it on in `.env`:
+
+```sh
+MULTI_FAMILY=true
+PUBLIC_URL=https://family.example.com   # for the invitation link
+```
+
+After `docker compose up -d` the app creates a central database (`<POSTGRES_DB>_central`) with the
+list of families and their email addresses. The existing family becomes the first one there,
+without copying anything; signed-in devices and API keys keep working. Without `MULTI_FAMILY`
+everything stays as before.
+
+Only the operator creates new families. The command prints an invitation link (valid for 7 days,
+usable once); whoever opens it sets up the family just like on first start:
+
+```sh
+docker compose exec app python -m app.cli add-family "The Smiths"
+docker compose exec app python -m app.cli families        # all families
+docker compose exec app python -m app.cli suspend 2       # suspend family 2 (unsuspend 2 lifts it)
+```
+
+A suspended family can no longer sign in, and its devices and keys stop working (within 30
+seconds). The first family can't be suspended. Each email address belongs to exactly one family.
+Managing families in the parents' area and backups per family will follow; until then
+`scripts/backup.sh` only backs up the first family.
 
 ## Public demo
 

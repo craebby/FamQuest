@@ -393,11 +393,14 @@
       "not_authenticated": "Please sign in",
       "invalid_credentials": "Email or password is incorrect",
       "rate_limited": "Too many attempts. Please wait a few minutes.",
-      "csrf_failed": "Security check failed. Please reload the page."
+      "csrf_failed": "Security check failed. Please reload the page.",
+      "family_suspended": "This family has been suspended. Please contact the administrator."
     },
     "setup": {
       "already_done": "Setup has already been completed",
-      "required": "The app has not been set up yet"
+      "required": "The app has not been set up yet",
+      "invite_invalid": "This invitation link is invalid, expired or already used",
+      "email_taken": "This email address already belongs to another family"
     },
     "pin": {
       "wrong": "Wrong PIN",
