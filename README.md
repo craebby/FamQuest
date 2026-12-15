@@ -11,12 +11,12 @@ One installation belongs to exactly one family. Everything runs locally in Docke
 services and without external CDNs. The full specification (in German) is in
 [`docs/SPEC.md`](docs/SPEC.md).
 
-> **Status:** version 1.5. Contains the task system (routines, family view, points, rewards,
+> **Status:** version 1.6. Contains the task system (routines, family view, points, rewards,
 > parent checks), Google Calendar, the start page "Today" as a week dashboard with
 > weather, the picture frame with night mode, the meal plan, the shopping list, the household
 > (cleaning plan with a traffic light, "To do"), the kitchen view for a small tablet, recipes with
 > optional Mealie connection and the shopping list as an installable app that works offline in the
-> shop and sorts itself by shop, plus API keys for Home Assistant and a receipt printer. Polish continues in everyday use (see [Roadmap](#roadmap)).
+> shop and sorts itself by shop, plus API keys for Home Assistant and a receipt printer, the pet companion for children and print apps on the display. Polish continues in everyday use (see [Roadmap](#roadmap)).
 
 **Try it without installing:** [demo-en.kaufmann.city](https://demo-en.kaufmann.city/) – tap
 "Open the demo"; the parent PIN is shown on the sign-in page. The sample family resets itself on
@@ -108,7 +108,7 @@ docker compose up -d --build
 ```
 
 `main` always has the latest state. For a fixed version, check out a
-[release](https://github.com/craebby/FamQuest/releases) instead, e.g. `git fetch --tags && git checkout v1.5.0`,
+[release](https://github.com/craebby/FamQuest/releases) instead, e.g. `git fetch --tags && git checkout v1.6.0`,
 then `docker compose up -d --build`.
 
 On macOS, use `sed -i ''` instead of `sed -i`, or simply edit `.env` by hand.
@@ -419,9 +419,11 @@ changed or deleted. The suggestions live in `frontend/src/pools/rewards.ts`.
 
 ## Pet companion
 
-*New on the branch `phase-15-begleiter` (draft).* Each child picks their own pet on the display and
+*New in 1.6.* Each child picks their own pet on the display and
 looks after it by doing their tasks. Everything works with pictures, so children who can't read yet
 understand it too.
+
+![Mia's unicorn as a teen with a cap and a sunflower, below it the tricks it has learned](docs/screenshots/en/companion.png)
 
 - **Pick a pet:** the **paw** in the navigation bar leads to the child's pet (with several children,
   tap the child first). 15 pets to choose from: cat, dog, fox, dragon, unicorn, horse, snow leopard,
@@ -1543,8 +1545,12 @@ a single app image that runs as an unprivileged user.
 
 ## Roadmap
 
-Current state: **1.5** ([releases](https://github.com/craebby/FamQuest/releases)). Versions after
-1.5 are a first plan and may still change.
+Current state: **1.6** ([releases](https://github.com/craebby/FamQuest/releases)). Versions after
+1.6 are a first plan and may still change.
+
+**1.6: released.** The pet companion for children (phase 15 below) and the print module (phase 16
+below): print the calendar week, print apps as their own pages on the display, the calendar for
+Home Assistant.
 
 **1.5: released.** Integrations (phase 14 below): API keys, the shopping list for a receipt
 printer and Home Assistant, and the calendar instead of photos in the picture frame at set times.
@@ -1683,12 +1689,27 @@ in everyday use.
   optionally in between after a number of photos, today only or the next days
 - [ ] 3. Polish in everyday use
 
-**Pet companion (phase 15):** in progress on the branch `phase-15-begleiter`.
+**Pet companion (phase 15):** released with 1.6, polish with the child continues.
 
 - [x] 1. [Pet companion](#pet-companion): pick a pet, food and poop, growing up and tricks,
   accessories for points, pet next to the child in "Tasks", mode and reset in the parents' area
 - [ ] 2. Polish with the child (pet on "Today" and in the kitchen view, celebration at the end of a
   routine block)
+
+**Print module (phase 16):** released with 1.6.
+
+- [x] 1. Print the calendar week (button in the calendar, `POST /api/v1/calendar/print` for Home
+  Assistant), print apps (e.g. labels, horse cards) as their own pages in the navigation bar and
+  the kitchen view instead of pop-ups, the calendar as a subscription (ICS) and as JSON for Home
+  Assistant
+- [ ] 2. Polish in everyday use
+
+**Several families (phase 17):** planned for 1.7.
+
+- [ ] 1. Groundwork: a central list of accounts, the login decides the family, one database per
+  family, background sync, uploads and API keys per family; off by default
+- [ ] 2. Administration: create families with an invitation link, suspend them
+- [ ] 3. Polish: backup per family, test with a second family
 
 **Kitchen view (phase 8):** released with 1.2, polish on the real tablet to follow.
 
@@ -1697,7 +1718,11 @@ in everyday use.
   clock, night mode; plus a "Photo for …" button right at the planned dish in the meal plan
 - [ ] 2. Polish on the real tablet
 
-**1.6: make it your own**
+**1.7: several families**
+
+- Several families on one installation, each with its own login and database (phase 17 above)
+
+**1.8: make it your own**
 
 - Editable templates: families can change, add and remove task templates and reward suggestions
   (stored in the database instead of the code); reworked example templates
@@ -1713,7 +1738,7 @@ in everyday use.
   kitchen view, opened in a frame like Mealie
 - Evening mode: warm, dimmed colours with less blue light, in the same time window as night mode
 
-**1.7: on the go**
+**1.9: on the go**
 
 - Installable web app (PWA) for parents' phones: check tasks, book points and add tasks from
   anywhere (the shopping list as an app comes earlier, see phase 10)

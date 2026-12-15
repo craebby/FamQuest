@@ -95,6 +95,7 @@ TEXT = {
             ("Paket zur Post bringen", "package"),
             ("Glühbirne im Flur wechseln", "light-bulb"),
         ],
+        "pets": [{"species": "unicorn", "name": "Funkel"}, {"species": "dragon", "name": "Fauchi"}],
         "rewards": [
             ("Eis essen gehen", "ice-cream", 60),
             ("15 Minuten Tablet", "mobile-phone", 20),
@@ -293,6 +294,7 @@ TEXT = {
             ("Take the parcel to the post office", "package"),
             ("Change the hallway light bulb", "light-bulb"),
         ],
+        "pets": [{"species": "unicorn", "name": "Sparkle"}, {"species": "dragon", "name": "Puff"}],
         "rewards": [
             ("Go out for ice cream", "ice-cream", 60),
             ("15 minutes of tablet", "mobile-phone", 20),
@@ -679,13 +681,40 @@ class Demo:
                 if task["shared"]:
                     break
 
+    def companions_start(self) -> None:
+        """Mia pflegt ihr Tier schon einen Monat (Teenager), Ben hat seins seit zehn Tagen."""
+        mia = self.ids["mia"]
+        for back in range(30, 10, -1):
+            day = self.today - dt.timedelta(days=back)
+            set_clock(self.at(day, 19).astimezone(dt.UTC))
+            if back == 30:
+                self.call("PUT", f"/members/{mia}/companion", json=self.text["pets"][0])
+            if back in (17, 23):
+                continue  # Auch mal ein Tag ohne Pflege; das Tier nimmt es nicht übel.
+            task = next(t for t in self.call("GET", "/today")["tasks"] if mia in t["member_ids"])
+            self.call(
+                "PUT",
+                f"/today/tasks/{task['id']}/members/{mia}",
+                204,
+                params={"date": day.isoformat()},
+            )
+
+    def companions_dress(self) -> None:
+        for member, items in (("mia", ("billed_cap", "sunflower")), ("ben", ("balloon",))):
+            for item in items:
+                self.call("POST", f"/members/{self.ids[member]}/companion/items/{item}", 201)
+
     def history(self) -> None:
         """Die letzten Tage fast vollständig erledigt, heute die ersten Schritte des Morgens."""
+        self.companions_start()
         for back in range(10, 0, -1):
             day = self.today - dt.timedelta(days=back)
             set_clock(self.at(day, 20, 30).astimezone(dt.UTC))
+            if back == 10:
+                self.call("PUT", f"/members/{self.ids['ben']}/companion", json=self.text["pets"][1])
             self.complete_day(day, 0.85)
         set_clock(self.now)
+        self.companions_dress()
         # Ältere Hausaufgaben sind geprüft, die von gestern wartet noch.
         pending = self.call("GET", "/approvals")
         for completion in pending[:-1]:

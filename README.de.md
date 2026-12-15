@@ -10,12 +10,12 @@ Self-hosted, zweisprachige (Deutsch/Englisch) Familien-App für ein Touchscreen-
 Eine Installation gehört genau einer Familie. Alles läuft lokal in Docker, ohne Cloud-Dienste und
 ohne externe CDNs. Die vollständige Spezifikation steht in [`docs/SPEC.md`](docs/SPEC.md).
 
-> **Status:** Version 1.5. Enthält das Aufgabensystem (Routinen, Familienansicht, Punkte,
+> **Status:** Version 1.6. Enthält das Aufgabensystem (Routinen, Familienansicht, Punkte,
 > Belohnungen, Kontrolle durch die Eltern), den Google Kalender, die Startseite „Heute“
 > als Wochen-Dashboard mit Wetter, den Bilderrahmen mit Nachtmodus, den Essensplan, die
 > Einkaufsliste, den Haushalt (Putzplan mit Ampel, „Zu erledigen“), die Küchenansicht fürs
 > kleine Tablet, Rezepte mit optionaler Mealie-Anbindung und die Einkaufsliste als installierbare
-> App, die im Laden auch ohne Netz funktioniert und sich nach Läden sortiert, dazu API-Schlüssel für Home Assistant und einen Bon-Drucker. Der Feinschliff läuft im Alltag weiter (siehe [Roadmap](#roadmap)).
+> App, die im Laden auch ohne Netz funktioniert und sich nach Läden sortiert, dazu API-Schlüssel für Home Assistant und einen Bon-Drucker, das Begleiter-Tier für Kinder und Druck-Apps am Display. Der Feinschliff läuft im Alltag weiter (siehe [Roadmap](#roadmap)).
 
 **Ausprobieren ohne Installation:** [demo-de.kaufmann.city](https://demo-de.kaufmann.city/) –
 „Demo öffnen“ antippen, die Eltern-PIN steht auf der Anmeldeseite. Die Beispielfamilie setzt sich
@@ -110,7 +110,7 @@ docker compose up -d --build
 ```
 
 `main` hat immer den neuesten Stand. Für eine feste Version stattdessen ein
-[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v1.5.0`,
+[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v1.6.0`,
 danach `docker compose up -d --build`.
 
 Unter macOS `sed -i ''` statt `sed -i` verwenden oder die `.env` einfach von Hand bearbeiten.
@@ -426,9 +426,11 @@ später geändert oder gelöscht wird. Die Vorschläge stehen in `frontend/src/p
 
 ## Begleiter-Tier
 
-*Neu auf dem Branch `phase-15-begleiter` (Entwurf).* Jedes Kind sucht sich am Display ein eigenes
+*Neu in 1.6.* Jedes Kind sucht sich am Display ein eigenes
 Tier aus und versorgt es, indem es seine Aufgaben erledigt. Alles funktioniert über Bilder, also
 auch für Kinder, die noch nicht lesen.
+
+![Mias Einhorn als Teenager mit Mütze und Sonnenblume, darunter die gelernten Kunststücke](docs/screenshots/de/companion.png)
 
 - **Tier aussuchen:** Die **Pfote** in der Navigationsleiste führt zum Tier des Kindes (bei mehreren
   Kindern erst das Kind antippen). Zur Wahl stehen 15 Tiere: Katze, Hund, Fuchs, Drache, Einhorn,
@@ -1582,8 +1584,12 @@ einziges App-Image, das als unprivilegierter Benutzer läuft.
 
 ## Roadmap
 
-Aktueller Stand: **1.5** ([Releases](https://github.com/craebby/FamQuest/releases)). Die Versionen
-nach 1.5 sind ein erster Plan und können sich noch ändern.
+Aktueller Stand: **1.6** ([Releases](https://github.com/craebby/FamQuest/releases)). Die Versionen
+nach 1.6 sind ein erster Plan und können sich noch ändern.
+
+**1.6: veröffentlicht.** Das Begleiter-Tier für Kinder (Phase 15 unten) und das Druckmodul (Phase
+16 unten): die Kalenderwoche drucken, Druck-Apps als eigene Seiten am Display, der Kalender für
+Home Assistant.
 
 **1.5: veröffentlicht.** Schnittstellen (Phase 14 unten): API-Schlüssel, die Einkaufsliste für
 einen Bon-Drucker und Home Assistant und der Kalender statt Fotos im Bilderrahmen zu festen Zeiten.
@@ -1726,13 +1732,27 @@ Feinschliff läuft im Alltag weiter.
   Wunsch zwischendurch nach einigen Fotos, nur heute oder die nächsten Tage
 - [ ] 3. Feinschliff im Alltag
 
-**Begleiter-Tier (Phase 15):** in Arbeit auf dem Branch `phase-15-begleiter`.
+**Begleiter-Tier (Phase 15):** veröffentlicht mit 1.6, der Feinschliff mit dem Kind läuft weiter.
 
 - [x] 1. [Begleiter-Tier](#begleiter-tier): Tier aussuchen, Futter und Häufchen, Wachsen und
   Kunststücke, Zubehör für Punkte, Tier neben dem Kind unter „Aufgaben“, Modus und Zurücksetzen im
   Elternbereich
 - [ ] 2. Feinschliff mit dem Kind (Tier auf „Heute“ und in der Küchenansicht, Feier am Ende eines
   Routinenblocks)
+
+**Druckmodul (Phase 16):** veröffentlicht mit 1.6.
+
+- [x] 1. Kalenderwoche drucken (Knopf im Kalender, `POST /api/v1/calendar/print` für Home
+  Assistant), Druck-Apps (z. B. Etiketten, Pferdekarten) als eigene Seiten in der Leiste und der
+  Küchenansicht statt Pop-ups, der Kalender als Abo (ICS) und als JSON für Home Assistant
+- [ ] 2. Feinschliff im Alltag
+
+**Mehrere Familien (Phase 17):** geplant für 1.7.
+
+- [ ] 1. Unterbau: zentrale Kontenliste, das Login entscheidet die Familie, eine Datenbank je
+  Familie, Hintergrundabgleich, Uploads und API-Schlüssel je Familie; ohne Einstellung aus
+- [ ] 2. Verwaltung: Familien per Einladungslink anlegen, sperren
+- [ ] 3. Feinschliff: Datensicherung je Familie, Test mit einer zweiten Familie
 
 **Küchenansicht (Phase 8):** veröffentlicht mit 1.2, Feinschliff am echten Tablet folgt.
 
@@ -1741,7 +1761,12 @@ Feinschliff läuft im Alltag weiter.
   Uhr, Nachtmodus; dazu im Essensplan der Knopf „Foto für …“ direkt beim geplanten Gericht
 - [ ] 2. Feinschliff am echten Tablet
 
-**1.6: Anpassen**
+**1.7: Mehrere Familien**
+
+- Mehrere Familien auf einer Installation, jede mit eigenem Login und eigener Datenbank (Phase 17
+  oben)
+
+**1.8: Anpassen**
 
 - Vorlagen bearbeiten: Familien können Aufgaben-Vorlagen und Belohnungs-Vorschläge ändern,
   ergänzen und entfernen (in der Datenbank statt im Code); überarbeitete Beispiel-Vorlagen
@@ -1756,7 +1781,7 @@ Feinschliff läuft im Alltag weiter.
   der Küchenansicht, geöffnet im Rahmen wie Mealie
 - Abendmodus: warme, gedimmte Farben mit weniger Blaulicht, im selben Zeitfenster wie der Nachtmodus
 
-**1.7: Unterwegs**
+**1.9: Unterwegs**
 
 - Installierbare Web-App (PWA) fürs Smartphone der Eltern: Aufgaben prüfen, Punkte buchen und
   Aufgaben anlegen von unterwegs (die Einkaufsliste als App kommt vorher, siehe Phase 10)

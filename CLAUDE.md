@@ -189,7 +189,7 @@ Branch `phase-9-rezepte`.
 
 ## Etappen (Phase 10: Einkaufsliste als App)
 
-Entschieden: Aus „Unterwegs“ (jetzt 1.7) wird nur die Einkaufsliste vorgezogen. Eigene Adresse `/shop`
+Entschieden: Aus „Unterwegs“ (jetzt 1.9) wird nur die Einkaufsliste vorgezogen. Eigene Adresse `/shop`
 ohne Navigationsleiste, installierbar (PWA), im Laden ohne Netz: Abhaken, Eintragen, Entfernen
 landen in einer Warteschlange und werden mit Netz der Reihe nach gesendet. Gearbeitet wird auf dem
 Branch `phase-10-pwa` (abgezweigt von `phase-9-rezepte`).
@@ -265,6 +265,31 @@ wird auf dem Branch `phase-15-begleiter` (abgezweigt von `main` nach 1.5.0).
 1. Begleiter-Tier: Aussuchen, Futter und Häufchen, Wachstum und Kunststücke, Zubehör, Tier in
    „Aufgaben“, Modus und Zurücksetzen im Elternbereich
 2. Feinschliff mit dem Kind (Tier auf „Heute“ und in der Küchenansicht, Feier am Blockende)
+
+## Etappen (Phase 16: Druckmodul)
+
+Entschieden: Die Kalenderwoche geht wie die Einkaufsliste an den Bon-Drucker (Knopf im Kalender,
+ohne PIN) und lässt sich aus Home Assistant drucken; Druck-Apps (bis zu sechs, Name, Adresse,
+Symbol) öffnen sich als eigene Seite eingebettet, nie als Pop-up (Fully Kiosk öffnet keine); der
+Kalender geht als ICS-Abo („Remote Calendar“, Schlüssel als `?key=`) und als JSON an Home
+Assistant. Mit Phase 15 als Version 1.6.0 veröffentlicht. Gearbeitet wurde auf dem Branch
+`phase-16-druck` (abgezweigt von `phase-15-begleiter`).
+
+1. Druckmodul: Woche drucken, Druck-Apps als eigene Seiten, Kalender für Home Assistant
+2. Feinschliff im Alltag
+
+## Etappen (Phase 17: Mehrere Familien)
+
+Entschieden: Mehrere Familien auf einer Installation unter derselben Adresse, das Login entscheidet
+die Familie; zentrale Kontenliste (E-Mail → Familie), je Familie eine eigene Datenbank; die
+bestehende Datenbank wird die erste Familie; ohne `MULTI_FAMILY=true` alles wie bisher; neue
+Familien legt nur der Betreiber an, per Einladungslink. Geplant als 1.7; „Anpassen“ wird 1.8,
+„Unterwegs“ 1.9. Gearbeitet wird auf dem Branch `phase-17-familien` (abgezweigt von `main` nach 1.6.0).
+
+1. Unterbau: Kontenliste, Login wählt die Familie, Datenbank, Migrationen, Hintergrundabgleich,
+   Uploads und API-Schlüssel je Familie
+2. Verwaltung: Familien per Einladungslink anlegen, sperren
+3. Feinschliff: Datensicherung je Familie, Test mit einer zweiten Familie
 
 ## Befehle
 

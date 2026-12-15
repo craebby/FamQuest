@@ -100,6 +100,7 @@ test('Display', async ({ page }) => {
   await shoot(page, 'household', '/household', DISPLAY)
   await shoot(page, 'recipes', '/meals/recipes', DISPLAY)
   await shoot(page, 'rewards', `/rewards/${await memberId(page, 'Mia')}`, DISPLAY)
+  await shoot(page, 'companion', `/companion/${await memberId(page, 'Mia')}`, DISPLAY)
   await shoot(page, 'frame', '/frame', DISPLAY, {
     jpeg: true,
     prepare: async () => {

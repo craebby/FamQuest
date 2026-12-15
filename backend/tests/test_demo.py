@@ -42,6 +42,15 @@ def test_demo_family(client, restore_clock, lang):
     assert sorted(share["count"] for share in chores["shares"]) == [2, 5, 6]
     assert [todo["done"] for todo in chores["todos"]] == [False, False]
 
+    pets = {c["member_id"]: c for c in client.get("/api/companions").json()["companions"]}
+    mia, ben = (pets[m["id"]] for m in client.get("/api/members").json()[:2])
+    assert (mia["species"], mia["stage"], mia["equipped"]) == (
+        "unicorn",
+        "teen",
+        {"head": "billed_cap", "place": "sunflower"},
+    )
+    assert (ben["species"], ben["stage"], ben["equipped"]) == ("dragon", "baby", {"toy": "balloon"})
+
     assert client.get("/api/weather").json()["current"]["temperature"] == 14
     client.post(
         "/api/parent/unlock", json={"pin": demo.PIN}, headers={"X-CSRF-Token": login["csrf_token"]}
