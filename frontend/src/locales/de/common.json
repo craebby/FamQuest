@@ -538,6 +538,11 @@
       "already_owned": "Das gehört dem Tier schon",
       "insufficient_points": "Dafür reichen die Punkte noch nicht",
       "not_owned": "Dieses Zubehör ist noch nicht gekauft"
+    },
+    "families": {
+      "not_found": "Diese Familie gibt es nicht",
+      "already_set_up": "Diese Familie ist schon eingerichtet",
+      "first_not_suspendable": "Die erste Familie lässt sich nicht sperren"
     }
   },
   "rewards": {
@@ -1419,5 +1424,25 @@
       "memo": "Notiz",
       "sparkles": "Glitzer"
     }
+  },
+  "families": {
+    "section": "Familien",
+    "hint": "Mehrere Familien nutzen diese Installation unter derselben Adresse; das Login entscheidet, welche Familie man sieht. Neue Familien richten sich mit einem Einladungslink selbst ein.",
+    "yours": "(deine)",
+    "status_active_one": "Eingerichtet · {{count}} Konto",
+    "status_active_other": "Eingerichtet · {{count}} Konten",
+    "status_invited": "Wartet auf Einrichtung · Link gültig bis {{date}}",
+    "status_expired": "Wartet auf Einrichtung · Link abgelaufen",
+    "status_suspended": "Gesperrt: niemand kann sich anmelden",
+    "new_link": "Neuer Link",
+    "suspend": "Sperren",
+    "suspend_confirm": "{{name}} sperren",
+    "unsuspend": "Entsperren",
+    "name": "Name der neuen Familie",
+    "name_placeholder": "z. B. Familie Muster",
+    "create": "Familie anlegen",
+    "creating": "Wird angelegt …",
+    "invite_ready": "Einladungslink für {{name}}",
+    "invite_hint": "Gültig 7 Tage und nur einmal. Wer ihn öffnet, richtet die Familie ein wie beim ersten Start. Am besten in einem privaten Fenster öffnen, sonst endet deine Anmeldung in diesem Browser."
   }
 }

@@ -1383,8 +1383,11 @@ list of families and their email addresses. The existing family becomes the firs
 without copying anything; signed-in devices and API keys keep working. Without `MULTI_FAMILY`
 everything stays as before.
 
-Only the operator creates new families. The command prints an invitation link (valid for 7 days,
-usable once); whoever opens it sets up the family just like on first start:
+Only the operator, i.e. the admin of the first family, creates new families: in the parents' area
+under **Settings → Families**. It shows for each family whether it is set up, waiting or
+suspended. "Create family" makes an invitation link (valid for 7 days, usable once). Whoever opens
+it sets up the family just like on first start. If the link has expired, make a new one.
+"Suspend" asks once more. The same works on the command line:
 
 ```sh
 docker compose exec app python -m app.cli add-family "The Smiths"
@@ -1394,8 +1397,7 @@ docker compose exec app python -m app.cli suspend 2       # suspend family 2 (un
 
 A suspended family can no longer sign in, and its devices and keys stop working (within 30
 seconds). The first family can't be suspended. Each email address belongs to exactly one family.
-Managing families in the parents' area and backups per family will follow; until then
-`scripts/backup.sh` only backs up the first family.
+Backups per family will follow; until then `scripts/backup.sh` only backs up the first family.
 
 ## Public demo
 

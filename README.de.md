@@ -1415,8 +1415,11 @@ Liste der Familien und ihrer E-Mail-Adressen an. Die bestehende Familie wird dor
 dass etwas umkopiert wird; angemeldete Geräte und API-Schlüssel gelten weiter. Ohne
 `MULTI_FAMILY` bleibt alles wie bisher.
 
-Neue Familien legt nur der Betreiber an. Der Befehl gibt einen Einladungslink aus (7 Tage gültig,
-nur einmal nutzbar); wer ihn öffnet, richtet die Familie ein wie beim ersten Start:
+Neue Familien legt nur der Betreiber an, also der Admin der ersten Familie: im Elternbereich unter
+**Einstellungen → Familien**. Dort steht für jede Familie, ob sie eingerichtet ist, wartet oder
+gesperrt ist. „Familie anlegen“ erzeugt einen Einladungslink (7 Tage gültig, nur einmal nutzbar).
+Wer ihn öffnet, richtet die Familie ein wie beim ersten Start. Ist der Link abgelaufen, gibt es
+einen neuen. „Sperren“ fragt einmal nach. Dasselbe geht auf der Kommandozeile:
 
 ```sh
 docker compose exec app python -m app.cli add-family "Familie Muster"
@@ -1426,8 +1429,8 @@ docker compose exec app python -m app.cli suspend 2       # Familie 2 sperren (u
 
 Eine gesperrte Familie kann sich nicht mehr anmelden, ihre Geräte und Schlüssel funktionieren
 nicht mehr (nach spätestens 30 Sekunden). Die erste Familie lässt sich nicht sperren. Jede
-E-Mail-Adresse gehört zu genau einer Familie. Die Verwaltung im Elternbereich und eine
-Datensicherung je Familie folgen; bis dahin sichert `scripts/backup.sh` nur die erste Familie.
+E-Mail-Adresse gehört zu genau einer Familie. Eine Datensicherung je Familie folgt; bis dahin
+sichert `scripts/backup.sh` nur die erste Familie.
 
 ## Öffentliche Demo
 

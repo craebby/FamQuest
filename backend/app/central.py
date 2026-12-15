@@ -165,3 +165,45 @@ def use_invite(family_id: int) -> None:
             row.invite_hash = None
             row.invite_expires_at = None
             db.commit()
+
+
+@dataclass(frozen=True)
+class FamilyOverview:
+    id: int
+    name: str
+    suspended: bool
+    created_at: dt.datetime
+    accounts: int
+    # Offene Einladung: gültig bis (None = keine oder abgelaufen).
+    invite_expires_at: dt.datetime | None
+
+
+def overview() -> list[FamilyOverview]:
+    """Alle Familien für die Verwaltung, mit Zahl der Konten und offener Einladung."""
+    accounts = (
+        select(Account.family_id, func.count().label("count"))
+        .group_by(Account.family_id)
+        .subquery()
+    )
+    query = (
+        select(CentralFamily, func.coalesce(accounts.c.count, 0))
+        .outerjoin(accounts, accounts.c.family_id == CentralFamily.id)
+        .order_by(CentralFamily.id)
+    )
+    now = dt.datetime.now(dt.UTC)
+    with central_session() as db:
+        return [
+            FamilyOverview(
+                id=row.id,
+                name=row.name,
+                suspended=row.suspended,
+                created_at=row.created_at,
+                accounts=count,
+                invite_expires_at=(
+                    row.invite_expires_at
+                    if row.invite_hash and row.invite_expires_at and row.invite_expires_at > now
+                    else None
+                ),
+            )
+            for row, count in db.execute(query)
+        ]

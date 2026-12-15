@@ -20,6 +20,7 @@ from app.api import (
     demo,
     event_symbols,
     external,
+    family_admin,
     frame,
     health,
     home,
@@ -116,6 +117,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         integrations,
         external,
         companions,
+        family_admin,
     ):
         api.include_router(module.router)
     app.include_router(api)

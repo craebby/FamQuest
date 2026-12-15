@@ -267,3 +267,85 @@ def test_single_family_ignores_invites(client, admin):
     assert client.get("/api/setup/status", params={"invite": "x"}).status_code == 404
     assert client.get("/api/setup/status").json()["setup_required"] is False
     assert cli(["add-family", "Nein"]) == 1
+
+
+# --- Verwaltung im Elternbereich (Etappe 2) ----------------------------------------------
+
+
+def test_only_the_operator_manages_families(multi, second, first):
+    first_client, first_me = first
+    assert first_me["operator"] is True
+    # Erst nach der Eltern-PIN.
+    assert first_client.get("/api/families").json()["code"] == "parent.locked"
+    unlock(first_client, first_me)
+    names = [f["name"] for f in first_client.get("/api/families").json()]
+    assert names == ["Familie Test", "Familie Berger"]
+
+    client, me = second
+    assert me["operator"] is False
+    unlock(client, me)
+    assert client.get("/api/families").status_code == 404
+
+
+def test_operator_flag_off_without_multi_family(client, parent):
+    assert client.get("/api/auth/me").json()["operator"] is False
+    assert client.get("/api/families").status_code == 404
+
+
+def test_create_family_and_set_it_up(multi, first):
+    client, me = first
+    unlock(client, me)
+    response = client.post("/api/families", json={"name": "Familie Kurz"}, headers=csrf(me))
+    assert response.status_code == 201, response.text
+    created = response.json()
+    family = created["family"]
+    assert (family["id"], family["accounts"], family["first"]) == (2, 0, False)
+    assert family["invite_expires_at"] is not None
+    invite = created["invite_path"].removeprefix("/setup?invite=")
+
+    with TestClient(multi) as other:
+        run_setup(other, **BERGER, invite=invite)
+    listed = {f["id"]: f for f in client.get("/api/families").json()}
+    assert listed[2]["accounts"] == 1
+    assert listed[2]["invite_expires_at"] is None
+    assert listed[2]["name"] == "Familie Berger"
+    assert listed[1]["first"] is True
+
+
+def test_renew_invite(multi, first):
+    client, me = first
+    unlock(client, me)
+    old = client.post("/api/families", json={"name": "Neu"}, headers=csrf(me)).json()
+    renewed = client.post("/api/families/2/invite", headers=csrf(me))
+    assert renewed.status_code == 200, renewed.text
+    new = renewed.json()["invite_path"]
+    assert new != old["invite_path"]
+    with TestClient(multi) as other:
+        assert other.get(f"/api/setup/status?{old['invite_path'].split('?')[1]}").status_code == 404
+        assert other.get(f"/api/setup/status?{new.split('?')[1]}").status_code == 200
+
+    # Eingerichtete Familien brauchen keinen Link mehr, unbekannte gibt es nicht.
+    assert client.post("/api/families/1/invite", headers=csrf(me)).json()["code"] == (
+        "families.already_set_up"
+    )
+    assert client.post("/api/families/9/invite", headers=csrf(me)).status_code == 404
+
+
+def test_suspend_from_parents_area(multi, second, first):
+    first_client, first_me = first
+    unlock(first_client, first_me)
+    response = first_client.put(
+        "/api/families/2/suspended", json={"suspended": True}, headers=csrf(first_me)
+    )
+    assert response.json()["suspended"] is True
+    assert second[0].get("/api/auth/me").json()["code"] == "auth.family_suspended"
+
+    response = first_client.put(
+        "/api/families/1/suspended", json={"suspended": True}, headers=csrf(first_me)
+    )
+    assert response.json()["code"] == "families.first_not_suspendable"
+    response = first_client.put(
+        "/api/families/2/suspended", json={"suspended": False}, headers=csrf(first_me)
+    )
+    assert response.json()["suspended"] is False
+    assert second[0].get("/api/auth/me").status_code == 200

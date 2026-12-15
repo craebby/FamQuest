@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app import tenancy
+from app.config import get_settings
 from app.db import get_db
 from app.errors import ApiError
 from app.logs import logger
@@ -153,4 +154,23 @@ def me_response(db: Session, auth_session: AuthSession) -> MeResponse:
         ),
         csrf_token=auth_session.csrf_token,
         parent_unlocked=is_parent_unlocked(auth_session, family),
+        operator=is_operator(auth_session),
     )
+
+
+def is_operator(auth_session: AuthSession) -> bool:
+    """Familien verwalten darf nur der Admin der ersten Familie, und nur bei MULTI_FAMILY."""
+    return (
+        get_settings().multi_family
+        and tenancy.current() == tenancy.FIRST
+        and auth_session.user.role == "admin"
+    )
+
+
+def operator_session(auth_session: ParentSession) -> AuthSession:
+    if not is_operator(auth_session):
+        raise ApiError(status.HTTP_404_NOT_FOUND, "common.not_found")
+    return auth_session
+
+
+OperatorSession = Annotated[AuthSession, Depends(operator_session)]

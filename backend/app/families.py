@@ -114,6 +114,28 @@ def create_family(name: str) -> tuple[central.FamilyInfo, str]:
     return info, invite
 
 
+class AlreadySetUp(Exception):
+    pass
+
+
+def new_invite(family_id: int) -> str:
+    """Neuer Einladungslink für eine Familie, die noch nicht eingerichtet ist."""
+    invite = new_token()
+    with central.central_session() as db:
+        row = db.get(central.CentralFamily, family_id)
+        if row is None:
+            raise LookupError(family_id)
+        has_accounts = db.scalar(
+            select(central.Account.email).where(central.Account.family_id == family_id).limit(1)
+        )
+        if has_accounts is not None:
+            raise AlreadySetUp(family_id)
+        row.invite_hash = token_hash(invite)
+        row.invite_expires_at = dt.datetime.now(dt.UTC) + INVITE_LIFETIME
+        db.commit()
+    return invite
+
+
 def set_suspended(family_id: int, suspended: bool) -> None:
     if family_id == tenancy.FIRST and suspended:
         raise ValueError("Die erste Familie lässt sich nicht sperren")

@@ -8,6 +8,8 @@ export interface Me {
   family: { name: string; default_language: string; timezone: string; pin_enabled: boolean }
   csrf_token: string
   parent_unlocked: boolean
+  /** Betreiber einer Installation mit mehreren Familien (verwaltet die Familien). */
+  operator?: boolean
 }
 
 export interface SetupData {

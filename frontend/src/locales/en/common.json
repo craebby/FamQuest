@@ -538,6 +538,11 @@
       "already_owned": "The pet already has this",
       "insufficient_points": "Not enough points for this yet",
       "not_owned": "This accessory hasn't been bought yet"
+    },
+    "families": {
+      "not_found": "This family doesn't exist",
+      "already_set_up": "This family has already been set up",
+      "first_not_suspendable": "The first family can't be suspended"
     }
   },
   "rewards": {
@@ -1419,5 +1424,25 @@
       "memo": "Note",
       "sparkles": "Sparkles"
     }
+  },
+  "families": {
+    "section": "Families",
+    "hint": "Several families use this installation under the same address; the login decides which family you see. New families set themselves up with an invitation link.",
+    "yours": "(yours)",
+    "status_active_one": "Set up · {{count}} account",
+    "status_active_other": "Set up · {{count}} accounts",
+    "status_invited": "Waiting for setup · link valid until {{date}}",
+    "status_expired": "Waiting for setup · link expired",
+    "status_suspended": "Suspended: nobody can sign in",
+    "new_link": "New link",
+    "suspend": "Suspend",
+    "suspend_confirm": "Suspend {{name}}",
+    "unsuspend": "Unsuspend",
+    "name": "Name of the new family",
+    "name_placeholder": "e.g. The Smiths",
+    "create": "Create family",
+    "creating": "Creating …",
+    "invite_ready": "Invitation link for {{name}}",
+    "invite_hint": "Valid for 7 days and only once. Whoever opens it sets up the family just like on first start. Best open it in a private window, otherwise your sign-in in this browser ends."
   }
 }
