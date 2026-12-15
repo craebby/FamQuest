@@ -58,7 +58,9 @@
     "meals": "Essen",
     "shopping": "Einkauf",
     "household": "Haushalt",
-    "mealie": "Mealie"
+    "mealie": "Mealie",
+    "companion": "Tier",
+    "apps": "Drucken"
   },
   "kitchen": {
     "title": "Küchenansicht",
@@ -359,7 +361,8 @@
     "kind_task_completed": "Aufgabe erledigt",
     "kind_task_undone": "Erledigung zurückgenommen",
     "kind_manual": "Von Eltern gebucht",
-    "kind_reward_redeemed": "Belohnung eingelöst"
+    "kind_reward_redeemed": "Belohnung eingelöst",
+    "kind_companion_item": "Zubehör fürs Tier"
   },
   "errors": {
     "common": {
@@ -521,6 +524,17 @@
     "print": {
       "not_configured": "Es ist kein Bon-Drucker eingetragen (Elternbereich → Kalender & Wetter → Schnittstellen).",
       "failed": "Der Drucker hat nicht geantwortet. Ist er an und die Adresse richtig?"
+    },
+    "companion": {
+      "child_only": "Ein Tier gibt es nur für Kinder",
+      "disabled": "Für dieses Kind ist das Tier ausgeschaltet",
+      "not_found": "Zuerst ein Tier aussuchen",
+      "unknown_species": "Dieses Tier gibt es nicht",
+      "already_chosen": "Das Tier ist schon ausgesucht",
+      "unknown_item": "Dieses Zubehör gibt es nicht",
+      "already_owned": "Das gehört dem Tier schon",
+      "insufficient_points": "Dafür reichen die Punkte noch nicht",
+      "not_owned": "Dieses Zubehör ist noch nicht gekauft"
     }
   },
   "rewards": {
@@ -700,7 +714,10 @@
       "9": "Heidelbeere",
       "10": "Basilikum",
       "11": "Tomate"
-    }
+    },
+    "print_label": "Woche drucken",
+    "printed_one": "Woche mit 1 Termin geschickt.",
+    "printed_other": "Woche mit {{count}} Terminen geschickt."
   },
   "regions": {
     "BW": "Baden-Württemberg",
@@ -1262,11 +1279,142 @@
     "last_used": "zuletzt benutzt {{time}}",
     "never_used": "noch nie benutzt",
     "delete": "Schlüssel „{{name}}“ löschen",
-    "delete_confirm": "Wirklich löschen",
-    "app_url": "Adresse der Druck-App",
-    "app_url_hint": "Webseite deiner Drucker-App, z. B. http://druck.fritz.box:8200. Die Küchenansicht zeigt dann oben ein Drucker-Symbol, das sie öffnet (Etiketten, eigene Bons). Leer lassen = kein Symbol.",
-    "app_title": "Druck-App",
-    "app_open": "Druck-App öffnen",
-    "app_close": "Druck-App schließen"
+    "delete_confirm": "Wirklich löschen"
+  },
+  "companion": {
+    "title": "Mein Tier",
+    "no_children": "Im Elternbereich eine Person mit der Rolle Kind anlegen, dann bekommt sie ein Tier.",
+    "of": "Tier von {{name}}",
+    "back": "Zurück zu allen Tieren",
+    "choose": "Such dir ein Tier aus!",
+    "name_optional": "Name (freiwillig)",
+    "name_hint": "Der Name lässt sich später über den Stift ändern.",
+    "choose_confirm": "Das ist mein Tier!",
+    "choose_other": "Anderes Tier aussuchen",
+    "species": {
+      "cat": "Katze",
+      "dog": "Hund",
+      "fox": "Fuchs",
+      "dragon": "Drache",
+      "unicorn": "Einhorn",
+      "horse": "Pferd",
+      "snow_leopard": "Schneeleopard",
+      "giraffe": "Giraffe",
+      "turtle": "Schildkröte",
+      "shark": "Hai",
+      "dolphin": "Delfin",
+      "panda": "Panda",
+      "rabbit": "Hase",
+      "penguin": "Pinguin",
+      "koala": "Koala"
+    },
+    "pet": "{{name}} streicheln",
+    "clean_up": "Häufchen wegräumen",
+    "food_one": "Heute {{count}} Portion Futter",
+    "food_other": "Heute {{count}} Portionen Futter",
+    "rename": "Namen ändern",
+    "name": "Name",
+    "tricks": "Kunststücke",
+    "trick": {
+      "spin": "Pirouette",
+      "jump": "Salto",
+      "music": "Tanzen",
+      "bubbles": "Seifenblasen",
+      "rainbow": "Regenbogen",
+      "fireworks": "Feuerwerk",
+      "rocket": "Raketenflug",
+      "magic": "Zaubern"
+    },
+    "shop": "Zubehör",
+    "items": {
+      "ribbon": "Schleife",
+      "cherry_blossom": "Blüte",
+      "billed_cap": "Kappe",
+      "top_hat": "Zylinder",
+      "crown": "Krone",
+      "glasses": "Brille",
+      "sunglasses": "Sonnenbrille",
+      "balloon": "Luftballon",
+      "yo_yo": "Jo-Jo",
+      "soccer_ball": "Fußball",
+      "teddy_bear": "Teddy",
+      "kite": "Drachen",
+      "sunflower": "Sonnenblume",
+      "rainbow": "Regenbogen",
+      "ringed_planet": "Planet",
+      "house": "Häuschen"
+    },
+    "take_off": "{{item}} ablegen",
+    "put_on": "{{item}} anziehen",
+    "buy_item_one": "{{item}} für {{count}} Punkt",
+    "buy_item_other": "{{item}} für {{count}} Punkte",
+    "buy_confirm": "Kaufen",
+    "growth_baby_one": "Noch {{count}} Tag, dann schlüpft es",
+    "growth_baby_other": "Noch {{count}} Tage, dann schlüpft es",
+    "growth_kid_one": "Noch {{count}} Tag bis zum nächsten Wachsen",
+    "growth_kid_other": "Noch {{count}} Tage bis zum nächsten Wachsen",
+    "growth_teen_one": "Noch {{count}} Tag, dann ist es ein Teenager",
+    "growth_teen_other": "Noch {{count}} Tage, dann ist es ein Teenager",
+    "growth_grown_one": "Noch {{count}} Tag, dann ist es groß",
+    "growth_grown_other": "Noch {{count}} Tage, dann ist es groß",
+    "growth_trick_one": "Noch {{count}} Tag bis zum nächsten Kunststück",
+    "growth_trick_other": "Noch {{count}} Tage bis zum nächsten Kunststück",
+    "section": "Begleiter-Tier",
+    "section_hint": "Jedes Kind sucht sich am Display ein Tier aus. Erledigte Aufgaben füttern es, an jedem Tag mit mindestens einer Erledigung wächst es ein Stück, und mit Punkten kauft es Zubehör. Verpasste Tage schaden nicht.",
+    "stage": {
+      "egg": "Ei",
+      "baby": "Baby",
+      "kid": "Kind",
+      "teen": "Teenager",
+      "grown": "Groß"
+    },
+    "care_days_one": "{{count}} Tag versorgt",
+    "care_days_other": "{{count}} Tage versorgt",
+    "mode_label": "Punkte von {{name}}",
+    "mode": {
+      "both": "Tier und Belohnungen",
+      "companion": "Nur Tier",
+      "rewards": "Nur Belohnungen"
+    },
+    "reset_confirm": "{{name}} sucht sich ein neues Tier aus und fängt beim Ei an. Gekauftes Zubehör bleibt.",
+    "reset": "Neues Tier aussuchen lassen",
+    "test": {
+      "title": "Testmodus",
+      "hint": "Nur zum Ausprobieren: Hier verstellst du Pflegetage und Portionen nur in der Anzeige. Gespeichert wird nichts.",
+      "exit": "Testmodus beenden",
+      "day_minus": "− 1 Tag",
+      "day_plus": "+ 1 Tag",
+      "cracked": "Ei mit Riss",
+      "food_plus": "+ 1 Portion",
+      "food_reset": "Portionen auf 0",
+      "all_done": "Alles erledigt"
+    },
+    "hungry": "{{name}} hat Hunger: zu den Aufgaben",
+    "hungry_egg": "{{name}} wartet auf dich: zu den Aufgaben"
+  },
+  "apps": {
+    "title": "Druck-Apps",
+    "close": "{{name}} schließen",
+    "blocked": "FamQuest läuft hier über https, die Druck-App über http. Deshalb lässt der Browser sie nicht in FamQuest anzeigen. Abhilfe: die Druck-App auch über https erreichbar machen oder FamQuest an diesem Gerät über http öffnen.",
+    "settings": "Druck-Apps",
+    "settings_hint": "Webseiten deiner Druckstation, z. B. Etiketten oder Pferdekarten. Jede bekommt am Display ein eigenes Symbol in der Leiste und in der Küchenansicht und öffnet sich als eigene Seite, ohne neues Fenster (Fully Kiosk öffnet keine Pop-ups).",
+    "name": "Name",
+    "url": "Adresse",
+    "icon": "Symbol",
+    "add": "Druck-App hinzufügen",
+    "remove": "Entfernen",
+    "default_name": "Druck-App",
+    "icons": {
+      "printer": "Drucker",
+      "label": "Etikett",
+      "receipt": "Bon",
+      "horse-face": "Pferd",
+      "unicorn": "Einhorn",
+      "teddy-bear": "Teddy",
+      "artist-palette": "Malen",
+      "camera": "Foto",
+      "memo": "Notiz",
+      "sparkles": "Glitzer"
+    }
   }
 }

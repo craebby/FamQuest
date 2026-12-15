@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import LeftIcon from '~icons/fluent-emoji-flat/left-arrow'
 import RightIcon from '~icons/fluent-emoji-flat/right-arrow'
 import CalendarIcon from '~icons/fluent-emoji-flat/spiral-calendar'
+import PrinterIcon from '~icons/fluent-emoji-flat/printer'
 import WarningIcon from '~icons/fluent-emoji-flat/warning'
 
 import {
@@ -12,6 +13,7 @@ import {
   useCalendarStatus,
   useCalendarWeek,
 } from '../api/calendar'
+import { usePrintCalendar, usePrinter } from '../api/integrations'
 import { type Member, useMembers } from '../api/members'
 import { Avatar } from '../components/Avatar'
 import { FamilyAvatar } from '../components/FamilyAvatar'
@@ -54,6 +56,7 @@ export function CalendarPage() {
             // In der aktuellen Woche heute, sonst der Montag der angezeigten Woche.
             <NewEventButton week={data} date={offset === 0 ? data.today : data.start} />
           )}
+          <PrintWeekButton offset={offset} />
           <Button
             variant="secondary"
             aria-label={t('calendar.previous_week')}
@@ -286,5 +289,41 @@ function NothingSelected() {
         {t('family.open_parents')}
       </Link>
     </main>
+  )
+}
+
+/** Druckt die gezeigte Woche auf den Bon-Drucker, wenn im Elternbereich einer eingetragen ist. */
+function PrintWeekButton({ offset }: { offset: number }) {
+  const { t, i18n } = useTranslation()
+  const printer = usePrinter().data
+  const print = usePrintCalendar()
+  if (!printer?.url) return null
+  const done = print.isSuccess && !print.isPending && print.variables?.offset === offset
+  return (
+    <div className="flex items-center gap-2">
+      {(done || print.error) && (
+        <p
+          role="status"
+          className={`text-base font-bold ${print.error ? 'text-red-700' : 'text-green-800'}`}
+        >
+          {print.error
+            ? errorMessage(t, print.error)
+            : t('calendar.printed', { count: print.data?.events ?? 0 })}
+        </p>
+      )}
+      <Button
+        variant="secondary"
+        aria-label={t('calendar.print_label')}
+        title={t('calendar.print_label')}
+        disabled={print.isPending}
+        onClick={() => print.mutate({ offset, lang: i18n.resolvedLanguage ?? i18n.language })}
+        className="px-4"
+      >
+        <PrinterIcon className="size-8" aria-hidden="true" />
+        <span className="max-sm:sr-only">
+          {print.isPending ? t('shopping.printing') : t('shopping.print')}
+        </span>
+      </Button>
+    </div>
   )
 }

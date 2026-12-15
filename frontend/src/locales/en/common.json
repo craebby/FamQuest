@@ -58,7 +58,9 @@
     "meals": "Meals",
     "shopping": "Shopping",
     "household": "Household",
-    "mealie": "Mealie"
+    "mealie": "Mealie",
+    "companion": "Pet",
+    "apps": "Print"
   },
   "kitchen": {
     "title": "Kitchen view",
@@ -359,7 +361,8 @@
     "kind_task_completed": "Task done",
     "kind_task_undone": "Task undone",
     "kind_manual": "Booked by parents",
-    "kind_reward_redeemed": "Reward redeemed"
+    "kind_reward_redeemed": "Reward redeemed",
+    "kind_companion_item": "Pet accessory"
   },
   "errors": {
     "common": {
@@ -521,6 +524,17 @@
     "print": {
       "not_configured": "No receipt printer is set (parent area → Calendar & weather → Integrations).",
       "failed": "The printer didn't answer. Is it on and the address right?"
+    },
+    "companion": {
+      "child_only": "Only children have a pet",
+      "disabled": "The pet is switched off for this child",
+      "not_found": "Pick a pet first",
+      "unknown_species": "This pet doesn't exist",
+      "already_chosen": "The pet has already been picked",
+      "unknown_item": "This accessory doesn't exist",
+      "already_owned": "The pet already has this",
+      "insufficient_points": "Not enough points for this yet",
+      "not_owned": "This accessory hasn't been bought yet"
     }
   },
   "rewards": {
@@ -700,7 +714,10 @@
       "9": "Blueberry",
       "10": "Basil",
       "11": "Tomato"
-    }
+    },
+    "print_label": "Print week",
+    "printed_one": "Sent the week with 1 event.",
+    "printed_other": "Sent the week with {{count}} events."
   },
   "regions": {
     "BW": "Baden-Württemberg",
@@ -1262,11 +1279,142 @@
     "last_used": "last used {{time}}",
     "never_used": "never used",
     "delete": "Delete key “{{name}}”",
-    "delete_confirm": "Really delete",
-    "app_url": "Printer app address",
-    "app_url_hint": "Web page of your printer app, e.g. http://printer.local:8200. The kitchen view then shows a printer icon at the top that opens it (labels, your own receipts). Leave empty for no icon.",
-    "app_title": "Printer app",
-    "app_open": "Open printer app",
-    "app_close": "Close printer app"
+    "delete_confirm": "Really delete"
+  },
+  "companion": {
+    "title": "My pet",
+    "no_children": "Add a person with the role child in the parents' area to give them a pet.",
+    "of": "{{name}}'s pet",
+    "back": "Back to all pets",
+    "choose": "Pick your pet!",
+    "name_optional": "Name (optional)",
+    "name_hint": "You can change the name later with the pencil.",
+    "choose_confirm": "This is my pet!",
+    "choose_other": "Pick another pet",
+    "species": {
+      "cat": "Cat",
+      "dog": "Dog",
+      "fox": "Fox",
+      "dragon": "Dragon",
+      "unicorn": "Unicorn",
+      "horse": "Horse",
+      "snow_leopard": "Snow leopard",
+      "giraffe": "Giraffe",
+      "turtle": "Turtle",
+      "shark": "Shark",
+      "dolphin": "Dolphin",
+      "panda": "Panda",
+      "rabbit": "Bunny",
+      "penguin": "Penguin",
+      "koala": "Koala"
+    },
+    "pet": "Pet {{name}}",
+    "clean_up": "Clean up the poop",
+    "food_one": "{{count}} portion of food today",
+    "food_other": "{{count}} portions of food today",
+    "rename": "Change name",
+    "name": "Name",
+    "tricks": "Tricks",
+    "trick": {
+      "spin": "Twirl",
+      "jump": "Somersault",
+      "music": "Dance",
+      "bubbles": "Bubbles",
+      "rainbow": "Rainbow",
+      "fireworks": "Fireworks",
+      "rocket": "Rocket ride",
+      "magic": "Magic"
+    },
+    "shop": "Accessories",
+    "items": {
+      "ribbon": "Bow",
+      "cherry_blossom": "Blossom",
+      "billed_cap": "Cap",
+      "top_hat": "Top hat",
+      "crown": "Crown",
+      "glasses": "Glasses",
+      "sunglasses": "Sunglasses",
+      "balloon": "Balloon",
+      "yo_yo": "Yo-yo",
+      "soccer_ball": "Ball",
+      "teddy_bear": "Teddy",
+      "kite": "Kite",
+      "sunflower": "Sunflower",
+      "rainbow": "Rainbow",
+      "ringed_planet": "Planet",
+      "house": "Little house"
+    },
+    "take_off": "Take off {{item}}",
+    "put_on": "Put on {{item}}",
+    "buy_item_one": "{{item}} for {{count}} point",
+    "buy_item_other": "{{item}} for {{count}} points",
+    "buy_confirm": "Buy",
+    "growth_baby_one": "{{count}} more day until it hatches",
+    "growth_baby_other": "{{count}} more days until it hatches",
+    "growth_kid_one": "{{count}} more day until it grows",
+    "growth_kid_other": "{{count}} more days until it grows",
+    "growth_teen_one": "{{count}} more day until it's a teenager",
+    "growth_teen_other": "{{count}} more days until it's a teenager",
+    "growth_grown_one": "{{count}} more day until it's grown up",
+    "growth_grown_other": "{{count}} more days until it's grown up",
+    "growth_trick_one": "{{count}} more day until the next trick",
+    "growth_trick_other": "{{count}} more days until the next trick",
+    "section": "Pet companion",
+    "section_hint": "Each child picks a pet on the display. Completed tasks feed it, it grows a little on every day with at least one task done, and points buy accessories. Missed days do no harm.",
+    "stage": {
+      "egg": "Egg",
+      "baby": "Baby",
+      "kid": "Kid",
+      "teen": "Teenager",
+      "grown": "Grown up"
+    },
+    "care_days_one": "cared for {{count}} day",
+    "care_days_other": "cared for {{count}} days",
+    "mode_label": "{{name}}'s points",
+    "mode": {
+      "both": "Pet and rewards",
+      "companion": "Pet only",
+      "rewards": "Rewards only"
+    },
+    "reset_confirm": "{{name}} picks a new pet and starts again with an egg. Bought accessories are kept.",
+    "reset": "Let them pick a new pet",
+    "test": {
+      "title": "Test mode",
+      "hint": "Just for trying things out: care days and portions change only on screen. Nothing is saved.",
+      "exit": "Exit test mode",
+      "day_minus": "− 1 day",
+      "day_plus": "+ 1 day",
+      "cracked": "Cracked egg",
+      "food_plus": "+ 1 portion",
+      "food_reset": "Portions to 0",
+      "all_done": "All done"
+    },
+    "hungry": "{{name}} is hungry: go to tasks",
+    "hungry_egg": "{{name}} is waiting for you: go to tasks"
+  },
+  "apps": {
+    "title": "Print apps",
+    "close": "Close {{name}}",
+    "blocked": "FamQuest runs over https here, the print app over http, so the browser won’t show it inside FamQuest. Fix: make the print app reachable over https as well, or open FamQuest over http on this device.",
+    "settings": "Print apps",
+    "settings_hint": "Web pages of your print station, e.g. labels or horse cards. Each gets its own symbol in the bar on the display and in the kitchen view and opens as its own page, without a new window (Fully Kiosk doesn’t open pop-ups).",
+    "name": "Name",
+    "url": "Address",
+    "icon": "Symbol",
+    "add": "Add print app",
+    "remove": "Remove",
+    "default_name": "Print app",
+    "icons": {
+      "printer": "Printer",
+      "label": "Label",
+      "receipt": "Receipt",
+      "horse-face": "Horse",
+      "unicorn": "Unicorn",
+      "teddy-bear": "Teddy",
+      "artist-palette": "Painting",
+      "camera": "Photo",
+      "memo": "Note",
+      "sparkles": "Sparkles"
+    }
   }
 }

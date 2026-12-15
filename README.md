@@ -11,12 +11,12 @@ One installation belongs to exactly one family. Everything runs locally in Docke
 services and without external CDNs. The full specification (in German) is in
 [`docs/SPEC.md`](docs/SPEC.md).
 
-> **Status:** version 1.5. Contains the task system (routines, family view, points, rewards,
+> **Status:** version 1.6. Contains the task system (routines, family view, points, rewards,
 > parent checks), Google Calendar, the start page "Today" as a week dashboard with
 > weather, the picture frame with night mode, the meal plan, the shopping list, the household
 > (cleaning plan with a traffic light, "To do"), the kitchen view for a small tablet, recipes with
 > optional Mealie connection and the shopping list as an installable app that works offline in the
-> shop and sorts itself by shop, plus API keys for Home Assistant and a receipt printer. Polish continues in everyday use (see [Roadmap](#roadmap)).
+> shop and sorts itself by shop, plus API keys for Home Assistant and a receipt printer, the pet companion for children and print apps on the display. Polish continues in everyday use (see [Roadmap](#roadmap)).
 
 **Try it without installing:** [demo-en.kaufmann.city](https://demo-en.kaufmann.city/) – tap
 "Open the demo"; the parent PIN is shown on the sign-in page. The sample family resets itself on
@@ -108,7 +108,7 @@ docker compose up -d --build
 ```
 
 `main` always has the latest state. For a fixed version, check out a
-[release](https://github.com/craebby/FamQuest/releases) instead, e.g. `git fetch --tags && git checkout v1.5.0`,
+[release](https://github.com/craebby/FamQuest/releases) instead, e.g. `git fetch --tags && git checkout v1.6.0`,
 then `docker compose up -d --build`.
 
 On macOS, use `sed -i ''` instead of `sed -i`, or simply edit `.env` by hand.
@@ -416,6 +416,39 @@ avatar to their reward cards (a child's person view shows them too):
 
 The redemption stores name, icon and cost, so the history stays correct even if the reward is later
 changed or deleted. The suggestions live in `frontend/src/pools/rewards.ts`.
+
+## Pet companion
+
+*New in 1.6.* Each child picks their own pet on the display and
+looks after it by doing their tasks. Everything works with pictures, so children who can't read yet
+understand it too.
+
+![Mia's unicorn as a teen with a cap and a sunflower, below it the tricks it has learned](docs/screenshots/en/companion.png)
+
+- **Pick a pet:** the **paw** in the navigation bar leads to the child's pet (with several children,
+  tap the child first). 15 pets to choose from: cat, dog, fox, dragon, unicorn, horse, snow leopard,
+  giraffe, turtle, shark, dolphin, panda, bunny, penguin and koala. A name is optional.
+- **Feeding:** every task the child completes today (extras too) is a portion of the pet's favourite
+  food. It eats with hearts; every three portions it leaves a little poop to tap away. When
+  everything for today is done, there's confetti and the pet dances. Next to the child in "Tasks"
+  the pet hops with a heart right away whenever a task is ticked off.
+- **Hungry:** while tasks are still open, a thought bubble with its favourite food floats above the
+  pet (a star above the egg); tapping it opens the child's tasks. The egg wobbles, glows and sends
+  up hearts with every task.
+- **Nothing is punished:** the pet never gets sick, never shrinks and never dies. With nothing to do
+  it just sleeps.
+- **Growing up:** on every day with at least one task done the pet grows a little: egg (it cracks on
+  the first day), baby in its shell from day 2, kid from day 12, teenager with headphones
+  from day 25, grown-up from day 42. Along the way it learns two tricks per stage, starting as a
+  baby (twirl, somersault, dance, bubbles, rainbow, fireworks, rocket ride, magic; the last one on
+  day 60, about two months of daily care), shows
+  them on a tap and sometimes all by itself. Paws show the way to what comes next: the pet for a
+  new stage, a gift for a new trick.
+- **Accessories:** with points the child buys a bow, crown, sunglasses, a balloon, a little house
+  and more (15–80 points), and taps to put them on or take them off. Bookings appear in the points
+  history like redeemed rewards.
+- **Parents' area → Rewards → Pet companion:** per child "pet and rewards" (default), "pet only"
+  (the gift disappears for that child) or "rewards only" (no pet), and "Let them pick a new pet".
 
 ## Fair sharing
 
@@ -983,7 +1016,7 @@ The picture frame can't tell whether someone is in the room. If the display wake
 ## Integrations (receipt printer, Home Assistant)
 
 Other programs on your home network can read and change parts of FamQuest: a receipt printer prints
-the shopping list, Home Assistant shows what's missing, what's due and what's for dinner, and can
+the shopping list and the calendar week, Home Assistant shows what's missing, what's due and what's for dinner, and can
 add items. Set this up in the parents' area under **Calendar & weather → Integrations**.
 
 ### API keys
@@ -1007,6 +1040,10 @@ add items. Set this up in the parents' area under **Calendar & weather → Integ
 | `POST /api/v1/todos` | add | Add to "To do": `{"title": "Get chicken feed"}` |
 | `POST /api/v1/todos/{id}/done` | add | Tick off a "To do" entry |
 | `GET /api/v1/summary` | read | Today at a glance (see below) |
+| `GET /api/v1/calendar/week` | read | Events of a week (Monday to Sunday) with people as assigned in FamQuest; `?offset=1` next week, `?member=2` only that person (plus family events), `?lang=en` |
+| `GET /api/v1/calendar/receipt` | read | The week as receipt text; `?offset=…`, `?member=…`, `?width=32`, `?format=markup` |
+| `POST /api/v1/calendar/print` | add | Send a week to the receipt printer; `?offset=1` for next week |
+| `GET /api/v1/calendar.ics` | read | Calendar subscription (iCalendar) for calendar apps; `?member=…` for one person. Here the key may also be given as `?key=fq_…` |
 
 The answers of `/api/v1` stay stable across versions; all other addresses under `/api` belong to
 the app itself and may change. All requests are listed with their fields at `/api/docs`.
@@ -1041,7 +1078,8 @@ FamQuest doesn't drive a printer itself. Under **Receipt printer**, enter the ad
 printer app or a webhook (e.g. `http://printer.fritz.box:8090/print`) and the receipt width (32
 characters for 58 mm paper, 48 for 80 mm). The shopping list then shows a **Print** button
 (printer). It needs no parent PIN, appears only with a connection and waits until changes from the
-phone have arrived.
+phone have arrived. The calendar has the same button (**Print week**): it prints the week shown,
+day by day, with times and the people as assigned in FamQuest.
 
 A tap sends a `POST` with JSON to the address:
 
@@ -1067,11 +1105,19 @@ out itself. If the address doesn't answer with a 2xx status, the display says so
 printer app can also fetch the receipt itself whenever you like with a read-only key
 (`GET /api/v1/shopping/receipt`).
 
-If your printer app has its own web page (e.g. for labels), enter it under **Printer app address**
-(e.g. `http://printer.fritz.box:8200`). The kitchen view then shows a printer icon at the top that
-opens the page as a layer over the kitchen; ✕ goes back. If the frame stays empty, "Open in
-browser" opens it directly. If FamQuest runs over HTTPS and the printer app only over `http://`,
-the browser would block it inside the frame; the icon then opens the printer app in its own tab.
+The calendar week arrives the same way with `"kind": "calendar_week"`, `week` (ISO week number),
+`start` (Monday), `text`, `markup` (`# Week 49`, `## Monday, Nov 30`, `- 08:00 Gym (Lena)`,
+`- All day: Trip (Family)`) and `days` with the events and their `people`.
+
+**Print apps:** if your print station has its own web pages (e.g. labels, or horse cards for the
+children), add them under **Print apps**, each with a name, address and symbol (up to six). Each
+gets its own symbol in the navigation bar on the display (several share a printer symbol with a
+choice) and at the top of the kitchen view, and opens **as its own page inside FamQuest**, not in a
+new window: kiosk browsers like Fully Kiosk don't open pop-ups. If the print station needs a key,
+put it into the address if the page supports that (e.g. `https://print.example.com/?key=…`). If
+FamQuest runs over HTTPS and a print app only over `http://`, the browser blocks it inside
+FamQuest; then make the print app reachable over HTTPS as well (e.g. through the same reverse
+proxy) or open FamQuest over `http://` on that device.
 
 ### Home Assistant
 
@@ -1151,6 +1197,44 @@ Expose the script to Alexa (Settings → Voice assistants → Alexa, or `alexa: 
 include_entities`, or Nabu Casa), create a routine with your phrase in the Alexa app and turn on
 the script "Print shopping list" as its action. Without a routine Alexa only starts scripts with
 "Alexa, turn on …".
+
+**Calendar in Home Assistant:** the [Remote Calendar](https://www.home-assistant.io/integrations/remote_calendar/)
+integration (Settings → Devices & services → Add integration → Remote Calendar) subscribes to the
+FamQuest calendar with a read-only key in the address:
+
+```text
+http://famquest.local:8080/api/v1/calendar.ics?key=fq_…
+```
+
+The events carry the people in brackets ("Gym (Lena)") and as categories, family events the
+family's name. With `&member=2` (the person's id, see `members` in `/api/v1/summary`) you get one
+calendar per person, with their events and the family's. Keys in addresses can end up in the logs
+of proxies; use a read-only key here.
+
+**Printing the week:** with a key that may add, a command prints a week; an automation prints the
+new week every Sunday evening:
+
+```yaml
+rest_command:
+  famquest_print_week:
+    url: "http://famquest.local:8080/api/v1/calendar/print?offset={{ offset | default(0) }}"
+    method: post
+    headers:
+      Authorization: !secret famquest_auth
+
+automation:
+  - alias: "Print next week on Sunday evening"
+    triggers:
+      - trigger: time
+        at: "19:00:00"
+    conditions:
+      - condition: time
+        weekday: sun
+    actions:
+      - action: rest_command.famquest_print_week
+        data:
+          offset: 1
+```
 
 What `/api/v1/summary` returns:
 
@@ -1461,8 +1545,12 @@ a single app image that runs as an unprivileged user.
 
 ## Roadmap
 
-Current state: **1.5** ([releases](https://github.com/craebby/FamQuest/releases)). Versions after
-1.5 are a first plan and may still change.
+Current state: **1.6** ([releases](https://github.com/craebby/FamQuest/releases)). Versions after
+1.6 are a first plan and may still change.
+
+**1.6: released.** The pet companion for children (phase 15 below) and the print module (phase 16
+below): print the calendar week, print apps as their own pages on the display, the calendar for
+Home Assistant.
 
 **1.5: released.** Integrations (phase 14 below): API keys, the shopping list for a receipt
 printer and Home Assistant, and the calendar instead of photos in the picture frame at set times.
@@ -1601,6 +1689,28 @@ in everyday use.
   optionally in between after a number of photos, today only or the next days
 - [ ] 3. Polish in everyday use
 
+**Pet companion (phase 15):** released with 1.6, polish with the child continues.
+
+- [x] 1. [Pet companion](#pet-companion): pick a pet, food and poop, growing up and tricks,
+  accessories for points, pet next to the child in "Tasks", mode and reset in the parents' area
+- [ ] 2. Polish with the child (pet on "Today" and in the kitchen view, celebration at the end of a
+  routine block)
+
+**Print module (phase 16):** released with 1.6.
+
+- [x] 1. Print the calendar week (button in the calendar, `POST /api/v1/calendar/print` for Home
+  Assistant), print apps (e.g. labels, horse cards) as their own pages in the navigation bar and
+  the kitchen view instead of pop-ups, the calendar as a subscription (ICS) and as JSON for Home
+  Assistant
+- [ ] 2. Polish in everyday use
+
+**Several families (phase 17):** planned for 1.7.
+
+- [ ] 1. Groundwork: a central list of accounts, the login decides the family, one database per
+  family, background sync, uploads and API keys per family; off by default
+- [ ] 2. Administration: create families with an invitation link, suspend them
+- [ ] 3. Polish: backup per family, test with a second family
+
 **Kitchen view (phase 8):** released with 1.2, polish on the real tablet to follow.
 
 - [x] 1. Kitchen view at `/kitchen` for an 8-inch tablet in landscape: events and meals of the next
@@ -1608,7 +1718,11 @@ in everyday use.
   clock, night mode; plus a "Photo for …" button right at the planned dish in the meal plan
 - [ ] 2. Polish on the real tablet
 
-**1.6: make it your own**
+**1.7: several families**
+
+- Several families on one installation, each with its own login and database (phase 17 above)
+
+**1.8: make it your own**
 
 - Editable templates: families can change, add and remove task templates and reward suggestions
   (stored in the database instead of the code); reworked example templates
@@ -1624,7 +1738,7 @@ in everyday use.
   kitchen view, opened in a frame like Mealie
 - Evening mode: warm, dimmed colours with less blue light, in the same time window as night mode
 
-**1.7: on the go**
+**1.9: on the go**
 
 - Installable web app (PWA) for parents' phones: check tasks, book points and add tasks from
   anywhere (the shopping list as an app comes earlier, see phase 10)
@@ -1689,6 +1803,8 @@ them; the children's routines stay.
 - Several families on one installation: e.g. the first admin (or a hidden function) creates
   befriended families and grants access to them. Today FamQuest deliberately serves exactly one
   family per installation.
+- Pet companion: a pet album; once grown, the pet moves into the album and stays visible, and the
+  child raises a new egg, building a collection over time
 
 ## Contact and support
 

@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Query, status
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import PlainTextResponse, Response
 from pydantic import BaseModel
 from sqlalchemy import select
 
@@ -21,8 +21,10 @@ from app.api.calendar_week import upcoming
 from app.api.chores import list_chores
 from app.api.meals import meal_week
 from app.api.today import get_today
-from app.api_tokens import ReadToken, WriteToken
+from app.api_tokens import FeedToken, ReadToken, WriteToken
 from app.auth import DbSession, get_family
+from app.calendar_feed import calendar_ics
+from app.calendar_print import PrintWeek, print_week, week_markup, week_text
 from app.models import ChoreRoom, FamilyMember
 from app.receipt import (
     DEFAULT_WIDTH,
@@ -41,6 +43,7 @@ from app.today import family_now
 router = APIRouter(prefix="/v1", tags=["external"])
 
 Lang = Annotated[Literal["de", "en"] | None, Query()]
+WeekOffset = Annotated[int, Query(ge=-52, le=52)]
 TODO_ICON = "fluent-emoji-flat:memo"
 
 
@@ -120,6 +123,35 @@ class MemberSummary(BaseModel):
     # Heutige Pflichtaufgaben und Routinenschritte (ohne optionale und Extras).
     tasks_total: int
     tasks_done: int
+
+
+class CalendarEventOut(BaseModel):
+    title: str
+    all_day: bool
+    start: dt.date | dt.datetime
+    end: dt.date | dt.datetime
+    location: str | None
+    # Namen wie in FamQuest zugeordnet; bei Familienterminen der Name der Familie.
+    people: list[str]
+    member_ids: list[int]
+    family: bool
+
+
+class CalendarDayOut(BaseModel):
+    date: dt.date
+    holidays: list[str]
+    events: list[CalendarEventOut]
+
+
+class CalendarWeekOut(BaseModel):
+    start: dt.date
+    week: int
+    events: int
+    days: list[CalendarDayOut]
+
+
+class PrintedEventsOut(BaseModel):
+    events: int
 
 
 class SummaryOut(BaseModel):
@@ -249,6 +281,91 @@ def add_todo(body: TodoIn, _: WriteToken, db: DbSession) -> TodoOut:
 def done_todo(todo_id: int, _: WriteToken, db: DbSession) -> TodoOut:
     todo = todos.mark_done(todo_id, todos.TodoDoneIn(), None, db)  # type: ignore[arg-type]
     return TodoOut(id=todo.id, title=todo.title, done=todo.done)
+
+
+def _calendar_week_out(data: PrintWeek) -> CalendarWeekOut:
+    return CalendarWeekOut(
+        start=data.start,
+        week=data.number,
+        events=data.count,
+        days=[
+            CalendarDayOut(
+                date=day.date,
+                holidays=day.holidays,
+                events=[
+                    CalendarEventOut(
+                        title=e.title,
+                        all_day=e.all_day,
+                        start=e.start_at,
+                        end=e.end_at,
+                        location=e.location,
+                        people=e.people,
+                        member_ids=e.member_ids,
+                        family=e.family,
+                    )
+                    for e in day.events
+                ],
+            )
+            for day in data.days
+        ],
+    )
+
+
+@router.get("/calendar/week")
+def get_calendar_week(
+    _: ReadToken,
+    db: DbSession,
+    offset: WeekOffset = 0,
+    member: int | None = None,
+    lang: Lang = None,
+) -> CalendarWeekOut:
+    """Termine einer Woche (Montag bis Sonntag, `offset` 0 = diese), mit Personennamen; mit
+    `member` nur die Termine dieser Person und der Familie."""
+    family = get_family(db)
+    return _calendar_week_out(print_week(db, family, offset, language(family, lang), member))
+
+
+@router.get("/calendar/receipt", response_class=PlainTextResponse)
+def get_calendar_receipt(
+    _: ReadToken,
+    db: DbSession,
+    offset: WeekOffset = 0,
+    member: int | None = None,
+    width: Annotated[int, Query(ge=MIN_WIDTH, le=MAX_WIDTH)] = DEFAULT_WIDTH,
+    lang: Lang = None,
+    format: Literal["text", "markup"] = "text",
+) -> str:
+    """Eine Woche als Bon-Text (`width` Zeichen) oder mit `format=markup` für Drucker-Apps."""
+    family = get_family(db)
+    lang = language(family, lang)
+    data = print_week(db, family, offset, lang, member)
+    if format == "markup":
+        return week_markup(data, lang=lang)
+    return week_text(family, data, width=width, lang=lang)
+
+
+@router.post("/calendar/print")
+def print_calendar_week(
+    _: WriteToken, db: DbSession, offset: WeekOffset = 0, lang: Lang = None
+) -> PrintedEventsOut:
+    """Schickt eine Woche an den Bon-Drucker aus dem Elternbereich, z. B. sonntags die nächste
+    (`offset=1`) per Automatisierung in Home Assistant."""
+    return PrintedEventsOut(events=printing.send_calendar(db, get_family(db), offset, lang))
+
+
+@router.get("/calendar.ics")
+def get_calendar_feed(
+    _: FeedToken, db: DbSession, member: int | None = None, lang: Lang = None
+) -> Response:
+    """Kalender-Abo (iCalendar) mit allen Terminen oder mit `member` denen einer Person und der
+    Familie. Der Schlüssel darf hier auch als `?key=…` in der Adresse stehen."""
+    family = get_family(db)
+    body = calendar_ics(db, family, language(family, lang), member)
+    return Response(
+        body,
+        media_type="text/calendar; charset=utf-8",
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 def _event(event, members: dict[int, str], family_name: str) -> EventSummary:

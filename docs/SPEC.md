@@ -213,7 +213,7 @@ Manche Familien pflegen alle Termine in einem Kalender und erkennen die Person a
 - Die Schnittstelle liegt unter `/api/v1` und bleibt über Versionen stabil: Einkaufsliste (JSON und Bon-Text mit fester Breite, nach Laden und Laufweg), Artikel eintragen und abhaken, „Zu erledigen“ lesen, eintragen und abhaken, Übersicht von heute (Einkauf, Haushalt, Essen, Termine, Aufgaben und Punkte je Person). Schreiben kann sie nur, was am Display ohne Eltern-PIN geht.
 - Bereiche der Einkaufsliste: Die Regeln (Stichwörter, Symbole) stehen in `frontend/src/pages/shopping/area-rules.json`; das Backend liest dieselbe Datei (im Image kopiert), damit Bon und Display gleich ordnen.
 - Bon-Drucker: FamQuest druckt nicht selbst. Die Eltern tragen eine Adresse und die Breite des Bons ein (32, 42 oder 48 Zeichen); „Drucken“ auf der Einkaufsliste (ohne PIN) schickt per POST den fertigen Text und die Artikel als JSON dorthin. Die Adresse darf im Heimnetz liegen und lässt sich deshalb nur mit PIN und nicht in der Demo ändern.
-- Druck-App in der Küche: Optional eine zweite Adresse, die Webseite der Drucker-App (z. B. Druckstation am Pi für Etiketten). Die Küchenansicht zeigt dann oben ein Drucker-Symbol, das die Seite wie Mealie als Ebene öffnet. Per Sprache druckt Home Assistant über `POST /api/v1/shopping/print` (Skript, Alexa-Routine).
+- Druck-Apps: seit Phase 16 mehrere, siehe „Druckmodul“. Per Sprache druckt Home Assistant über `POST /api/v1/shopping/print` (Skript, Alexa-Routine).
 - Temperatur: Die Eltern wählen unter „Wetter“ °C oder °F (`families.weather_unit`, gilt für die ganze Familie). Open-Meteo liefert immer Celsius, umgerechnet wird beim Ausliefern, damit sich alle denselben Zwischenspeicher teilen.
 - Home Assistant: über die RESTful-Integration (Sensoren aus der Übersicht) und `rest_command`, Beispiele in der README. Eine eigene HA-Integration (z. B. Einkaufsliste als To-do-Liste) bleibt eine Idee.
 
@@ -222,6 +222,32 @@ Manche Familien pflegen alle Termine in einem Kalender und erkennen die Person a
 - In bis zu sechs Zeitfenstern (z. B. Frühstück, Abendessen; auch über Mitternacht, Zeitzone der Familie) zeigt der Bilderrahmen den Kalender statt Fotos; außerhalb davon auf Wunsch nach 3, 5, 10 oder 20 Fotos einmal für die Anzeigedauer eines Fotos.
 - Ansicht „nur heute“ oder „heute und die nächsten Tage“ (wie die Küchenansicht), jeweils mit Terminen und Essen, oben Datum, Wetter und Uhr; ohne Einblendungen. Das Nachtfenster geht vor, ein Tipp führt zu „Heute“.
 - Ob jemand vor dem Display steht, erkennt FamQuest nicht; das bleibt Sache des Geräts (z. B. Bewegungserkennung von Fully Kiosk).
+
+**Begleiter-Tier** *(Phase 15, entschieden am 2026-11-17, veröffentlicht mit 1.6)*
+
+- Jedes Kind sucht sich am Display ein eigenes Tier aus (15 Arten: Katze, Hund, Fuchs, Drache, Einhorn, Pferd, Schneeleopard, Giraffe, Schildkröte, Hai, Delfin, Panda, Hase, Pinguin, Koala), ohne Eltern-PIN; ein Name ist freiwillig. Die Art steht danach fest, neu aussuchen lassen geht nur im Elternbereich (gekauftes Zubehör bleibt).
+- Eigenes Symbol „Tier“ (Pfote) in der Navigationsleiste; bei einem Kind direkt dessen Tier, bei mehreren erst das Kind antippen. Klein neben dem Kind in „Aufgaben“ hüpft das Tier bei jeder Erledigung sofort mit einem Herz.
+- Futter: Jede heute selbst erledigte Aufgabe (auch Extras und optionale Schritte) ist eine Portion Lieblingsfutter. Neue Portionen frisst das Tier mit Herzen, alle drei Portionen macht es ein Häufchen zum Wegtippen. Ist alles erledigt, was heute zählt, gibt es Konfetti und das Tier tanzt.
+- Hunger: Solange heute noch etwas offen ist, das zählt, schwebt über dem Tier eine Denkblase mit dem Lieblingsfutter (beim Ei ein Stern), ohne Portion bettelt es sichtbar; ein Tipp auf die Blase öffnet die Aufgaben des Kindes. Das Ei frisst nicht, sondern wackelt kräftig, leuchtet auf und lässt Herzen steigen (bei jeder Portion und jedem Tipp).
+- Keine Strafe: Das Tier stirbt nicht, wird nicht krank und schrumpft nicht. Ist heute nichts zu tun, schläft es nur (Zzz).
+- Wachstum nach Pflegetagen (Tage mit mindestens einer Erledigung seit dem Aussuchen, Zeitzone der Familie): Ei (mit Riss ab Tag 1), Baby in der Eierschale ab 2, Kind ab 12, Teenager ab 25 (trägt Kopfhörer, mit Kopfschmuck um den Hals), groß ab 42 Tagen. Kunststücke lernt es je Stufe zwei, schon als Baby (Pirouette 4, Salto 8, Tanzen 16, Seifenblasen 20, Regenbogen 29, Feuerwerk 35, Raketenflug 50, Zaubern 60); ein Tier soll rund zwei Monate tägliche Pflege tragen. Es zeigt sie auf Tipp und zwischendurch von selbst. Pfoten zeigen den Weg zum nächsten Ereignis: eine neue Stufe (Tier am Ende) oder ein neues Kunststück (Geschenk am Ende). Was nach Tag 60 kommt, ist offen (Weiterentwicklung im Alltag); Idee: Tier-Album, das große Tier zieht ins Album um und das Kind zieht ein neues Ei auf.
+- Zubehör mit Punkten (16 Teile für Kopf, Gesicht, Spielzeug und Umgebung, 15–80 Punkte), am Display ohne PIN wie das Einlösen; gebucht als `PointTransaction` der Art `companion_item`. Je Platz trägt das Tier ein Teil, An- und Ablegen per Tipp.
+- Modus je Kind im Elternbereich unter „Belohnungen“: Tier und Belohnungen (Standard), nur Tier (das Geschenk verschwindet für dieses Kind) oder nur Belohnungen (kein Tier).
+- Gezeichnet mit dem gebündelten Emoji-Set und eigenen Animationen (CSS, „Bewegung reduzieren“ wird beachtet), ohne 3D und ohne Text, den ein Kind lesen muss.
+- Testmodus für Eltern: `/companion?test=1` zeigt einen Kasten, der Pflegetage, Portionen und „alles erledigt“ nur in der Anzeige verstellt (nichts wird gespeichert; Zubehör kaufen und Umbenennen bleiben echt).
+
+**Druckmodul** *(Phase 16, entschieden am 2026-12-04, veröffentlicht mit 1.6)*
+
+- Kalenderwoche drucken: Knopf „Woche drucken“ in der Kalenderansicht (ohne PIN, wie die Einkaufsliste) schickt die gezeigte Woche an den Bon-Drucker (`kind: calendar_week` mit Text fester Breite, Markup `# Woche 49` / `## Montag, 30.11.` / `- 08:00 Termin (Person)` und den Tagen als Daten). Personen wie in FamQuest zugeordnet (Kalender, Terminfarbe, Familie), Feiertage, Tage ohne Termine als „frei“.
+- Druck-Apps: bis zu sechs Webseiten (Name, Adresse, Symbol aus einer festen Auswahl; `families.print_apps`), z. B. Etiketten und Pferdekarten der Druckstation. Am Display je ein Symbol in der Navigationsleiste (eine App: ihr Symbol und Name; mehrere: Drucker mit Auswahl, nicht am Handy) und oben in der Küchenansicht. Geöffnet wird eingebettet als eigene Seite (`/apps/N`), nie als Pop-up, weil Kiosk-Browser wie Fully Kiosk keine neuen Fenster öffnen. Braucht die App einen Schlüssel, steht er in ihrer Adresse (`?key=…`). Läuft FamQuest über https und die App nur über http, erklärt die Seite das, statt einen leeren Rahmen zu zeigen.
+- Home Assistant: `/api/v1/calendar/week` (JSON mit Personennamen, `offset`, `member`), `/api/v1/calendar/receipt` (Text oder Markup), `POST /api/v1/calendar/print` (Schreibrecht, z. B. sonntags die nächste Woche) und `/api/v1/calendar.ics` als Abo für „Remote Calendar“ (Personen in Klammern im Titel und als CATEGORIES, je Person mit `member`). Nur beim Abo darf der Schlüssel als `?key=…` in der Adresse stehen, weil Kalender-Programme keine Header schicken.
+
+**Mehrere Familien** *(Phase 17, entschieden am 2026-12-15, geplant für 1.7)*
+
+- Mehrere Familien auf einer Installation unter derselben Adresse; das Login entscheidet die Familie (keine Subdomains). Ohne `MULTI_FAMILY=true` bleibt es bei genau einer Familie wie bisher.
+- Eine zentrale Kontenliste ordnet E-Mail-Adressen den Familien zu. Jede Familie hat ihre eigene Datenbank auf demselben PostgreSQL (harte Trennung); Passwörter, Sessions und alle Daten liegen dort. Die bestehende Datenbank wird die erste Familie, ohne Umkopieren.
+- Je Familie getrennt: Migrationen beim Start, Kalender- und Mealie-Abgleich im Hintergrund, Uploads, API-Schlüssel (der Schlüssel trägt die Familie; bisherige gelten für die erste).
+- Verwaltung nur für den Betreiber (Elternbereich der ersten Familie): Familien sehen, per Einladungslink anlegen (die neue Familie richtet sich selbst ein wie beim ersten Start), sperren. Registrierung bleibt gesperrt.
 
 ## 3. Setup, Anmeldung und Familienmitglieder
 
@@ -473,6 +499,8 @@ Direkt **PostgreSQL**, keine SQLite-Zwischenlösung. Schemaänderungen ausschlie
 | CalendarEvent | Phase 2 | Termin im geladenen Zeitraum (Serien als Einzeltermine mit Kennzeichen), ganztägig oder mit Uhrzeit, Terminfarbe |
 | CalendarColorRule | Phase 13 | Terminfarbe eines Kalenders → Person; ohne Person ausgeblendet |
 | ApiToken | Phase 14 | Schlüssel für `/api/v1`: Name, Hash, Anfang, Recht, letzte Nutzung |
+| Companion | Phase 15 | Tier eines Kindes: Art, Name, Beginn (Tag), getragenes Zubehör je Platz |
+| CompanionItem | Phase 15 | Gekauftes Zubehör eines Kindes mit Kosten |
 | Photo | Phase 4 | Foto für den Bilderrahmen: Dateischlüssel, Breite, Höhe, Aufnahmezeit (aus EXIF), sichtbar |
 | Dish | Phase 5 | Gericht der Familie: Name (eindeutig ohne Groß-/Kleinschreibung), Symbol, optional eigenes Foto (512 × 512 WebP) |
 | MealPlanEntry | Phase 5 | Gericht an einem Tag zu einer Mahlzeit (Frühstück, Mittag, Abend, Snack); höchstens eins je Tag und Mahlzeit |

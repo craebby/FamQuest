@@ -1,8 +1,10 @@
 """Anmeldung anderer Programme (Bon-Drucker, Home Assistant) per API-Schlüssel.
 
-Der Schlüssel steht im Header `Authorization: Bearer fq_…`. Er ersetzt Session und CSRF-Token,
-gilt aber nur unter `/api/v1`. Gespeichert wird nur sein SHA-256-Hash (wie bei Sessions): Ein
-zufälliger Schlüssel mit 256 Bit braucht kein langsames Passwort-Hashing.
+Der Schlüssel steht im Header `Authorization: Bearer fq_…`. Er ersetzt Session und CSRF-Token, gilt
+aber nur unter `/api/v1`. Nur das Kalender-Abo (ICS) nimmt ihn auch als `?key=…`, weil Kalender-
+Programme (z. B. „Remote Calendar“ in Home Assistant) nur eine Adresse abrufen. Gespeichert wird
+nur sein SHA-256-Hash (wie bei Sessions): Ein zufälliger Schlüssel mit 256 Bit braucht kein
+langsames Passwort-Hashing.
 """
 
 import datetime as dt
@@ -31,14 +33,18 @@ def create_token() -> tuple[str, str, str]:
     return token, token_hash(token), token[: len(PREFIX) + 4]
 
 
-def api_token(request: Request, db: DbSession) -> ApiToken:
+def _bearer(request: Request) -> str:
+    scheme, _, value = request.headers.get("authorization", "").partition(" ")
+    return value.strip() if scheme.lower() == "bearer" else ""
+
+
+def _check(request: Request, db: DbSession, value: str) -> ApiToken:
     ip = client_ip(request)
     if token_limiter.is_blocked(f"ip:{ip}"):
         raise ApiError(status.HTTP_429_TOO_MANY_REQUESTS, "auth.rate_limited")
-    scheme, _, value = request.headers.get("authorization", "").partition(" ")
-    if scheme.lower() != "bearer" or not value.strip():
+    if not value:
         raise ApiError(status.HTTP_401_UNAUTHORIZED, "api.token_missing")
-    token = db.scalar(select(ApiToken).where(ApiToken.token_hash == token_hash(value.strip())))
+    token = db.scalar(select(ApiToken).where(ApiToken.token_hash == token_hash(value)))
     if token is None:
         token_limiter.record_failure(f"ip:{ip}")
         logger.warning("Unbekannter API-Schlüssel von %s", ip)
@@ -50,6 +56,15 @@ def api_token(request: Request, db: DbSession) -> ApiToken:
     return token
 
 
+def api_token(request: Request, db: DbSession) -> ApiToken:
+    return _check(request, db, _bearer(request))
+
+
+def feed_token(request: Request, db: DbSession) -> ApiToken:
+    """Wie api_token, aber auch als `?key=…` in der Adresse (nur für Abos, nur lesen)."""
+    return _check(request, db, _bearer(request) or request.query_params.get("key", "").strip())
+
+
 def write_token(token: Annotated[ApiToken, Depends(api_token)]) -> ApiToken:
     if token.scope != "write":
         raise ApiError(status.HTTP_403_FORBIDDEN, "api.read_only")
@@ -57,4 +72,5 @@ def write_token(token: Annotated[ApiToken, Depends(api_token)]) -> ApiToken:
 
 
 ReadToken = Annotated[ApiToken, Depends(api_token)]
+FeedToken = Annotated[ApiToken, Depends(feed_token)]
 WriteToken = Annotated[ApiToken, Depends(write_token)]

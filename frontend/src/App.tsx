@@ -17,12 +17,14 @@ import { KITCHEN_PATH, KitchenPage } from './pages/KitchenPage'
 import { LoginPage } from './pages/LoginPage'
 import { MealsPage } from './pages/MealsPage'
 import { MealiePage } from './pages/MealiePage'
+import { PrintAppsPage } from './pages/PrintAppsPage'
 import { RecipesPage } from './pages/RecipesPage'
 import { ShopPage } from './pages/ShopPage'
 import { ShoppingPage } from './pages/ShoppingPage'
 import { ParentsPage } from './pages/ParentsPage'
 import { PersonPage } from './pages/PersonPage'
 import { RewardsPage } from './pages/RewardsPage'
+import { CompanionPage } from './pages/CompanionPage'
 import { SetupPage } from './pages/SetupPage'
 import { TasksWeekPage } from './pages/TasksWeekPage'
 import { TodayPage } from './pages/TodayPage'
@@ -118,12 +120,15 @@ export default function App() {
             <Route path="/tasks" element={<FamilyPage />} />
             <Route path="/tasks/week" element={<TasksWeekPage />} />
             <Route path="/member/:memberId" element={<PersonPage />} />
+            <Route path="/companion" element={<CompanionPage />} />
+            <Route path="/companion/:memberId" element={<CompanionPage />} />
             <Route path="/rewards" element={<RewardsPage />} />
             <Route path="/rewards/:memberId" element={<RewardsPage />} />
             <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/meals" element={<MealsPage />} />
             <Route path="/meals/recipes" element={<RecipesPage />} />
             <Route path="/mealie" element={<MealiePage />} />
+            <Route path="/apps/:number?" element={<PrintAppsPage />} />
             <Route path="/shopping" element={<ShoppingPage installable />} />
             <Route path="/household" element={<ChoresPage />} />
           </Route>

@@ -489,3 +489,40 @@ describe('Termine ändern', () => {
     expect(await screen.findByText(/die übrige Serie bleibt/)).toBeVisible()
   })
 })
+
+describe('Kalender drucken', () => {
+  function mockPrinting(printerUrl: string | null) {
+    return mockApi({
+      'GET /api/setup/status': setupDone,
+      'GET /api/auth/me': Response.json(makeMe()),
+      'GET /api/today': Response.json(makeToday()),
+      'GET /api/members': Response.json([LENA, PAPA]),
+      'GET /api/calendar/status': Response.json({ enabled: true }),
+      'GET /api/calendar/week': Response.json(makeWeek([])),
+      'GET /api/integrations/printer': Response.json({ url: printerUrl, width: 32, apps: [] }),
+      'POST /api/calendar/print': Response.json({ events: 4 }),
+    })
+  }
+
+  it('schickt die gezeigte Woche an den Bon-Drucker', async () => {
+    const user = userEvent.setup()
+    const calls = mockPrinting('http://drucker.example/print')
+    renderApp('/calendar')
+
+    await user.click(await screen.findByRole('button', { name: 'Nächste Woche' }))
+    await user.click(await screen.findByRole('button', { name: 'Woche drucken' }))
+
+    expect(await screen.findByText('Woche mit 4 Terminen geschickt.')).toBeVisible()
+    expect(calls.find((call) => call.key === 'POST /api/calendar/print')?.body).toEqual({
+      offset: 1,
+      lang: 'de',
+    })
+  })
+
+  it('hat ohne Bon-Drucker keinen Druck-Knopf', async () => {
+    mockPrinting(null)
+    renderApp('/calendar')
+    await screen.findByRole('button', { name: 'Nächste Woche' })
+    expect(screen.queryByRole('button', { name: 'Woche drucken' })).toBeNull()
+  })
+})

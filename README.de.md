@@ -10,12 +10,12 @@ Self-hosted, zweisprachige (Deutsch/Englisch) Familien-App für ein Touchscreen-
 Eine Installation gehört genau einer Familie. Alles läuft lokal in Docker, ohne Cloud-Dienste und
 ohne externe CDNs. Die vollständige Spezifikation steht in [`docs/SPEC.md`](docs/SPEC.md).
 
-> **Status:** Version 1.5. Enthält das Aufgabensystem (Routinen, Familienansicht, Punkte,
+> **Status:** Version 1.6. Enthält das Aufgabensystem (Routinen, Familienansicht, Punkte,
 > Belohnungen, Kontrolle durch die Eltern), den Google Kalender, die Startseite „Heute“
 > als Wochen-Dashboard mit Wetter, den Bilderrahmen mit Nachtmodus, den Essensplan, die
 > Einkaufsliste, den Haushalt (Putzplan mit Ampel, „Zu erledigen“), die Küchenansicht fürs
 > kleine Tablet, Rezepte mit optionaler Mealie-Anbindung und die Einkaufsliste als installierbare
-> App, die im Laden auch ohne Netz funktioniert und sich nach Läden sortiert, dazu API-Schlüssel für Home Assistant und einen Bon-Drucker. Der Feinschliff läuft im Alltag weiter (siehe [Roadmap](#roadmap)).
+> App, die im Laden auch ohne Netz funktioniert und sich nach Läden sortiert, dazu API-Schlüssel für Home Assistant und einen Bon-Drucker, das Begleiter-Tier für Kinder und Druck-Apps am Display. Der Feinschliff läuft im Alltag weiter (siehe [Roadmap](#roadmap)).
 
 **Ausprobieren ohne Installation:** [demo-de.kaufmann.city](https://demo-de.kaufmann.city/) –
 „Demo öffnen“ antippen, die Eltern-PIN steht auf der Anmeldeseite. Die Beispielfamilie setzt sich
@@ -110,7 +110,7 @@ docker compose up -d --build
 ```
 
 `main` hat immer den neuesten Stand. Für eine feste Version stattdessen ein
-[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v1.5.0`,
+[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v1.6.0`,
 danach `docker compose up -d --build`.
 
 Unter macOS `sed -i ''` statt `sed -i` verwenden oder die `.env` einfach von Hand bearbeiten.
@@ -423,6 +423,40 @@ Avatar zu ihren Belohnungskarten (die Personenansicht eines Kindes zeigt sie ebe
 
 Die Einlösung speichert Name, Symbol und Kosten. Die Historie stimmt also auch, wenn die Belohnung
 später geändert oder gelöscht wird. Die Vorschläge stehen in `frontend/src/pools/rewards.ts`.
+
+## Begleiter-Tier
+
+*Neu in 1.6.* Jedes Kind sucht sich am Display ein eigenes
+Tier aus und versorgt es, indem es seine Aufgaben erledigt. Alles funktioniert über Bilder, also
+auch für Kinder, die noch nicht lesen.
+
+![Mias Einhorn als Teenager mit Mütze und Sonnenblume, darunter die gelernten Kunststücke](docs/screenshots/de/companion.png)
+
+- **Tier aussuchen:** Die **Pfote** in der Navigationsleiste führt zum Tier des Kindes (bei mehreren
+  Kindern erst das Kind antippen). Zur Wahl stehen 15 Tiere: Katze, Hund, Fuchs, Drache, Einhorn,
+  Pferd, Schneeleopard, Giraffe, Schildkröte, Hai, Delfin, Panda, Hase, Pinguin und Koala. Ein Name
+  ist freiwillig.
+- **Füttern:** Jede heute erledigte Aufgabe (auch Extras) ist eine Portion Lieblingsfutter. Das Tier
+  frisst mit Herzchen, alle drei Portionen macht es ein Häufchen zum Wegtippen. Ist alles erledigt,
+  was heute zählt, gibt es Konfetti und das Tier tanzt. Neben dem Kind unter „Aufgaben“ hüpft das
+  Tier bei jedem Haken sofort mit einem Herz.
+- **Hunger:** Solange noch Aufgaben offen sind, schwebt eine Denkblase mit dem Lieblingsfutter über
+  dem Tier (beim Ei ein Stern); ein Tipp darauf öffnet die Aufgaben des Kindes. Das Ei wackelt,
+  leuchtet und lässt bei jeder Aufgabe Herzchen aufsteigen.
+- **Nichts wird bestraft:** Das Tier wird nicht krank, schrumpft nicht und stirbt nicht. Ist nichts
+  zu tun, schläft es nur.
+- **Wachsen:** An jedem Tag mit mindestens einer Erledigung wächst das Tier ein Stück: Ei (am ersten
+  Tag mit Riss), Baby in der Eierschale ab Tag 2, Kind ab Tag 12, Teenager mit Kopfhörern
+  ab Tag 25, groß ab Tag 42. Unterwegs lernt es je Stufe zwei Kunststücke, schon als Baby (Pirouette, Salto, Tanzen, Seifenblasen, Regenbogen,
+  Feuerwerk, Raketenflug, Zaubern; das letzte an Tag 60, also nach rund zwei Monaten täglicher
+  Pflege), zeigt sie auf Tipp und zwischendurch von selbst. Pfoten zeigen den Weg zum Nächsten:
+  das Tier für eine neue Stufe, ein Geschenk für ein neues Kunststück.
+- **Zubehör:** Mit Punkten kauft das Kind Schleife, Krone, Sonnenbrille, Luftballon, Häuschen und
+  mehr (15–80 Punkte) und zieht es per Tipp an oder aus. Die Buchungen stehen wie eingelöste
+  Belohnungen in der Punkte-Historie.
+- **Elternbereich → Belohnungen → Begleiter-Tier:** je Kind „Tier und Belohnungen“ (Standard), „Nur
+  Tier“ (das Geschenk verschwindet für dieses Kind) oder „Nur Belohnungen“ (kein Tier), dazu „Neues
+  Tier aussuchen lassen“.
 
 ## Faire Verteilung
 
@@ -1010,7 +1044,7 @@ Fully Kiosk Browser mit Bewegungserkennung), gelten die Kalender-Zeitfenster tro
 ## Schnittstellen (Bon-Drucker, Home Assistant)
 
 Andere Programme im Heimnetz können Teile von FamQuest lesen und ändern: Ein Bon-Drucker druckt die
-Einkaufsliste, Home Assistant zeigt, was fehlt, was fällig ist und was es zum Abendessen gibt, und
+Einkaufsliste und die Kalenderwoche, Home Assistant zeigt, was fehlt, was fällig ist und was es zum Abendessen gibt, und
 kann Artikel eintragen. Eingerichtet wird das im Elternbereich unter **Kalender & Wetter →
 Schnittstellen**.
 
@@ -1036,6 +1070,10 @@ Schnittstellen**.
 | `POST /api/v1/todos` | eintragen | Bei „Zu erledigen“ eintragen: `{"title": "Hühnerfutter holen"}` |
 | `POST /api/v1/todos/{id}/done` | eintragen | Einen Eintrag bei „Zu erledigen“ abhaken |
 | `GET /api/v1/summary` | lesen | Heute auf einen Blick (siehe unten) |
+| `GET /api/v1/calendar/week` | lesen | Termine einer Woche (Montag bis Sonntag) mit den Personen, wie in FamQuest zugeordnet; `?offset=1` nächste Woche, `?member=2` nur diese Person (plus Familientermine), `?lang=en` |
+| `GET /api/v1/calendar/receipt` | lesen | Die Woche als Bon-Text; `?offset=…`, `?member=…`, `?width=32`, `?format=markup` |
+| `POST /api/v1/calendar/print` | eintragen | Eine Woche an den Bon-Drucker schicken; `?offset=1` für die nächste |
+| `GET /api/v1/calendar.ics` | lesen | Kalender-Abo (iCalendar) für Kalender-Programme; `?member=…` für eine Person. Hier darf der Schlüssel auch als `?key=fq_…` in der Adresse stehen |
 
 Die Antworten unter `/api/v1` bleiben über Versionen stabil; alle anderen Adressen unter `/api`
 gehören zur App selbst und können sich ändern. Alle Anfragen mit ihren Feldern stehen unter
@@ -1071,7 +1109,9 @@ FamQuest steuert keinen Drucker selbst. Unter **Bon-Drucker** kommt die Adresse 
 Drucker-App oder eines Webhooks hin (z. B. `http://drucker.fritz.box:8090/print`) und die Breite des
 Bons (32 Zeichen für 58-mm-Papier, 48 für 80 mm). Die Einkaufsliste zeigt dann einen Knopf
 **Drucken** (Drucker). Er braucht keine Eltern-PIN, erscheint nur mit Netz und wartet, bis
-Änderungen vom Handy angekommen sind.
+Änderungen vom Handy angekommen sind. Der Kalender hat denselben Knopf (**Woche drucken**): Er
+druckt die gezeigte Woche Tag für Tag, mit Uhrzeiten und den Personen, wie sie in FamQuest
+zugeordnet sind.
 
 Ein Tipp schickt ein `POST` mit JSON an die Adresse:
 
@@ -1096,12 +1136,19 @@ der Reihenfolge des Laufwegs, `---` am Ende. `items` ist für Apps, die ganz sel
 Drucker-App kann den Bon auch jederzeit selbst abholen, mit einem Schlüssel zum Lesen
 (`GET /api/v1/shopping/receipt`).
 
-Hat die Drucker-App eine eigene Webseite (z. B. für Etiketten), kommt deren Adresse unter
-**Adresse der Druck-App** hin (z. B. `http://druck.fritz.box:8200`). Die Küchenansicht zeigt dann
-oben ein Drucker-Symbol, das die Seite als Ebene über der Küche öffnet; ✕ führt zurück. Bleibt der
-Rahmen leer, öffnet „Im Browser öffnen“ sie direkt. Läuft FamQuest über HTTPS und die Druck-App
-nur über `http://`, würde der Browser sie im Rahmen blockieren; das Symbol öffnet die Druck-App dann
-in einem eigenen Tab.
+Die Kalenderwoche kommt genauso an, mit `"kind": "calendar_week"`, `week` (Kalenderwoche), `start`
+(Montag), `text`, `markup` (`# Woche 49`, `## Montag, 30.11.`, `- 08:00 Turnen (Lena)`,
+`- Ganztägig: Ausflug (Familie)`) und `days` mit den Terminen und ihren `people`.
+
+**Druck-Apps:** Hat deine Druckstation eigene Webseiten (z. B. Etiketten oder Pferdekarten für die
+Kinder), kommen sie unter **Druck-Apps** hin, je mit Name, Adresse und Symbol (bis zu sechs). Jede
+bekommt am Display ein eigenes Symbol in der Navigationsleiste (mehrere teilen sich ein
+Drucker-Symbol mit Auswahl) und oben in der Küchenansicht und öffnet sich **als eigene Seite in
+FamQuest**, nicht in einem neuen Fenster: Kiosk-Browser wie Fully Kiosk öffnen keine Pop-ups.
+Braucht die Druckstation einen Schlüssel, kommt er in die Adresse, wenn die Seite das kann (z. B.
+`https://druck.example.de/?key=…`). Läuft FamQuest über HTTPS und eine Druck-App nur über
+`http://`, blockiert der Browser sie in FamQuest; dann die Druck-App ebenfalls per HTTPS erreichbar
+machen (z. B. über denselben Reverse Proxy) oder FamQuest an diesem Gerät über `http://` öffnen.
 
 ### Home Assistant
 
@@ -1181,6 +1228,45 @@ am Display. Das Skript für Alexa freigeben (Einstellungen → Sprachassistenten
 `alexa: smart_home: filter: include_entities` bzw. Nabu Casa), in der Alexa-App eine Routine mit
 dem Wunschsatz anlegen und als Aktion das Skript „Einkaufsliste drucken“ einschalten. Ohne Routine
 startet Alexa Skripte nur mit „Alexa, schalte … ein“.
+
+**Kalender in Home Assistant:** Die Integration [Remote Calendar](https://www.home-assistant.io/integrations/remote_calendar/)
+(Einstellungen → Geräte & Dienste → Integration hinzufügen → Remote Calendar) abonniert den
+FamQuest-Kalender mit einem Schlüssel zum Lesen in der Adresse:
+
+```text
+http://famquest.local:8080/api/v1/calendar.ics?key=fq_…
+```
+
+Die Termine tragen die Personen in Klammern („Turnen (Lena)“) und als Kategorien,
+Familientermine den Namen der Familie. Mit `&member=2` (die Id der Person, siehe `members` in
+`/api/v1/summary`) gibt es einen Kalender je Person, mit ihren Terminen und denen der Familie.
+Schlüssel in Adressen können in Protokollen von Proxys landen; hier einen Schlüssel nur zum Lesen
+nehmen.
+
+**Woche drucken:** Mit einem Schlüssel zum Eintragen druckt ein Befehl eine Woche; eine
+Automatisierung druckt jeden Sonntagabend die neue Woche:
+
+```yaml
+rest_command:
+  famquest_print_week:
+    url: "http://famquest.local:8080/api/v1/calendar/print?offset={{ offset | default(0) }}"
+    method: post
+    headers:
+      Authorization: !secret famquest_auth
+
+automation:
+  - alias: "Sonntagabend die neue Woche drucken"
+    triggers:
+      - trigger: time
+        at: "19:00:00"
+    conditions:
+      - condition: time
+        weekday: sun
+    actions:
+      - action: rest_command.famquest_print_week
+        data:
+          offset: 1
+```
 
 Was `/api/v1/summary` liefert:
 
@@ -1498,8 +1584,12 @@ einziges App-Image, das als unprivilegierter Benutzer läuft.
 
 ## Roadmap
 
-Aktueller Stand: **1.5** ([Releases](https://github.com/craebby/FamQuest/releases)). Die Versionen
-nach 1.5 sind ein erster Plan und können sich noch ändern.
+Aktueller Stand: **1.6** ([Releases](https://github.com/craebby/FamQuest/releases)). Die Versionen
+nach 1.6 sind ein erster Plan und können sich noch ändern.
+
+**1.6: veröffentlicht.** Das Begleiter-Tier für Kinder (Phase 15 unten) und das Druckmodul (Phase
+16 unten): die Kalenderwoche drucken, Druck-Apps als eigene Seiten am Display, der Kalender für
+Home Assistant.
 
 **1.5: veröffentlicht.** Schnittstellen (Phase 14 unten): API-Schlüssel, die Einkaufsliste für
 einen Bon-Drucker und Home Assistant und der Kalender statt Fotos im Bilderrahmen zu festen Zeiten.
@@ -1642,6 +1732,28 @@ Feinschliff läuft im Alltag weiter.
   Wunsch zwischendurch nach einigen Fotos, nur heute oder die nächsten Tage
 - [ ] 3. Feinschliff im Alltag
 
+**Begleiter-Tier (Phase 15):** veröffentlicht mit 1.6, der Feinschliff mit dem Kind läuft weiter.
+
+- [x] 1. [Begleiter-Tier](#begleiter-tier): Tier aussuchen, Futter und Häufchen, Wachsen und
+  Kunststücke, Zubehör für Punkte, Tier neben dem Kind unter „Aufgaben“, Modus und Zurücksetzen im
+  Elternbereich
+- [ ] 2. Feinschliff mit dem Kind (Tier auf „Heute“ und in der Küchenansicht, Feier am Ende eines
+  Routinenblocks)
+
+**Druckmodul (Phase 16):** veröffentlicht mit 1.6.
+
+- [x] 1. Kalenderwoche drucken (Knopf im Kalender, `POST /api/v1/calendar/print` für Home
+  Assistant), Druck-Apps (z. B. Etiketten, Pferdekarten) als eigene Seiten in der Leiste und der
+  Küchenansicht statt Pop-ups, der Kalender als Abo (ICS) und als JSON für Home Assistant
+- [ ] 2. Feinschliff im Alltag
+
+**Mehrere Familien (Phase 17):** geplant für 1.7.
+
+- [ ] 1. Unterbau: zentrale Kontenliste, das Login entscheidet die Familie, eine Datenbank je
+  Familie, Hintergrundabgleich, Uploads und API-Schlüssel je Familie; ohne Einstellung aus
+- [ ] 2. Verwaltung: Familien per Einladungslink anlegen, sperren
+- [ ] 3. Feinschliff: Datensicherung je Familie, Test mit einer zweiten Familie
+
 **Küchenansicht (Phase 8):** veröffentlicht mit 1.2, Feinschliff am echten Tablet folgt.
 
 - [x] 1. Küchenansicht unter `/kitchen` für ein 8-Zoll-Tablet im Querformat: Termine und Essen der
@@ -1649,7 +1761,12 @@ Feinschliff läuft im Alltag weiter.
   Uhr, Nachtmodus; dazu im Essensplan der Knopf „Foto für …“ direkt beim geplanten Gericht
 - [ ] 2. Feinschliff am echten Tablet
 
-**1.6: Anpassen**
+**1.7: Mehrere Familien**
+
+- Mehrere Familien auf einer Installation, jede mit eigenem Login und eigener Datenbank (Phase 17
+  oben)
+
+**1.8: Anpassen**
 
 - Vorlagen bearbeiten: Familien können Aufgaben-Vorlagen und Belohnungs-Vorschläge ändern,
   ergänzen und entfernen (in der Datenbank statt im Code); überarbeitete Beispiel-Vorlagen
@@ -1664,7 +1781,7 @@ Feinschliff läuft im Alltag weiter.
   der Küchenansicht, geöffnet im Rahmen wie Mealie
 - Abendmodus: warme, gedimmte Farben mit weniger Blaulicht, im selben Zeitfenster wie der Nachtmodus
 
-**1.7: Unterwegs**
+**1.9: Unterwegs**
 
 - Installierbare Web-App (PWA) fürs Smartphone der Eltern: Aufgaben prüfen, Punkte buchen und
   Aufgaben anlegen von unterwegs (die Einkaufsliste als App kommt vorher, siehe Phase 10)
@@ -1729,6 +1846,8 @@ Ampel ersetzt; die Routinen der Kinder bleiben.
 - Mehrere Familien auf einer Installation: z. B. legt der erste Admin (oder eine versteckte
   Funktion) befreundete Familien an und berechtigt sich darauf. Aktuell bedient FamQuest bewusst
   genau eine Familie pro Installation.
+- Begleiter-Tier: Tier-Album; das große Tier zieht ins Album um und bleibt sichtbar, das Kind zieht
+  ein neues Ei auf und hat mit der Zeit eine Sammlung
 
 ## Kontakt und Unterstützung
 

@@ -128,7 +128,7 @@ describe('Küchenansicht', () => {
     )
   })
 
-  it('öffnet die Druck-App aus dem Elternbereich über das Drucker-Symbol oben', async () => {
+  it('öffnet jede Druck-App aus dem Elternbereich über ihr Symbol oben', async () => {
     const user = userEvent.setup()
     mockKitchen(
       {},
@@ -136,17 +136,24 @@ describe('Küchenansicht', () => {
         'GET /api/integrations/printer': Response.json({
           url: null,
           width: 32,
-          app_url: 'http://druck.fritz.box:8200',
+          apps: [
+            { name: 'Etiketten', url: 'http://druck.fritz.box:8200/', icon: 'label' },
+            { name: 'Pferdekarten', url: 'http://druck.fritz.box:8200/pferd', icon: 'horse-face' },
+          ],
         }),
       },
     )
     renderApp('/kitchen')
 
     const tabs = within(await screen.findByRole('navigation', { name: 'Seiten der Küchenansicht' }))
-    await user.click(await tabs.findByRole('button', { name: 'Druck-App öffnen' }))
-    const dialog = within(screen.getByRole('dialog', { name: 'Druck-App' }))
-    expect(dialog.getByTitle('Druck-App')).toHaveAttribute('src', 'http://druck.fritz.box:8200')
-    await user.click(dialog.getByRole('button', { name: 'Druck-App schließen' }))
+    expect(await tabs.findByRole('button', { name: 'Etiketten' })).toBeVisible()
+    await user.click(tabs.getByRole('button', { name: 'Pferdekarten' }))
+    const dialog = within(screen.getByRole('dialog', { name: 'Pferdekarten' }))
+    expect(dialog.getByTitle('Pferdekarten')).toHaveAttribute(
+      'src',
+      'http://druck.fritz.box:8200/pferd',
+    )
+    await user.click(dialog.getByRole('button', { name: 'Pferdekarten schließen' }))
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
@@ -161,7 +168,7 @@ describe('Küchenansicht', () => {
     renderApp('/kitchen')
     const tabs = within(await screen.findByRole('navigation', { name: 'Seiten der Küchenansicht' }))
     await tabs.findByRole('button', { name: 'Einkauf' })
-    expect(tabs.queryByRole('button', { name: 'Druck-App öffnen' })).toBeNull()
+    expect(tabs.getAllByRole('button')).toHaveLength(4)
   })
 
   it('zeigt im Nachtfenster des Bilderrahmens den Nachtbildschirm; ein Tipp weckt', async () => {
