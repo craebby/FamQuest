@@ -1397,7 +1397,30 @@ docker compose exec app python -m app.cli suspend 2       # suspend family 2 (un
 
 A suspended family can no longer sign in, and its devices and keys stop working (within 30
 seconds). The first family can't be suspended. Each email address belongs to exactly one family.
-Backups per family will follow; until then `scripts/backup.sh` only backs up the first family.
+**Backups:** `scripts/backup.sh` (see [Backup and restore](#backup-and-restore)) also saves the
+central list (`famquest-central-….dump`) and every further family as a file of its own
+(`famquest-f2-….dump` and so on). The pictures of all families are in `uploads-….tar.gz`, further
+families in the subfolder `f<number>`. **Restore a single family** without touching the others
+(here family 2):
+
+```sh
+docker compose exec -T db sh -c \
+  'pg_restore -U "$POSTGRES_USER" -d "${POSTGRES_DB}_f2" --clean --if-exists --no-owner' \
+  < backup/famquest-f2-2026-12-15-0300.dump
+docker compose exec -T app tar xzf - -C /data uploads/f2 < backup/uploads-2026-12-15-0300.tar.gz
+```
+
+If `tar` reports "Not found in archive", the family had no pictures yet.
+
+**Everything on a new machine:** first create the empty databases, then restore each file as above
+(the first family into `$POSTGRES_DB`, the list into `${POSTGRES_DB}_central`), then
+`docker compose up -d`:
+
+```sh
+docker compose up -d db
+docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" "${POSTGRES_DB}_central"'
+docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" "${POSTGRES_DB}_f2"'
+```
 
 ## Public demo
 

@@ -349,3 +349,16 @@ def test_suspend_from_parents_area(multi, second, first):
     )
     assert response.json()["suspended"] is False
     assert second[0].get("/api/auth/me").status_code == 200
+
+
+def test_rename_shows_in_overview(multi, second, first):
+    client, me = second
+    unlock(client, me)
+    response = client.put(
+        "/api/parent/family",
+        json={"name": "Oma und Opa", "default_language": "de", "timezone": "Europe/Berlin"},
+        headers=csrf(me),
+    )
+    assert response.status_code == 200, response.text
+    assert central.family(2).name == "Oma und Opa"
+    assert central.family(1).name == "Familie Test"

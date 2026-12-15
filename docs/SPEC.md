@@ -250,6 +250,7 @@ Manche Familien pflegen alle Termine in einem Kalender und erkennen die Person a
 - Verwaltung nur für den Betreiber (Elternbereich der ersten Familie): Familien sehen, per Einladungslink anlegen (die neue Familie richtet sich selbst ein wie beim ersten Start), sperren. Registrierung bleibt gesperrt.
 - Umsetzung Etappe 1: zentrale Datenbank `<POSTGRES_DB>_central` (Familien, Konten), weitere Familien in `<POSTGRES_DB>_f<Nummer>`; Session-Cookies weiterer Familien beginnen mit `f<Nummer>.`, API-Schlüssel mit `fq<Nummer>_` (ohne Kennung: erste Familie); Uploads unter `uploads/f<Nummer>/`; Migrationen beim Start per `python -m app.cli migrate`; Familien anlegen und sperren per Kommandozeile (`add-family`, `suspend`).
 - Umsetzung Etappe 2: Abschnitt „Familien“ unter Einstellungen im Elternbereich, nur für den Admin der ersten Familie (`operator` in `/auth/me`): Liste mit Status (eingerichtet, wartet mit Ablaufdatum des Links, gesperrt), „Familie anlegen“ mit Einladungslink zum Kopieren, „Neuer Link“ für noch nicht eingerichtete Familien, Sperren mit Rückfrage und Entsperren.
+- Umsetzung Etappe 3: `scripts/backup.sh` sichert zusätzlich die zentrale Liste und jede weitere Familie als eigene Datei; eine einzelne Familie lässt sich mit ihrem Dump und `uploads/f<Nummer>` zurückholen (README). Ein neuer Familienname im Elternbereich landet auch in der Übersicht des Betreibers.
 
 ## 3. Setup, Anmeldung und Familienmitglieder
 

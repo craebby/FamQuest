@@ -1429,8 +1429,32 @@ docker compose exec app python -m app.cli suspend 2       # Familie 2 sperren (u
 
 Eine gesperrte Familie kann sich nicht mehr anmelden, ihre Geräte und Schlüssel funktionieren
 nicht mehr (nach spätestens 30 Sekunden). Die erste Familie lässt sich nicht sperren. Jede
-E-Mail-Adresse gehört zu genau einer Familie. Eine Datensicherung je Familie folgt; bis dahin
-sichert `scripts/backup.sh` nur die erste Familie.
+E-Mail-Adresse gehört zu genau einer Familie.
+
+**Datensicherung:** `scripts/backup.sh` (siehe [Backup und Restore](#backup-und-restore)) sichert
+zusätzlich die zentrale Liste (`famquest-central-….dump`) und jede weitere Familie als eigene Datei
+(`famquest-f2-….dump` usw.). Die Bilder aller Familien stecken in `uploads-….tar.gz`, weitere
+Familien im Unterordner `f<Nummer>`. **Eine einzelne Familie zurückholen**, ohne die anderen
+anzufassen (hier Familie 2):
+
+```sh
+docker compose exec -T db sh -c \
+  'pg_restore -U "$POSTGRES_USER" -d "${POSTGRES_DB}_f2" --clean --if-exists --no-owner' \
+  < backup/famquest-f2-2026-12-15-0300.dump
+docker compose exec -T app tar xzf - -C /data uploads/f2 < backup/uploads-2026-12-15-0300.tar.gz
+```
+
+Meldet `tar` „Not found in archive“, hatte die Familie noch keine Bilder.
+
+**Alles auf einem neuen Rechner:** zuerst die leeren Datenbanken anlegen, dann jede Datei
+einspielen wie oben (die erste Familie in `$POSTGRES_DB`, die Liste in `${POSTGRES_DB}_central`),
+danach `docker compose up -d`:
+
+```sh
+docker compose up -d db
+docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" "${POSTGRES_DB}_central"'
+docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" "${POSTGRES_DB}_f2"'
+```
 
 ## Öffentliche Demo
 

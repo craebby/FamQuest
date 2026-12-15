@@ -142,6 +142,15 @@ def register_account(email: str, family_id: int, family_name: str | None = None)
     forget(family_id)
 
 
+def rename(family_id: int, name: str) -> None:
+    with central_session() as db:
+        row = db.get(CentralFamily, family_id)
+        if row is not None and row.name != name:
+            row.name = name
+            db.commit()
+    forget(family_id)
+
+
 def family_for_invite(invite: str) -> FamilyInfo | None:
     """Familie zu einem gültigen Einladungslink (nicht abgelaufen, nicht gesperrt)."""
     from app.security import token_hash
