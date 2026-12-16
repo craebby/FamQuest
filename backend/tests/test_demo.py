@@ -45,11 +45,15 @@ def test_demo_family(client, restore_clock, lang):
     pets = {c["member_id"]: c for c in client.get("/api/companions").json()["companions"]}
     mia, ben = (pets[m["id"]] for m in client.get("/api/members").json()[:2])
     assert (mia["species"], mia["stage"], mia["equipped"]) == (
-        "unicorn",
+        "horse",
         "teen",
-        {"head": "billed_cap", "place": "sunflower"},
+        {"toy": "kite", "place": "sunflower"},
     )
-    assert (ben["species"], ben["stage"], ben["equipped"]) == ("dragon", "baby", {"toy": "balloon"})
+    assert (ben["species"], ben["stage"], ben["equipped"]) == (
+        "red_panda",
+        "baby",
+        {"toy": "balloon"},
+    )
 
     assert client.get("/api/weather").json()["current"]["temperature"] == 14
     client.post(

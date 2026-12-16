@@ -1,3 +1,5 @@
+import datetime as dt
+
 import pytest
 
 from app.companions import ITEMS, SPECIES, stage_for, tricks_for
@@ -66,10 +68,27 @@ def test_choose_once_then_only_rename(client, admin, lena, now):
     assert choose(client, admin, lena, "snow_leopard", "Schneeflocke").json()["name"] == (
         "Schneeflocke"
     )
-    response = choose(client, admin, lena, "dragon")
+    response = choose(client, admin, lena, "tiger")
     assert response.status_code == 409
     assert response.json()["code"] == "companion.already_chosen"
-    assert choose(client, admin, lena, "tiger").json()["code"] == "companion.unknown_species"
+    assert choose(client, admin, lena, "dragon").json()["code"] == "companion.unknown_species"
+
+
+def test_old_dragon_keeps_its_species(client, admin, lena):
+    """Drache und Einhorn aus 1.6 stehen nicht mehr zur Wahl, bestehende bleiben umbenennbar."""
+    from app.db import SessionLocal
+    from app.models import Companion
+
+    with SessionLocal() as db:
+        db.add(
+            Companion(
+                member_id=lena, species="dragon", started_on=dt.date(2026, 10, 1), equipped={}
+            )
+        )
+        db.commit()
+    response = choose(client, admin, lena, "dragon", "Fauchi")
+    assert response.status_code == 200, response.text
+    assert response.json()["name"] == "Fauchi"
 
 
 def test_reset_needs_parent_area_and_keeps_items(client, parent, admin, lena, now):
@@ -129,7 +148,7 @@ def test_tricks_spread_over_all_stages():
 
 
 def test_buy_books_points_and_wears_item(client, parent, lena, now):
-    choose(client, parent, lena, "unicorn")
+    choose(client, parent, lena, "horse")
     book_manually(client, parent, lena, 70)
 
     response = buy(client, parent, lena, "crown")

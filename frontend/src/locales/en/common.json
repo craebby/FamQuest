@@ -1316,7 +1316,24 @@
       "panda": "Panda",
       "rabbit": "Bunny",
       "penguin": "Penguin",
-      "koala": "Koala"
+      "koala": "Koala",
+      "red_panda": "Red panda",
+      "hedgehog": "Hedgehog",
+      "hamster": "Hamster",
+      "capybara": "Capybara",
+      "otter": "Otter",
+      "axolotl": "Axolotl",
+      "duck": "Duck",
+      "pig": "Pig",
+      "sheep": "Sheep",
+      "alpaca": "Alpaca",
+      "deer": "Deer",
+      "elephant": "Elephant",
+      "lion": "Lion",
+      "tiger": "Tiger",
+      "polar_bear": "Polar bear",
+      "owl": "Owl",
+      "narwhal": "Narwhal"
     },
     "pet": "Pet {{name}}",
     "clean_up": "Clean up the poop",
@@ -1397,7 +1414,8 @@
       "cracked": "Cracked egg",
       "food_plus": "+ 1 portion",
       "food_reset": "Portions to 0",
-      "all_done": "All done"
+      "all_done": "All done",
+      "species": "Look at another animal (only here, your own stays):"
     },
     "hungry": "{{name}} is hungry: go to tasks",
     "hungry_egg": "{{name}} is waiting for you: go to tasks"

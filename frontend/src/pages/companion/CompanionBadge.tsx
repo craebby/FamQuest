@@ -6,7 +6,8 @@ import EggIcon from '~icons/fluent-emoji-flat/egg'
 import { companionFor, useCompanions } from '../../api/companions'
 import type { Member } from '../../api/members'
 import type { Today } from '../../api/today'
-import { HeartIcon, SPECIES_ICONS, SPECIES_STYLE } from './icons'
+import { HeartIcon } from './icons'
+import { SpeciesIcon } from './pixel'
 import { feeding } from './feeding'
 
 /**
@@ -34,7 +35,6 @@ export function CompanionBadge({
   }, [food])
 
   if (member.companion_mode === 'rewards' || !companion) return null
-  const Animal = companion.species ? SPECIES_ICONS[companion.species] : EggIcon
   const small = companion.stage === 'egg' || companion.stage === 'baby'
 
   return (
@@ -44,11 +44,15 @@ export function CompanionBadge({
       className={`flex size-16 items-end justify-center rounded-3xl focus-visible:outline-4 focus-visible:outline-orange-400 ${className}`}
     >
       <span key={hop} className={`relative ${hop > 0 ? 'animate-pet-hop' : ''}`}>
-        <Animal
-          aria-hidden="true"
-          className={small ? 'size-10' : 'size-14'}
-          style={companion.species ? SPECIES_STYLE[companion.species] : undefined}
-        />
+        {companion.species ? (
+          <SpeciesIcon
+            species={companion.species}
+            stage={companion.stage}
+            className={small ? 'size-10' : 'size-14'}
+          />
+        ) : (
+          <EggIcon aria-hidden="true" className="size-10" />
+        )}
         {hop > 0 && (
           <HeartIcon
             aria-hidden="true"

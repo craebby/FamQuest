@@ -10,24 +10,42 @@ from sqlalchemy.orm import Session
 
 from app.models import Companion, TaskCompletion
 
-# Reihenfolge wie in der Auswahl am Display.
+# Reihenfolge wie in der Auswahl am Display. Gezeichnet mit dem Pack „Cozy Pixel Animals“ (CC0),
+# siehe scripts/pixel_animals.py.
 SPECIES = (
     "cat",
     "dog",
-    "fox",
-    "dragon",
-    "unicorn",
     "horse",
-    "snow_leopard",
-    "giraffe",
-    "turtle",
-    "shark",
-    "dolphin",
-    "panda",
     "rabbit",
-    "penguin",
+    "fox",
+    "red_panda",
+    "panda",
     "koala",
+    "hedgehog",
+    "hamster",
+    "capybara",
+    "otter",
+    "axolotl",
+    "duck",
+    "pig",
+    "sheep",
+    "alpaca",
+    "deer",
+    "elephant",
+    "giraffe",
+    "lion",
+    "tiger",
+    "snow_leopard",
+    "polar_bear",
+    "penguin",
+    "owl",
+    "turtle",
+    "dolphin",
+    "shark",
+    "narwhal",
 )
+# Aus 1.6, nicht mehr zur Wahl: bestehende Tiere dieser Arten bleiben, wie sie sind.
+OLD_SPECIES = ("dragon", "unicorn")
 
 # (Stufe, ab so vielen Pflegetagen)
 STAGES = (("egg", 0), ("baby", 2), ("kid", 12), ("teen", 25), ("grown", 42))

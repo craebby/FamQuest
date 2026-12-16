@@ -1,5 +1,14 @@
 import type { ComponentType, CSSProperties, SVGProps } from 'react'
+import AppleIcon from '~icons/fluent-emoji-flat/red-apple'
 import BalloonIcon from '~icons/fluent-emoji-flat/balloon'
+import BlueberriesIcon from '~icons/fluent-emoji-flat/blueberries'
+import BreadIcon from '~icons/fluent-emoji-flat/bread'
+import CloverIcon from '~icons/fluent-emoji-flat/four-leaf-clover'
+import CornIcon from '~icons/fluent-emoji-flat/ear-of-corn'
+import HerbIcon from '~icons/fluent-emoji-flat/herb'
+import PeanutsIcon from '~icons/fluent-emoji-flat/peanuts'
+import ShrimpIcon from '~icons/fluent-emoji-flat/shrimp'
+import WatermelonIcon from '~icons/fluent-emoji-flat/watermelon'
 import BilledCapIcon from '~icons/fluent-emoji-flat/billed-cap'
 import BoneIcon from '~icons/fluent-emoji-flat/bone'
 import BubblesIcon from '~icons/fluent-emoji-flat/bubbles'
@@ -54,7 +63,8 @@ import type { Species, Trick } from '../../api/companions'
 
 export type Icon = ComponentType<SVGProps<SVGSVGElement>>
 
-export const SPECIES_ICONS: Record<Species, Icon> = {
+/** Emoji-Tiere aus 1.6; nur noch für Drache und Einhorn (alle anderen sind Pixel-Tiere). */
+export const SPECIES_ICONS: Partial<Record<Species, Icon>> = {
   cat: CatIcon,
   dog: DogIcon,
   fox: FoxIcon,
@@ -94,6 +104,23 @@ export const FOOD_ICONS: Record<Species, Icon> = {
   rabbit: CarrotIcon,
   penguin: FishIcon,
   koala: LeafyGreenIcon,
+  red_panda: AppleIcon,
+  hedgehog: AppleIcon,
+  hamster: PeanutsIcon,
+  capybara: WatermelonIcon,
+  otter: FishIcon,
+  axolotl: ShrimpIcon,
+  duck: BreadIcon,
+  pig: CornIcon,
+  sheep: CloverIcon,
+  alpaca: HerbIcon,
+  deer: HerbIcon,
+  elephant: PeanutsIcon,
+  lion: MeatIcon,
+  tiger: MeatIcon,
+  polar_bear: FishIcon,
+  owl: BlueberriesIcon,
+  narwhal: ShrimpIcon,
 }
 
 export const ITEM_ICONS: Record<string, Icon> = {

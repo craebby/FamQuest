@@ -1316,7 +1316,24 @@
       "panda": "Panda",
       "rabbit": "Hase",
       "penguin": "Pinguin",
-      "koala": "Koala"
+      "koala": "Koala",
+      "red_panda": "Roter Panda",
+      "hedgehog": "Igel",
+      "hamster": "Hamster",
+      "capybara": "Capybara",
+      "otter": "Otter",
+      "axolotl": "Axolotl",
+      "duck": "Ente",
+      "pig": "Schwein",
+      "sheep": "Schaf",
+      "alpaca": "Alpaka",
+      "deer": "Reh",
+      "elephant": "Elefant",
+      "lion": "Löwe",
+      "tiger": "Tiger",
+      "polar_bear": "Eisbär",
+      "owl": "Eule",
+      "narwhal": "Narwal"
     },
     "pet": "{{name}} streicheln",
     "clean_up": "Häufchen wegräumen",
@@ -1397,7 +1414,8 @@
       "cracked": "Ei mit Riss",
       "food_plus": "+ 1 Portion",
       "food_reset": "Portionen auf 0",
-      "all_done": "Alles erledigt"
+      "all_done": "Alles erledigt",
+      "species": "Anderes Tier ansehen (nur hier, das eigene bleibt):"
     },
     "hungry": "{{name}} hat Hunger: zu den Aufgaben",
     "hungry_egg": "{{name}} wartet auf dich: zu den Aufgaben"

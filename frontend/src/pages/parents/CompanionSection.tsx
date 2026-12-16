@@ -14,7 +14,7 @@ import type { Member } from '../../api/members'
 import { Avatar } from '../../components/Avatar'
 import { Alert, Button, Section } from '../../components/ui'
 import { errorMessage } from '../../errors'
-import { SPECIES_ICONS, SPECIES_STYLE } from '../companion/icons'
+import { SpeciesIcon } from '../companion/pixel'
 import { ChoiceTile } from './formParts'
 
 const MODES: CompanionMode[] = ['both', 'companion', 'rewards']
@@ -38,7 +38,6 @@ export function CompanionSection({ childMembers }: { childMembers: Member[] }) {
       <ul className="flex flex-col gap-6">
         {childMembers.map((member) => {
           const companion = companionFor(companions.data, member.id)
-          const Animal = companion?.species ? SPECIES_ICONS[companion.species] : null
           return (
             <li
               key={member.id}
@@ -47,12 +46,12 @@ export function CompanionSection({ childMembers }: { childMembers: Member[] }) {
               <div className="flex flex-wrap items-center gap-3">
                 <Avatar name={member.name} color={member.color} src={member.avatar_url} />
                 <span className="text-xl font-extrabold text-slate-800">{member.name}</span>
-                {Animal && companion?.species && (
+                {companion?.species && (
                   <span className="flex items-center gap-2 text-lg text-slate-600">
-                    <Animal
+                    <SpeciesIcon
+                      species={companion.species}
+                      stage={companion.stage}
                       className="size-10"
-                      style={SPECIES_STYLE[companion.species]}
-                      aria-hidden="true"
                     />
                     {companion.name || t(`companion.species.${companion.species}`)} ·{' '}
                     {t(`companion.stage.${companion.stage}`)} ·{' '}

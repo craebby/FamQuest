@@ -95,7 +95,10 @@ TEXT = {
             ("Paket zur Post bringen", "package"),
             ("Glühbirne im Flur wechseln", "light-bulb"),
         ],
-        "pets": [{"species": "unicorn", "name": "Funkel"}, {"species": "dragon", "name": "Fauchi"}],
+        "pets": [
+            {"species": "horse", "name": "Funkel"},
+            {"species": "red_panda", "name": "Flausch"},
+        ],
         "rewards": [
             ("Eis essen gehen", "ice-cream", 60),
             ("15 Minuten Tablet", "mobile-phone", 20),
@@ -294,7 +297,10 @@ TEXT = {
             ("Take the parcel to the post office", "package"),
             ("Change the hallway light bulb", "light-bulb"),
         ],
-        "pets": [{"species": "unicorn", "name": "Sparkle"}, {"species": "dragon", "name": "Puff"}],
+        "pets": [
+            {"species": "horse", "name": "Sparkle"},
+            {"species": "red_panda", "name": "Fluff"},
+        ],
         "rewards": [
             ("Go out for ice cream", "ice-cream", 60),
             ("15 minutes of tablet", "mobile-phone", 20),
@@ -700,7 +706,7 @@ class Demo:
             )
 
     def companions_dress(self) -> None:
-        for member, items in (("mia", ("billed_cap", "sunflower")), ("ben", ("balloon",))):
+        for member, items in (("mia", ("kite", "sunflower")), ("ben", ("balloon",))):
             for item in items:
                 self.call("POST", f"/members/{self.ids[member]}/companion/items/{item}", 201)
 

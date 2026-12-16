@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from app.api.members import get_member
 from app.auth import CurrentSession, DbSession, ParentSession, get_family
-from app.companions import ITEMS, SPECIES, care_days, stage_for, tricks_for
+from app.companions import ITEMS, OLD_SPECIES, SPECIES, care_days, stage_for, tricks_for
 from app.errors import ApiError
 from app.models import Companion, CompanionItem, FamilyMember
 from app.points import balance, book, lock_member
@@ -92,9 +92,11 @@ def choose_companion(
 ) -> CompanionOut:
     """Tier einmal aussuchen; danach lässt sich nur der Name ändern."""
     member = get_child(db, member_id)
-    if body.species not in SPECIES:
-        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "companion.unknown_species")
     companion = db.get(Companion, member.id)
+    # Ein Drache oder Einhorn aus 1.6 darf weiter umbenannt werden.
+    kept = companion is not None and body.species == companion.species in OLD_SPECIES
+    if body.species not in SPECIES and not kept:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "companion.unknown_species")
     if companion is None:
         companion = Companion(
             member_id=member.id,

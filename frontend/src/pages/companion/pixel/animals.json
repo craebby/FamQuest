@@ -1,0 +1,255 @@
+{
+  "columns": 6,
+  "directions": ["down", "left", "right", "up"],
+  "animations": {
+    "idle": {
+      "row": 0,
+      "frames": 6,
+      "ms": 160
+    },
+    "walk": {
+      "row": 1,
+      "frames": 6,
+      "ms": 110
+    },
+    "run": {
+      "row": 2,
+      "frames": 6,
+      "ms": 80
+    },
+    "sit": {
+      "row": 3,
+      "frames": 4,
+      "ms": 200
+    },
+    "sleep": {
+      "row": 4,
+      "frames": 6,
+      "ms": 260
+    },
+    "eat": {
+      "row": 5,
+      "frames": 6,
+      "ms": 130
+    },
+    "happy": {
+      "row": 6,
+      "frames": 6,
+      "ms": 100
+    }
+  },
+  "animals": {
+    "cat": {
+      "adult": {
+        "frame": 48,
+        "pivot": [24, 36]
+      },
+      "young": {
+        "frame": 48,
+        "pivot": [24, 36]
+      }
+    },
+    "dog": {
+      "adult": {
+        "frame": 48,
+        "pivot": [24, 36]
+      }
+    },
+    "fox": {
+      "adult": {
+        "frame": 48,
+        "pivot": [24, 36]
+      }
+    },
+    "horse": {
+      "adult": {
+        "frame": 64,
+        "pivot": [32, 49]
+      },
+      "young": {
+        "frame": 64,
+        "pivot": [32, 49]
+      }
+    },
+    "snow_leopard": {
+      "adult": {
+        "frame": 64,
+        "pivot": [32, 49]
+      }
+    },
+    "giraffe": {
+      "adult": {
+        "frame": 64,
+        "pivot": [32, 49]
+      }
+    },
+    "turtle": {
+      "adult": {
+        "frame": 48,
+        "pivot": [24, 36]
+      }
+    },
+    "shark": {
+      "adult": {
+        "frame": 48,
+        "pivot": [24, 36]
+      }
+    },
+    "dolphin": {
+      "adult": {
+        "frame": 48,
+        "pivot": [24, 36]
+      }
+    },
+    "panda": {
+      "adult": {
+        "frame": 48,
+        "pivot": [24, 36]
+      }
+    },
+    "rabbit": {
+      "adult": {
+        "frame": 48,
+        "pivot": [24, 36]
+      }
+    },
+    "penguin": {
+      "adult": {
+        "frame": 48,
+        "pivot": [24, 36]
+      },
+      "young": {
+        "frame": 48,
+        "pivot": [24, 36]
+      }
+    },
+    "koala": {
+      "adult": {
+        "frame": 48,
+        "pivot": [24, 36]
+      }
+    },
+    "red_panda": {
+      "adult": {
+        "frame": 48,
+        "pivot": [24, 36]
+      }
+    },
+    "hedgehog": {
+      "adult": {
+        "frame": 48,
+        "pivot": [24, 36]
+      }
+    },
+    "otter": {
+      "adult": {
+        "frame": 64,
+        "pivot": [32, 49]
+      }
+    },
+    "capybara": {
+      "adult": {
+        "frame": 48,
+        "pivot": [24, 36]
+      }
+    },
+    "axolotl": {
+      "adult": {
+        "frame": 64,
+        "pivot": [32, 49]
+      }
+    },
+    "duck": {
+      "adult": {
+        "frame": 48,
+        "pivot": [24, 36]
+      },
+      "young": {
+        "frame": 48,
+        "pivot": [24, 36]
+      }
+    },
+    "pig": {
+      "adult": {
+        "frame": 48,
+        "pivot": [24, 36]
+      },
+      "young": {
+        "frame": 48,
+        "pivot": [24, 36]
+      }
+    },
+    "elephant": {
+      "adult": {
+        "frame": 64,
+        "pivot": [32, 49]
+      },
+      "young": {
+        "frame": 64,
+        "pivot": [32, 49]
+      }
+    },
+    "deer": {
+      "adult": {
+        "frame": 48,
+        "pivot": [24, 36]
+      },
+      "young": {
+        "frame": 48,
+        "pivot": [24, 36]
+      }
+    },
+    "sheep": {
+      "adult": {
+        "frame": 48,
+        "pivot": [24, 36]
+      },
+      "young": {
+        "frame": 48,
+        "pivot": [24, 36]
+      }
+    },
+    "polar_bear": {
+      "adult": {
+        "frame": 64,
+        "pivot": [32, 49]
+      }
+    },
+    "lion": {
+      "adult": {
+        "frame": 64,
+        "pivot": [32, 49]
+      }
+    },
+    "tiger": {
+      "adult": {
+        "frame": 64,
+        "pivot": [32, 49]
+      }
+    },
+    "narwhal": {
+      "adult": {
+        "frame": 64,
+        "pivot": [32, 49]
+      }
+    },
+    "owl": {
+      "adult": {
+        "frame": 48,
+        "pivot": [24, 36]
+      }
+    },
+    "hamster": {
+      "adult": {
+        "frame": 48,
+        "pivot": [24, 36]
+      }
+    },
+    "alpaca": {
+      "adult": {
+        "frame": 48,
+        "pivot": [24, 36]
+      }
+    }
+  }
+}
