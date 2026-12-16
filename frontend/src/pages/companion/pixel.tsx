@@ -129,8 +129,9 @@ interface PetProps {
 }
 
 /**
- * Das Pixel-Tier auf seiner Wiese: Es spaziert herum und setzt sich zwischendurch hin, schaut das
- * Kind an, wenn es Hunger hat, schläft, wenn heute nichts zu tun ist, und tanzt vor Freude, wenn
+ * Das Pixel-Tier auf seiner Wiese: Immer von der Seite gesehen, so wirken die Tiere des
+ * Packs am besten. Es spaziert herum und setzt sich zwischendurch hin, wartet still, wenn es Hunger
+ * hat, schläft, wenn heute nichts zu tun ist, und tanzt vor Freude, wenn
  * alles erledigt ist. Fressen, Streicheln und Kunststücke spielen die passende Animation.
  */
 export function PixelPet({ species, stage, mood, motion, actionKey, food: Food }: PetProps) {
@@ -188,7 +189,6 @@ export function PixelPet({ species, stage, mood, motion, actionKey, food: Food }
           : walkMs > 0
             ? 'walk'
             : resting)
-  const look: Facing = mood === 'hungry' && acting === null ? 'down' : facing
   const width = PIXEL_SIZE[stage] * pixelScale(species, stage)
   const trick = motion && motion !== MUNCH ? motion : ''
 
@@ -205,7 +205,7 @@ export function PixelPet({ species, stage, mood, motion, actionKey, food: Food }
       }}
     >
       <div key={actionKey} className={`relative origin-bottom ${trick}`}>
-        <PixelSprite species={species} stage={stage} animation={animation} facing={look} />
+        <PixelSprite species={species} stage={stage} animation={animation} facing={facing} />
         {animation === 'eat' && (
           <Food
             aria-hidden="true"
@@ -213,11 +213,7 @@ export function PixelPet({ species, stage, mood, motion, actionKey, food: Food }
             className="absolute bottom-[22%] w-[22%] animate-pop"
             style={{
               height: 'auto',
-              ...(look === 'left'
-                ? { left: '12%' }
-                : look === 'right'
-                  ? { right: '12%' }
-                  : { left: '39%' }),
+              ...(facing === 'left' ? { left: '12%' } : { right: '12%' }),
             }}
           />
         )}
