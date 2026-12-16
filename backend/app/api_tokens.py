@@ -13,6 +13,7 @@ from typing import Annotated
 from fastapi import Depends, Request, status
 from sqlalchemy import select
 
+from app import tenancy
 from app.auth import DbSession, client_ip, utcnow
 from app.errors import ApiError
 from app.logs import logger
@@ -29,8 +30,10 @@ token_limiter = RateLimiter(max_failures=20, window_seconds=15 * 60)
 
 def create_token() -> tuple[str, str, str]:
     """Neuer Schlüssel: (Schlüssel, Hash, sichtbarer Anfang)."""
-    token = PREFIX + new_token()
-    return token, token_hash(token), token[: len(PREFIX) + 4]
+    # Weitere Familien tragen ihre Nummer im Schlüssel (fq2_…), siehe app.tenancy.
+    prefix = tenancy.api_key_prefix()
+    token = prefix + new_token()
+    return token, token_hash(token), token[: len(prefix) + 4]
 
 
 def _bearer(request: Request) -> str:

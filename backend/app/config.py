@@ -46,6 +46,15 @@ class Settings(BaseSettings):
     demo_mode: Literal["", "de", "en"] = ""
     demo_reset_minutes: int = 60
 
+    # Mehrere Familien auf einer Installation (Phase 17): Das Login entscheidet die Familie, jede
+    # hat ihre eigene Datenbank. Aus = genau eine Familie wie bisher, ohne zentrale Datenbank.
+    multi_family: bool = False
+
+    @property
+    def central_db(self) -> str:
+        """Zentrale Datenbank mit der Familien- und Kontenliste (nur bei MULTI_FAMILY)."""
+        return f"{self.postgres_db}_central"
+
     @property
     def calendar_configured(self) -> bool:
         return bool(

@@ -7,15 +7,15 @@
 Self-hosted, zweisprachige (Deutsch/Englisch) Familien-App für ein Touchscreen-Display am Kühlschrank:
 **Routinen → Aufgaben → Erledigung → Punkte → Belohnungen.**
 
-Eine Installation gehört genau einer Familie. Alles läuft lokal in Docker, ohne Cloud-Dienste und
+Eine Installation gehört einer Familie, auf Wunsch auch [mehreren](#mehrere-familien). Alles läuft lokal in Docker, ohne Cloud-Dienste und
 ohne externe CDNs. Die vollständige Spezifikation steht in [`docs/SPEC.md`](docs/SPEC.md).
 
-> **Status:** Version 1.6. Enthält das Aufgabensystem (Routinen, Familienansicht, Punkte,
+> **Status:** Version 1.7. Enthält das Aufgabensystem (Routinen, Familienansicht, Punkte,
 > Belohnungen, Kontrolle durch die Eltern), den Google Kalender, die Startseite „Heute“
 > als Wochen-Dashboard mit Wetter, den Bilderrahmen mit Nachtmodus, den Essensplan, die
 > Einkaufsliste, den Haushalt (Putzplan mit Ampel, „Zu erledigen“), die Küchenansicht fürs
 > kleine Tablet, Rezepte mit optionaler Mealie-Anbindung und die Einkaufsliste als installierbare
-> App, die im Laden auch ohne Netz funktioniert und sich nach Läden sortiert, dazu API-Schlüssel für Home Assistant und einen Bon-Drucker, das Begleiter-Tier für Kinder und Druck-Apps am Display. Der Feinschliff läuft im Alltag weiter (siehe [Roadmap](#roadmap)).
+> App, die im Laden auch ohne Netz funktioniert und sich nach Läden sortiert, dazu API-Schlüssel für Home Assistant und einen Bon-Drucker, das Begleiter-Tier für Kinder, eigene Apps am Display, einen Abendmodus und auf Wunsch mehrere Familien auf einer Installation. Der Feinschliff läuft im Alltag weiter (siehe [Roadmap](#roadmap)).
 
 **Ausprobieren ohne Installation:** [demo-de.kaufmann.city](https://demo-de.kaufmann.city/) –
 „Demo öffnen“ antippen, die Eltern-PIN steht auf der Anmeldeseite. Die Beispielfamilie setzt sich
@@ -58,6 +58,9 @@ Die Screenshots zeigen eine Beispielfamilie (Demodaten, siehe [Entwicklung](#ent
   auf Wunsch mit Uhr, Wetter, nächstem Termin und offenen Aufgaben, zu festen Zeiten (z. B.
   Frühstück und Abendessen) oder zwischendurch der Kalender, dazu ein Nachtmodus (schwarz oder
   gedimmte Uhr)
+- Abendmodus: ab Sonnenuntergang wärmer und gedimmt, mit weniger Blaulicht
+- Apps & Links: eigene Webseiten (Druckstation, Home Assistant, Server-Übersicht) als Symbol in der
+  Leiste und der Küchenansicht, geöffnet in FamQuest
 - Essensplan: Gerichte für die Woche direkt am Display eintippen, mit Vorschlägen und Symbolen;
   dazu eine Rezeptsammlung zum Einfügen per Text, mit Sternen bewertet, auf Wunsch mit Rezepten aus
   [Mealie](#mealie)
@@ -110,7 +113,7 @@ docker compose up -d --build
 ```
 
 `main` hat immer den neuesten Stand. Für eine feste Version stattdessen ein
-[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v1.6.0`,
+[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v1.7.0`,
 danach `docker compose up -d --build`.
 
 Unter macOS `sed -i ''` statt `sed -i` verwenden oder die `.env` einfach von Hand bearbeiten.
@@ -1041,6 +1044,20 @@ und Essen im Bilderrahmen, zum Beispiel beim Frühstück und zum Abendessen. Ab 
 Ob jemand im Raum ist, weiß der Bilderrahmen nicht. Weckt ein Bewegungsmelder das Display (z. B.
 Fully Kiosk Browser mit Bewegungserkennung), gelten die Kalender-Zeitfenster trotzdem wie eingestellt.
 
+## Abendmodus
+
+Ab Sonnenuntergang wird die Anzeige wärmer und etwas dunkler, angenehmer für die Augen und mit
+weniger Blaulicht. Eingeschaltet wird er im Elternbereich unter **Einstellungen → Abendmodus**; er
+gilt für die ganze Familie auf jedem Bildschirm (auch in der Küchenansicht, in eingebetteten Apps
+und im Bilderrahmen), Tippen geht weiter wie gewohnt.
+
+- **Beginn:** Sonnenuntergang am Wetter-Ort (von Open-Meteo, im Winter also früh, im Sommer spät);
+  ohne Ort oder Verbindung um 19 Uhr.
+- **Ende:** morgens mit dem Nachtfenster des Bilderrahmens, wenn dessen Nachtmodus an ist
+  (**Fotos → Nachtmodus**, Endzeit), sonst um 6 Uhr.
+- **Je Gerät:** Unter **Dieses Gerät** lässt er sich ausschalten, z. B. am Eltern-Handy mit eigenem
+  Nachtmodus.
+
 ## Schnittstellen (Bon-Drucker, Home Assistant)
 
 Andere Programme im Heimnetz können Teile von FamQuest lesen und ändern: Ein Bon-Drucker druckt die
@@ -1140,15 +1157,19 @@ Die Kalenderwoche kommt genauso an, mit `"kind": "calendar_week"`, `week` (Kalen
 (Montag), `text`, `markup` (`# Woche 49`, `## Montag, 30.11.`, `- 08:00 Turnen (Lena)`,
 `- Ganztägig: Ausflug (Familie)`) und `days` mit den Terminen und ihren `people`.
 
-**Druck-Apps:** Hat deine Druckstation eigene Webseiten (z. B. Etiketten oder Pferdekarten für die
-Kinder), kommen sie unter **Druck-Apps** hin, je mit Name, Adresse und Symbol (bis zu sechs). Jede
-bekommt am Display ein eigenes Symbol in der Navigationsleiste (mehrere teilen sich ein
-Drucker-Symbol mit Auswahl) und oben in der Küchenansicht und öffnet sich **als eigene Seite in
-FamQuest**, nicht in einem neuen Fenster: Kiosk-Browser wie Fully Kiosk öffnen keine Pop-ups.
-Braucht die Druckstation einen Schlüssel, kommt er in die Adresse, wenn die Seite das kann (z. B.
-`https://druck.example.de/?key=…`). Läuft FamQuest über HTTPS und eine Druck-App nur über
-`http://`, blockiert der Browser sie in FamQuest; dann die Druck-App ebenfalls per HTTPS erreichbar
-machen (z. B. über denselben Reverse Proxy) oder FamQuest an diesem Gerät über `http://` öffnen.
+### Apps & Links
+
+Eigene Webseiten, z. B. die Etiketten der Druckstation, Home Assistant oder die
+Übersicht des Heimservers, kommen im Elternbereich unter **Einstellungen → Apps & Links** hin, je
+mit Name, Adresse und Symbol (bis zu acht). Jede bekommt am Display ein eigenes Symbol in der
+Navigationsleiste (mehrere teilen sich ein Puzzle-Symbol mit Auswahl) und oben in der Küchenansicht
+und öffnet sich **als eigene Seite in FamQuest**, nicht in einem neuen Fenster: Kiosk-Browser wie
+Fully Kiosk öffnen keine Pop-ups. Braucht eine Seite einen Schlüssel, kommt er in die Adresse, wenn
+die Seite das kann (z. B. `https://druck.example.de/?key=…`). Läuft FamQuest über HTTPS und eine App
+nur über `http://`, blockiert der Browser sie in FamQuest; dann die App ebenfalls per HTTPS
+erreichbar machen (z. B. über denselben Reverse Proxy) oder FamQuest an diesem Gerät über
+`http://` öffnen. Manche Seiten verbieten das Einbetten ganz (`X-Frame-Options`); ihr Rahmen bleibt
+leer. Die Druck-Apps aus 1.6 ziehen automatisch hierher um.
 
 ### Home Assistant
 
@@ -1301,6 +1322,7 @@ Die Konfiguration erfolgt ausschließlich über Umgebungsvariablen in `.env`. Al
 | `PUBLIC_URL` | – | Öffentliche Adresse, z. B. `https://familie.example.com`; legt die Google-Weiterleitungs-URI hinter einem Reverse Proxy fest |
 | `CALENDAR_SYNC_MINUTES` | `5` | Minuten zwischen zwei Kalender-Synchronisationen im Hintergrund; `0` = aus |
 | `MEALIE_SYNC_MINUTES` | `10` | Minuten zwischen zwei Abgleichen mit [Mealie](#mealie) im Hintergrund; `0` = nur von Hand |
+| `MULTI_FAMILY` | `false` | Mehrere Familien unter einer Adresse, siehe [Mehrere Familien](#mehrere-familien) |
 
 Daten liegen in zwei Docker-Volumes: `db-data` (PostgreSQL) und `uploads` (hochgeladene Bilder).
 Wie ihr sie sichert, steht unter [Backup und Restore](#backup-und-restore).
@@ -1394,6 +1416,66 @@ Anfrage; dort daher `client_max_body_size 30m;` setzen (im Nginx Proxy Manager u
 
 Die App muss auf einer eigenen (Sub-)Domain laufen, z. B. `familie.example.com`. Ein Unterpfad wie
 `example.com/familie` wird nicht unterstützt.
+
+## Mehrere Familien
+
+*Neu in 1.7.* Eine Installation kann mehrere Familien beherbergen, z. B. die eigene
+und die der Großeltern. Alle nutzen dieselbe Adresse; **das Login entscheidet, welche Familie man
+sieht**. Jede Familie hat ihre eigene Datenbank auf demselben PostgreSQL, ihre eigenen Bilder und
+ihre eigenen API-Schlüssel. Familien sehen nichts voneinander.
+
+Eingeschaltet wird es in der `.env`:
+
+```sh
+MULTI_FAMILY=true
+PUBLIC_URL=https://familie.example.com   # für den Einladungslink
+```
+
+Nach `docker compose up -d` legt die App eine zentrale Datenbank (`<POSTGRES_DB>_central`) mit der
+Liste der Familien und ihrer E-Mail-Adressen an. Die bestehende Familie wird dort die erste, ohne
+dass etwas umkopiert wird; angemeldete Geräte und API-Schlüssel gelten weiter. Ohne
+`MULTI_FAMILY` bleibt alles wie bisher.
+
+Neue Familien legt nur der Betreiber an, also der Admin der ersten Familie: im Elternbereich unter
+**Einstellungen → Familien**. Dort steht für jede Familie, ob sie eingerichtet ist, wartet oder
+gesperrt ist. „Familie anlegen“ erzeugt einen Einladungslink (7 Tage gültig, nur einmal nutzbar).
+Wer ihn öffnet, richtet die Familie ein wie beim ersten Start. Ist der Link abgelaufen, gibt es
+einen neuen. „Sperren“ fragt einmal nach. Dasselbe geht auf der Kommandozeile:
+
+```sh
+docker compose exec app python -m app.cli add-family "Familie Muster"
+docker compose exec app python -m app.cli families        # alle Familien
+docker compose exec app python -m app.cli suspend 2       # Familie 2 sperren (unsuspend 2 hebt es auf)
+```
+
+Eine gesperrte Familie kann sich nicht mehr anmelden, ihre Geräte und Schlüssel funktionieren
+nicht mehr (nach spätestens 30 Sekunden). Die erste Familie lässt sich nicht sperren. Jede
+E-Mail-Adresse gehört zu genau einer Familie.
+
+**Datensicherung:** `scripts/backup.sh` (siehe [Backup und Restore](#backup-und-restore)) sichert
+zusätzlich die zentrale Liste (`famquest-central-….dump`) und jede weitere Familie als eigene Datei
+(`famquest-f2-….dump` usw.). Die Bilder aller Familien stecken in `uploads-….tar.gz`, weitere
+Familien im Unterordner `f<Nummer>`. **Eine einzelne Familie zurückholen**, ohne die anderen
+anzufassen (hier Familie 2):
+
+```sh
+docker compose exec -T db sh -c \
+  'pg_restore -U "$POSTGRES_USER" -d "${POSTGRES_DB}_f2" --clean --if-exists --no-owner' \
+  < backup/famquest-f2-2026-12-15-0300.dump
+docker compose exec -T app tar xzf - -C /data uploads/f2 < backup/uploads-2026-12-15-0300.tar.gz
+```
+
+Meldet `tar` „Not found in archive“, hatte die Familie noch keine Bilder.
+
+**Alles auf einem neuen Rechner:** zuerst die leeren Datenbanken anlegen, dann jede Datei
+einspielen wie oben (die erste Familie in `$POSTGRES_DB`, die Liste in `${POSTGRES_DB}_central`),
+danach `docker compose up -d`:
+
+```sh
+docker compose up -d db
+docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" "${POSTGRES_DB}_central"'
+docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" "${POSTGRES_DB}_f2"'
+```
 
 ## Öffentliche Demo
 
@@ -1584,8 +1666,11 @@ einziges App-Image, das als unprivilegierter Benutzer läuft.
 
 ## Roadmap
 
-Aktueller Stand: **1.6** ([Releases](https://github.com/craebby/FamQuest/releases)). Die Versionen
-nach 1.6 sind ein erster Plan und können sich noch ändern.
+Aktueller Stand: **1.7** ([Releases](https://github.com/craebby/FamQuest/releases)). Die Versionen
+nach 1.7 sind ein erster Plan und können sich noch ändern.
+
+**1.7: veröffentlicht.** Mehrere Familien auf einer Installation (Phase 17 unten), Apps & Links
+(die Druck-Apps werden allgemeine eingebettete Webseiten) und der Abendmodus.
 
 **1.6: veröffentlicht.** Das Begleiter-Tier für Kinder (Phase 15 unten) und das Druckmodul (Phase
 16 unten): die Kalenderwoche drucken, Druck-Apps als eigene Seiten am Display, der Kalender für
@@ -1747,12 +1832,14 @@ Feinschliff läuft im Alltag weiter.
   Küchenansicht statt Pop-ups, der Kalender als Abo (ICS) und als JSON für Home Assistant
 - [ ] 2. Feinschliff im Alltag
 
-**Mehrere Familien (Phase 17):** geplant für 1.7.
+**Mehrere Familien (Phase 17):** veröffentlicht mit 1.7.
 
-- [ ] 1. Unterbau: zentrale Kontenliste, das Login entscheidet die Familie, eine Datenbank je
+- [x] 1. Unterbau: zentrale Kontenliste, das Login entscheidet die Familie, eine Datenbank je
   Familie, Hintergrundabgleich, Uploads und API-Schlüssel je Familie; ohne Einstellung aus
-- [ ] 2. Verwaltung: Familien per Einladungslink anlegen, sperren
-- [ ] 3. Feinschliff: Datensicherung je Familie, Test mit einer zweiten Familie
+- [x] 2. Verwaltung: Familien per Einladungslink anlegen, sperren
+- [x] 3. Feinschliff: Datensicherung je Familie, Test mit einer zweiten Familie
+- [x] 4. Aus Issue #1: Apps & Links (die Druck-Apps werden allgemeine eingebettete Webseiten) und
+  Abendmodus (ab Sonnenuntergang wärmer und gedimmt)
 
 **Küchenansicht (Phase 8):** veröffentlicht mit 1.2, Feinschliff am echten Tablet folgt.
 
@@ -1761,12 +1848,12 @@ Feinschliff läuft im Alltag weiter.
   Uhr, Nachtmodus; dazu im Essensplan der Knopf „Foto für …“ direkt beim geplanten Gericht
 - [ ] 2. Feinschliff am echten Tablet
 
-**1.7: Mehrere Familien**
+**1.8: Das Tier, Teil zwei**
 
-- Mehrere Familien auf einer Installation, jede mit eigenem Login und eigener Datenbank (Phase 17
-  oben)
+- Mehr Charakter je Art, eigene Reaktionen und Fähigkeiten, schönere eigene Bilder; weitere Ideen
+  aus dem Alltag mit den Kindern
 
-**1.8: Anpassen**
+**1.9: Anpassen**
 
 - Vorlagen bearbeiten: Familien können Aufgaben-Vorlagen und Belohnungs-Vorschläge ändern,
   ergänzen und entfernen (in der Datenbank statt im Code); überarbeitete Beispiel-Vorlagen
@@ -1777,11 +1864,8 @@ Feinschliff läuft im Alltag weiter.
 - Mehr Symbole: weitere Icons zur Auswahl für Aufgaben, Hausarbeit, Gerichte, Einkauf und Termine
 - Mehr als sieben Personen (mehr Farben)
 - About-Seite: Autor, Lizenz, Version und Prüfung auf Updates
-- Eigene Links: weitere Web-Apps (z. B. Dashboard des Heimservers) als Symbol in der Leiste und
-  der Küchenansicht, geöffnet im Rahmen wie Mealie
-- Abendmodus: warme, gedimmte Farben mit weniger Blaulicht, im selben Zeitfenster wie der Nachtmodus
 
-**1.9: Unterwegs**
+**2.0: Unterwegs**
 
 - Installierbare Web-App (PWA) fürs Smartphone der Eltern: Aufgaben prüfen, Punkte buchen und
   Aufgaben anlegen von unterwegs (die Einkaufsliste als App kommt vorher, siehe Phase 10)

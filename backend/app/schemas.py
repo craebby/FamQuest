@@ -120,6 +120,8 @@ class MeResponse(BaseModel):
     family: FamilyOut
     csrf_token: str
     parent_unlocked: bool
+    # Betreiber einer Installation mit mehreren Familien (Admin der ersten Familie).
+    operator: bool = False
 
 
 class MemberIn(BaseModel):

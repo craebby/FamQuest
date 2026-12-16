@@ -324,14 +324,12 @@ def test_printer_settings(client, parent):
     assert client.get("/api/integrations/printer").json() == {
         "url": None,
         "width": 32,
-        "apps": [],
     }
     assert set_printer(client, parent, "ftp://x").status_code == 422
     response = set_printer(client, parent, "http://drucker.fritz.box:8090/print", 48)
     assert response.json() == {
         "url": "http://drucker.fritz.box:8090/print",
         "width": 48,
-        "apps": [],
     }
 
 

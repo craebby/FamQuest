@@ -8,6 +8,8 @@ export interface Me {
   family: { name: string; default_language: string; timezone: string; pin_enabled: boolean }
   csrf_token: string
   parent_unlocked: boolean
+  /** Betreiber einer Installation mit mehreren Familien (verwaltet die Familien). */
+  operator?: boolean
 }
 
 export interface SetupData {
@@ -31,13 +33,26 @@ export interface SetupStatus {
   demo: DemoInfo | null
 }
 
+/**
+ * Einladungslink einer neuen Familie (mehrere Familien auf einer Installation):
+ * `/setup?invite=…` richtet diese Familie ein statt der ersten.
+ */
+export function setupInvite(): string | null {
+  return new URLSearchParams(window.location.search).get('invite')
+}
+
 export const ME_KEY = ['me'] as const
 export const SETUP_STATUS_KEY = ['setup-status'] as const
 
 export function useSetupStatus() {
   return useQuery({
     queryKey: SETUP_STATUS_KEY,
-    queryFn: () => apiGet<SetupStatus>('/setup/status'),
+    queryFn: () => {
+      const invite = setupInvite()
+      return apiGet<SetupStatus>(
+        invite ? `/setup/status?invite=${encodeURIComponent(invite)}` : '/setup/status',
+      )
+    },
     staleTime: Infinity,
   })
 }
@@ -81,7 +96,7 @@ function useMeMutation<TVariables>(
 
 export const useSetup = () =>
   useMeMutation(
-    (data: SetupData) => api<Me>('POST', '/setup', data),
+    (data: SetupData) => api<Me>('POST', '/setup', { ...data, invite: setupInvite() }),
     (queryClient) =>
       queryClient.setQueryData<SetupStatus>(SETUP_STATUS_KEY, (status) => ({
         demo: null,

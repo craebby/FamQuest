@@ -7,16 +7,16 @@
 A self-hosted, bilingual (English/German) family app for a touchscreen display on the fridge:
 **routines → tasks → done → points → rewards.**
 
-One installation belongs to exactly one family. Everything runs locally in Docker, without cloud
+One installation belongs to one family, or optionally to [several](#several-families). Everything runs locally in Docker, without cloud
 services and without external CDNs. The full specification (in German) is in
 [`docs/SPEC.md`](docs/SPEC.md).
 
-> **Status:** version 1.6. Contains the task system (routines, family view, points, rewards,
+> **Status:** version 1.7. Contains the task system (routines, family view, points, rewards,
 > parent checks), Google Calendar, the start page "Today" as a week dashboard with
 > weather, the picture frame with night mode, the meal plan, the shopping list, the household
 > (cleaning plan with a traffic light, "To do"), the kitchen view for a small tablet, recipes with
 > optional Mealie connection and the shopping list as an installable app that works offline in the
-> shop and sorts itself by shop, plus API keys for Home Assistant and a receipt printer, the pet companion for children and print apps on the display. Polish continues in everyday use (see [Roadmap](#roadmap)).
+> shop and sorts itself by shop, plus API keys for Home Assistant and a receipt printer, the pet companion for children, your own apps on the display, an evening mode and optionally several families on one installation. Polish continues in everyday use (see [Roadmap](#roadmap)).
 
 **Try it without installing:** [demo-en.kaufmann.city](https://demo-en.kaufmann.city/) – tap
 "Open the demo"; the parent PIN is shown on the sign-in page. The sample family resets itself on
@@ -56,6 +56,9 @@ The screenshots show a sample family (demo data, see [Development](#development)
 - Picture frame: uploaded photos full screen with cross-fades, started from an icon or when idle,
   with optional clock, weather, next event and open tasks on top, the calendar at set times (e.g.
   breakfast and dinner) or in between, and a night mode (black or dimmed clock)
+- Evening mode: warmer and dimmed from sunset, with less blue light
+- Apps & links: your own web pages (print station, Home Assistant, server dashboard) as an icon in
+  the bar and the kitchen view, opened inside FamQuest
 - Meal plan: type the week's dishes right on the display, with suggestions and icons; plus a
   recipe collection you fill by pasting text, rated with stars, optionally with recipes from
   [Mealie](#mealie)
@@ -108,7 +111,7 @@ docker compose up -d --build
 ```
 
 `main` always has the latest state. For a fixed version, check out a
-[release](https://github.com/craebby/FamQuest/releases) instead, e.g. `git fetch --tags && git checkout v1.6.0`,
+[release](https://github.com/craebby/FamQuest/releases) instead, e.g. `git fetch --tags && git checkout v1.7.0`,
 then `docker compose up -d --build`.
 
 On macOS, use `sed -i ''` instead of `sed -i`, or simply edit `.env` by hand.
@@ -1013,6 +1016,20 @@ picture frame at certain times, for example at breakfast and at dinner. It is of
 The picture frame can't tell whether someone is in the room. If the display wakes up through motion
 (e.g. Fully Kiosk Browser with its motion detection), the calendar windows still apply as set.
 
+## Evening mode
+
+From sunset the display gets warmer and a little darker, easier on the eyes and with less blue
+light. Turn it on in the parents' area under **Settings → Evening mode**; it applies to the whole
+family, on every screen (including the kitchen view, embedded apps and the picture frame), and a
+tap still goes through.
+
+- **Starts** at sunset at your weather location (from Open-Meteo, so early in winter and late in
+  summer); without a location or connection at 7 pm.
+- **Ends** in the morning with the photo frame's night window if its night mode is on (**Photos →
+  Night mode**, end time), otherwise at 6 am.
+- **Per device:** under **This device** it can be switched off, e.g. on a parent's phone with its
+  own night mode.
+
 ## Integrations (receipt printer, Home Assistant)
 
 Other programs on your home network can read and change parts of FamQuest: a receipt printer prints
@@ -1109,15 +1126,19 @@ The calendar week arrives the same way with `"kind": "calendar_week"`, `week` (I
 `start` (Monday), `text`, `markup` (`# Week 49`, `## Monday, Nov 30`, `- 08:00 Gym (Lena)`,
 `- All day: Trip (Family)`) and `days` with the events and their `people`.
 
-**Print apps:** if your print station has its own web pages (e.g. labels, or horse cards for the
-children), add them under **Print apps**, each with a name, address and symbol (up to six). Each
-gets its own symbol in the navigation bar on the display (several share a printer symbol with a
-choice) and at the top of the kitchen view, and opens **as its own page inside FamQuest**, not in a
-new window: kiosk browsers like Fully Kiosk don't open pop-ups. If the print station needs a key,
-put it into the address if the page supports that (e.g. `https://print.example.com/?key=…`). If
-FamQuest runs over HTTPS and a print app only over `http://`, the browser blocks it inside
-FamQuest; then make the print app reachable over HTTPS as well (e.g. through the same reverse
-proxy) or open FamQuest over `http://` on that device.
+### Apps & links
+
+Your own web pages, e.g. the print station's labels, Home Assistant or your
+home server dashboard, go into the parents' area under **Settings → Apps & links**, each with a
+name, address and symbol (up to eight). Each gets its own symbol in the navigation bar on the
+display (several share a puzzle symbol with a choice) and at the top of the kitchen view, and opens
+**as its own page inside FamQuest**, not in a new window: kiosk browsers like Fully Kiosk don't
+open pop-ups. If a page needs a key, put it into the address if the page supports that (e.g.
+`https://print.example.com/?key=…`). If FamQuest runs over HTTPS and an app only over `http://`,
+the browser blocks it inside FamQuest; then make the app reachable over HTTPS as well (e.g. through
+the same reverse proxy) or open FamQuest over `http://` on that device. Some sites forbid being
+embedded at all (`X-Frame-Options`); their frame stays empty. The print apps of 1.6 move here
+automatically.
 
 ### Home Assistant
 
@@ -1269,6 +1290,7 @@ described in [`.env.example`](.env.example).
 | `PUBLIC_URL` | – | Public address, e.g. `https://family.example.com`; fixes the Google redirect URI behind a reverse proxy |
 | `CALENDAR_SYNC_MINUTES` | `5` | Minutes between calendar syncs in the background; `0` = off |
 | `MEALIE_SYNC_MINUTES` | `10` | Minutes between [Mealie](#mealie) syncs in the background; `0` = only by hand |
+| `MULTI_FAMILY` | `false` | Several families under one address, see [Several families](#several-families) |
 
 Data lives in two Docker volumes: `db-data` (PostgreSQL) and `uploads` (uploaded images). How to
 back them up is described under [Backup and restore](#backup-and-restore).
@@ -1362,6 +1384,64 @@ set `client_max_body_size 30m;` there (in Nginx Proxy Manager under "Advanced").
 
 The app must run on its own (sub)domain, e.g. `family.example.com`. A sub-path such as
 `example.com/family` is not supported.
+
+## Several families
+
+*New in 1.7.* One installation can host several families, e.g. your own and the
+grandparents'. They all use the same address; **the login decides which family you see**. Each
+family has its own database on the same PostgreSQL, its own pictures and its own API keys.
+Families see nothing of each other.
+
+Turn it on in `.env`:
+
+```sh
+MULTI_FAMILY=true
+PUBLIC_URL=https://family.example.com   # for the invitation link
+```
+
+After `docker compose up -d` the app creates a central database (`<POSTGRES_DB>_central`) with the
+list of families and their email addresses. The existing family becomes the first one there,
+without copying anything; signed-in devices and API keys keep working. Without `MULTI_FAMILY`
+everything stays as before.
+
+Only the operator, i.e. the admin of the first family, creates new families: in the parents' area
+under **Settings → Families**. It shows for each family whether it is set up, waiting or
+suspended. "Create family" makes an invitation link (valid for 7 days, usable once). Whoever opens
+it sets up the family just like on first start. If the link has expired, make a new one.
+"Suspend" asks once more. The same works on the command line:
+
+```sh
+docker compose exec app python -m app.cli add-family "The Smiths"
+docker compose exec app python -m app.cli families        # all families
+docker compose exec app python -m app.cli suspend 2       # suspend family 2 (unsuspend 2 lifts it)
+```
+
+A suspended family can no longer sign in, and its devices and keys stop working (within 30
+seconds). The first family can't be suspended. Each email address belongs to exactly one family.
+**Backups:** `scripts/backup.sh` (see [Backup and restore](#backup-and-restore)) also saves the
+central list (`famquest-central-….dump`) and every further family as a file of its own
+(`famquest-f2-….dump` and so on). The pictures of all families are in `uploads-….tar.gz`, further
+families in the subfolder `f<number>`. **Restore a single family** without touching the others
+(here family 2):
+
+```sh
+docker compose exec -T db sh -c \
+  'pg_restore -U "$POSTGRES_USER" -d "${POSTGRES_DB}_f2" --clean --if-exists --no-owner' \
+  < backup/famquest-f2-2026-12-15-0300.dump
+docker compose exec -T app tar xzf - -C /data uploads/f2 < backup/uploads-2026-12-15-0300.tar.gz
+```
+
+If `tar` reports "Not found in archive", the family had no pictures yet.
+
+**Everything on a new machine:** first create the empty databases, then restore each file as above
+(the first family into `$POSTGRES_DB`, the list into `${POSTGRES_DB}_central`), then
+`docker compose up -d`:
+
+```sh
+docker compose up -d db
+docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" "${POSTGRES_DB}_central"'
+docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" "${POSTGRES_DB}_f2"'
+```
 
 ## Public demo
 
@@ -1545,8 +1625,11 @@ a single app image that runs as an unprivileged user.
 
 ## Roadmap
 
-Current state: **1.6** ([releases](https://github.com/craebby/FamQuest/releases)). Versions after
-1.6 are a first plan and may still change.
+Current state: **1.7** ([releases](https://github.com/craebby/FamQuest/releases)). Versions after
+1.7 are a first plan and may still change.
+
+**1.7: released.** Several families on one installation (phase 17 below), apps & links (the print
+apps become general embedded web pages) and the evening mode.
 
 **1.6: released.** The pet companion for children (phase 15 below) and the print module (phase 16
 below): print the calendar week, print apps as their own pages on the display, the calendar for
@@ -1704,12 +1787,14 @@ in everyday use.
   Assistant
 - [ ] 2. Polish in everyday use
 
-**Several families (phase 17):** planned for 1.7.
+**Several families (phase 17):** released with 1.7.
 
-- [ ] 1. Groundwork: a central list of accounts, the login decides the family, one database per
+- [x] 1. Groundwork: a central list of accounts, the login decides the family, one database per
   family, background sync, uploads and API keys per family; off by default
-- [ ] 2. Administration: create families with an invitation link, suspend them
-- [ ] 3. Polish: backup per family, test with a second family
+- [x] 2. Administration: create families with an invitation link, suspend them
+- [x] 3. Polish: backup per family, test with a second family
+- [x] 4. From issue #1: apps & links (the print apps become general embedded web pages) and evening
+  mode (warmer and dimmed from sunset)
 
 **Kitchen view (phase 8):** released with 1.2, polish on the real tablet to follow.
 
@@ -1718,11 +1803,12 @@ in everyday use.
   clock, night mode; plus a "Photo for …" button right at the planned dish in the meal plan
 - [ ] 2. Polish on the real tablet
 
-**1.7: several families**
+**1.8: the pet, part two**
 
-- Several families on one installation, each with its own login and database (phase 17 above)
+- More character per species, its own reactions and abilities, nicer pictures of its own; more
+  ideas from everyday use with the children
 
-**1.8: make it your own**
+**1.9: make it your own**
 
 - Editable templates: families can change, add and remove task templates and reward suggestions
   (stored in the database instead of the code); reworked example templates
@@ -1734,11 +1820,8 @@ in everyday use.
 - More icons: additional icons to choose from for tasks, chores, dishes, shopping and events
 - More than seven people (more colours)
 - About page: author, licence, version and a check for updates
-- Custom links: other web apps (e.g. your home server dashboard) as an icon in the bar and the
-  kitchen view, opened in a frame like Mealie
-- Evening mode: warm, dimmed colours with less blue light, in the same time window as night mode
 
-**1.9: on the go**
+**2.0: on the go**
 
 - Installable web app (PWA) for parents' phones: check tasks, book points and add tasks from
   anywhere (the shopping list as an app comes earlier, see phase 10)

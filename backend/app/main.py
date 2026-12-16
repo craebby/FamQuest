@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api import (
     approvals,
+    apps,
     auth,
     calendar,
     calendar_events,
@@ -18,8 +19,10 @@ from app.api import (
     chores,
     companions,
     demo,
+    evening,
     event_symbols,
     external,
+    family_admin,
     frame,
     health,
     home,
@@ -46,6 +49,7 @@ from app.demo_mode import block_while_resetting, run_resets
 from app.errors import register_error_handlers
 from app.logs import configure_logging
 from app.mealie import run_periodically as run_mealie_sync
+from app.tenancy import FamilyMiddleware
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -79,6 +83,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     register_error_handlers(app)
+    if settings.multi_family:
+        app.add_middleware(FamilyMiddleware)
     if settings.demo_mode:
         app.middleware("http")(block_while_resetting)
 
@@ -113,6 +119,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         integrations,
         external,
         companions,
+        family_admin,
+        apps,
+        evening,
     ):
         api.include_router(module.router)
     app.include_router(api)

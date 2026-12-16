@@ -25,7 +25,8 @@ from sqlalchemy.orm import Session
 from app.auth import utcnow
 from app.config import get_settings
 from app.crypto import DecryptError, decrypt
-from app.db import SessionLocal, engine
+from app.db import SessionLocal, current_engine
+from app.families import for_each_family
 from app.logs import logger
 from app.models import Dish, Family, MealieRecipe, MealPlanEntry
 
@@ -367,7 +368,7 @@ def sync_with_error(db: Session, family: Family) -> None:
 
 def sync_all() -> bool:
     """Ein Durchlauf im Hintergrund. False, wenn schon einer läuft."""
-    with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as lock:
+    with current_engine().connect().execution_options(isolation_level="AUTOCOMMIT") as lock:
         if not lock.scalar(select(func.pg_try_advisory_lock(_LOCK_KEY))):
             return False
         try:
@@ -384,7 +385,7 @@ async def run_periodically(interval: dt.timedelta) -> None:
     """Hintergrundschleife im App-Prozess; Fehler beenden sie nicht."""
     while True:
         try:
-            await asyncio.to_thread(sync_all)
+            await asyncio.to_thread(for_each_family, sync_all)
         except Exception:
             logger.exception("Mealie-Abgleich fehlgeschlagen")
         await asyncio.sleep(interval.total_seconds())

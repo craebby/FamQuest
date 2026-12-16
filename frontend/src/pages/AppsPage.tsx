@@ -2,28 +2,28 @@ import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useParams } from 'react-router'
 import ExternalIcon from '~icons/lucide/external-link'
 
-import { type PrintApp, usePrinter } from '../api/integrations'
+import { type App, useApps } from '../api/apps'
 import { opensInTab } from '../mixedContent'
 import { APP_ICONS, appPath } from './apps/icons'
 import { MealieFrame } from './mealie/MealieFrame'
 
 /**
- * Druck-Apps als eigene Seite (`/apps/1`, …), eingebettet statt in einem neuen Fenster: Browser im
+ * Eigene Apps (Druckstation, Server-Übersicht …) als eigene Seite (`/apps/1`, …), eingebettet statt in einem neuen Fenster: Browser im
  * Kiosk-Modus (z. B. Fully Kiosk) öffnen keine Pop-ups. Bei mehreren Apps stehen oben ihre
  * Symbole zum Wechseln; `/apps` ohne Nummer zeigt sie groß zur Auswahl.
  */
-export function PrintAppsPage() {
+export function AppsPage() {
   const { t } = useTranslation()
   const { number } = useParams()
-  const printer = usePrinter()
-  if (printer.isPending) {
+  const query = useApps()
+  if (query.isPending) {
     return (
       <p role="status" className="p-6 text-xl text-slate-600">
         {t('common.loading')}
       </p>
     )
   }
-  const apps = printer.data?.apps ?? []
+  const apps = query.data ?? []
   if (apps.length === 0) return <Navigate to="/" replace />
   if (number === undefined) {
     return apps.length === 1 ? <Navigate to={appPath(0)} replace /> : <AppChoice apps={apps} />
@@ -46,7 +46,7 @@ export function PrintAppsPage() {
 }
 
 /** Mehrere Apps: große Kacheln mit Symbol und Name. */
-function AppChoice({ apps }: { apps: PrintApp[] }) {
+function AppChoice({ apps }: { apps: App[] }) {
   const { t } = useTranslation()
   return (
     <main className="flex flex-1 flex-col gap-6 p-4 sm:p-6">
@@ -74,7 +74,7 @@ function AppChoice({ apps }: { apps: PrintApp[] }) {
 }
 
 /** Leiste mit den Symbolen aller Apps; die gezeigte ist hervorgehoben. */
-function AppSwitcher({ apps, current }: { apps: PrintApp[]; current: number }) {
+function AppSwitcher({ apps, current }: { apps: App[]; current: number }) {
   const { t } = useTranslation()
   return (
     <nav aria-label={t('apps.title')} className="flex flex-wrap gap-2">
@@ -97,7 +97,7 @@ function AppSwitcher({ apps, current }: { apps: PrintApp[]; current: number }) {
 }
 
 /** FamQuest über https, die App über http: Der Browser lässt sie nicht in den Rahmen. */
-function BlockedFrame({ app }: { app: PrintApp }) {
+function BlockedFrame({ app }: { app: App }) {
   const { t } = useTranslation()
   return (
     <div className="flex flex-col items-start gap-4 rounded-3xl bg-white p-6 shadow-sm">

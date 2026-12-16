@@ -499,7 +499,7 @@ describe('Kalender drucken', () => {
       'GET /api/members': Response.json([LENA, PAPA]),
       'GET /api/calendar/status': Response.json({ enabled: true }),
       'GET /api/calendar/week': Response.json(makeWeek([])),
-      'GET /api/integrations/printer': Response.json({ url: printerUrl, width: 32, apps: [] }),
+      'GET /api/integrations/printer': Response.json({ url: printerUrl, width: 32 }),
       'POST /api/calendar/print': Response.json({ events: 4 }),
     })
   }

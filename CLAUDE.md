@@ -283,13 +283,17 @@ Assistant. Mit Phase 15 als Version 1.6.0 veröffentlicht. Gearbeitet wurde auf 
 Entschieden: Mehrere Familien auf einer Installation unter derselben Adresse, das Login entscheidet
 die Familie; zentrale Kontenliste (E-Mail → Familie), je Familie eine eigene Datenbank; die
 bestehende Datenbank wird die erste Familie; ohne `MULTI_FAMILY=true` alles wie bisher; neue
-Familien legt nur der Betreiber an, per Einladungslink. Geplant als 1.7; „Anpassen“ wird 1.8,
-„Unterwegs“ 1.9. Gearbeitet wird auf dem Branch `phase-17-familien` (abgezweigt von `main` nach 1.6.0).
+Familien legt nur der Betreiber an, per Einladungslink. Mit Apps & Links und Abendmodus als 1.7.0 veröffentlicht; 1.8 wird das Tier
+(Teil zwei), „Anpassen“ 1.9, „Unterwegs“ 2.0. Gearbeitet wird auf dem Branch `phase-17-familien`
+(abgezweigt von `main` nach 1.6.0).
 
 1. Unterbau: Kontenliste, Login wählt die Familie, Datenbank, Migrationen, Hintergrundabgleich,
    Uploads und API-Schlüssel je Familie
 2. Verwaltung: Familien per Einladungslink anlegen, sperren
 3. Feinschliff: Datensicherung je Familie, Test mit einer zweiten Familie
+4. Aus Issue #1 vorgezogen: Apps & Links (Druck-Apps werden allgemeine eingebettete Webseiten,
+   eigener Abschnitt unter „Einstellungen“, bis zu acht) und Abendmodus (Schalter für die Familie,
+   ab Sonnenuntergang laut Open-Meteo bis zum Ende des Nachtfensters bzw. 06:00, je Gerät abschaltbar)
 
 ## Befehle
 

@@ -23,34 +23,10 @@ export interface NewApiToken extends ApiToken {
   token: string
 }
 
-/** Symbole für Druck-Apps (wie PrintAppIcon in backend/app/api/integrations.py). */
-export const PRINT_APP_ICONS = [
-  'printer',
-  'label',
-  'receipt',
-  'horse-face',
-  'unicorn',
-  'teddy-bear',
-  'artist-palette',
-  'camera',
-  'memo',
-  'sparkles',
-] as const
-export type PrintAppIcon = (typeof PRINT_APP_ICONS)[number]
-export const MAX_PRINT_APPS = 6
-
-/** Webseite einer Druck-App (z. B. Etiketten), am Display als eigene Seite unter `/apps/1` … */
-export interface PrintApp {
-  name: string
-  url: string
-  icon: PrintAppIcon
-}
-
 /** Bon-Drucker: Adresse, an die „Drucken“ Einkaufsliste und Kalender schickt, Breite in Zeichen. */
 export interface Printer {
   url: string | null
   width: number
-  apps: PrintApp[]
 }
 
 export const TOKENS_KEY = ['integrations', 'tokens'] as const

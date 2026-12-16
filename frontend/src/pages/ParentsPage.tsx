@@ -34,7 +34,10 @@ import { ChoreRoomEditor } from './parents/ChoreRoomEditor'
 import { ChoreWizard } from './parents/ChoreWizard'
 import { ChoresSection } from './parents/ChoresSection'
 import { EventSymbolsSection } from './parents/EventSymbolsSection'
+import { EveningSection } from './parents/EveningSection'
+import { AppsSection } from './parents/AppsSection'
 import { DeviceSection } from './parents/DeviceSection'
+import { FamiliesSection } from './parents/FamiliesSection'
 import { FamilySection } from './parents/FamilySection'
 import { MealSettingsSection } from './parents/MealSettingsSection'
 import { MealieSection } from './parents/MealieSection'
@@ -645,8 +648,10 @@ function ParentSettings({ me, area, onLeave }: { me: Me; area: ParentArea; onLea
         {area === 'settings' && (
           <>
             <FamilySection me={me} onSaved={setNotice} />
+            <EveningSection />
             <MealSettingsSection />
             <MealieSection onSaved={setNotice} />
+            <AppsSection onSaved={setNotice} />
             <Section title={t('parents.pin_section')}>
               <p className="flex items-center gap-3 text-lg text-slate-600">
                 <PinStatusIcon className="size-10 shrink-0" aria-hidden="true" />
@@ -691,6 +696,7 @@ function ParentSettings({ me, area, onLeave }: { me: Me; area: ParentArea; onLea
               )}
             </Section>
             <DeviceSection />
+            {me.operator && <FamiliesSection />}
             <Section title={t('parents.account_section')}>
               <p className="text-lg text-slate-600">
                 {t('parents.signed_in_as', { email: me.user.email })}

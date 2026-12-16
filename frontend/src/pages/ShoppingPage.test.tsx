@@ -451,7 +451,7 @@ describe('Eintragen', () => {
 describe('Einkaufsliste drucken', () => {
   it('zeigt den Drucker-Knopf nur mit eingetragenem Drucker', async () => {
     mockShopping(LIST, {
-      'GET /api/integrations/printer': Response.json({ url: null, width: 32, apps: [] }),
+      'GET /api/integrations/printer': Response.json({ url: null, width: 32 }),
     })
     renderApp('/shopping')
 
@@ -465,7 +465,6 @@ describe('Einkaufsliste drucken', () => {
       'GET /api/integrations/printer': Response.json({
         url: 'http://drucker/print',
         width: 32,
-        apps: [],
       }),
       'POST /api/shopping/print': Response.json({ items: 2 }),
     })
@@ -483,7 +482,6 @@ describe('Einkaufsliste drucken', () => {
       'GET /api/integrations/printer': Response.json({
         url: 'http://drucker/print',
         width: 32,
-        apps: [],
       }),
       'POST /api/shopping/print': Response.json({ code: 'print.failed' }, { status: 502 }),
     })

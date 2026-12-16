@@ -8,7 +8,7 @@ import CookIcon from '~icons/fluent-emoji-flat/cook'
 
 import { useMe } from '../api/auth'
 import { DEFAULT_FRAME_SETTINGS, useFrameSettings } from '../api/frame'
-import { usePrinter } from '../api/integrations'
+import { useApps } from '../api/apps'
 import { opensInTab } from '../mixedContent'
 import { mealieUrl, useMealie } from '../api/mealie'
 import { useToday } from '../api/today'
@@ -69,8 +69,8 @@ export function KitchenPage() {
   const mealie = mealieUrl(useMealie().data)
   // Bleibt beim Zurückspringen nach Ruhe offen: Wer nach Rezept kocht, tippt selten.
   const [cooking, setCooking] = useState(false)
-  // Druck-Apps je mit eigenem Symbol (z. B. Etiketten, Pferdekarten), als Ebene statt Pop-up.
-  const apps = usePrinter().data?.apps ?? []
+  // Eigene Apps je mit eigenem Symbol (z. B. Etiketten, Pferdekarten), als Ebene statt Pop-up.
+  const apps = useApps().data ?? []
   const [printing, setPrinting] = useState<number | null>(null)
   const printApp = printing === null ? undefined : apps[printing]
   const night =

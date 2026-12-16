@@ -1,6 +1,7 @@
 from fastapi import APIRouter, status
 from pydantic import BaseModel
 
+from app import central, tenancy
 from app.auth import (
     CurrentSession,
     DbSession,
@@ -9,6 +10,7 @@ from app.auth import (
     me_response,
     unlock_parent_area,
 )
+from app.config import get_settings
 from app.demo_mode import NotInDemo
 from app.errors import ApiError
 from app.logs import logger
@@ -78,6 +80,9 @@ def update_family(body: FamilySettings, auth_session: ParentSession, db: DbSessi
     family.name, family.default_language = body.name, body.default_language
     family.timezone = body.timezone
     db.commit()
+    if get_settings().multi_family:
+        # Die Übersicht der Familien (Betreiber) zeigt den aktuellen Namen.
+        central.rename(tenancy.current(), body.name)
     return me_response(db, auth_session)
 
 

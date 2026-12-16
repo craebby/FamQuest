@@ -2,7 +2,7 @@
 set -e
 
 echo "Datenbank-Migrationen ausführen …"
-alembic upgrade head
+python -m app.cli migrate
 
 # FORWARDED_ALLOW_IPS wird von uvicorn direkt aus der Umgebung gelesen.
 exec uvicorn app.main:app \
