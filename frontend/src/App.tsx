@@ -5,6 +5,7 @@ import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { useMe, useSetupStatus } from './api/auth'
 import { ApiError } from './api/client'
 import { AppShell } from './components/AppShell'
+import { EveningFilter } from './components/EveningFilter'
 import { Button, FullScreenMessage } from './components/ui'
 import { errorMessage } from './errors'
 import { useReloadOnNewVersion } from './newVersion'
@@ -17,7 +18,7 @@ import { KITCHEN_PATH, KitchenPage } from './pages/KitchenPage'
 import { LoginPage } from './pages/LoginPage'
 import { MealsPage } from './pages/MealsPage'
 import { MealiePage } from './pages/MealiePage'
-import { PrintAppsPage } from './pages/PrintAppsPage'
+import { AppsPage } from './pages/AppsPage'
 import { RecipesPage } from './pages/RecipesPage'
 import { ShopPage } from './pages/ShopPage'
 import { ShoppingPage } from './pages/ShoppingPage'
@@ -92,7 +93,12 @@ function RequireAuth() {
     // Ohne Netz (Einkaufs-App im Laden) reicht die auf dem Gerät gespeicherte Anmeldung.
     if (!me.data) return <LoadError error={me.error} onRetry={() => void me.refetch()} />
   }
-  return <Outlet />
+  return (
+    <>
+      <Outlet />
+      <EveningFilter />
+    </>
+  )
 }
 
 function LoginRoute() {
@@ -128,7 +134,7 @@ export default function App() {
             <Route path="/meals" element={<MealsPage />} />
             <Route path="/meals/recipes" element={<RecipesPage />} />
             <Route path="/mealie" element={<MealiePage />} />
-            <Route path="/apps/:number?" element={<PrintAppsPage />} />
+            <Route path="/apps/:number?" element={<AppsPage />} />
             <Route path="/shopping" element={<ShoppingPage installable />} />
             <Route path="/household" element={<ChoresPage />} />
           </Route>

@@ -56,6 +56,9 @@ The screenshots show a sample family (demo data, see [Development](#development)
 - Picture frame: uploaded photos full screen with cross-fades, started from an icon or when idle,
   with optional clock, weather, next event and open tasks on top, the calendar at set times (e.g.
   breakfast and dinner) or in between, and a night mode (black or dimmed clock)
+- Evening mode: warmer and dimmed from sunset, with less blue light
+- Apps & links: your own web pages (print station, Home Assistant, server dashboard) as an icon in
+  the bar and the kitchen view, opened inside FamQuest
 - Meal plan: type the week's dishes right on the display, with suggestions and icons; plus a
   recipe collection you fill by pasting text, rated with stars, optionally with recipes from
   [Mealie](#mealie)
@@ -1013,6 +1016,20 @@ picture frame at certain times, for example at breakfast and at dinner. It is of
 The picture frame can't tell whether someone is in the room. If the display wakes up through motion
 (e.g. Fully Kiosk Browser with its motion detection), the calendar windows still apply as set.
 
+## Evening mode
+
+From sunset the display gets warmer and a little darker, easier on the eyes and with less blue
+light. Turn it on in the parents' area under **Settings → Evening mode**; it applies to the whole
+family, on every screen (including the kitchen view, embedded apps and the picture frame), and a
+tap still goes through.
+
+- **Starts** at sunset at your weather location (from Open-Meteo, so early in winter and late in
+  summer); without a location or connection at 7 pm.
+- **Ends** in the morning with the photo frame's night window if its night mode is on (**Photos →
+  Night mode**, end time), otherwise at 6 am.
+- **Per device:** under **This device** it can be switched off, e.g. on a parent's phone with its
+  own night mode.
+
 ## Integrations (receipt printer, Home Assistant)
 
 Other programs on your home network can read and change parts of FamQuest: a receipt printer prints
@@ -1109,15 +1126,19 @@ The calendar week arrives the same way with `"kind": "calendar_week"`, `week` (I
 `start` (Monday), `text`, `markup` (`# Week 49`, `## Monday, Nov 30`, `- 08:00 Gym (Lena)`,
 `- All day: Trip (Family)`) and `days` with the events and their `people`.
 
-**Print apps:** if your print station has its own web pages (e.g. labels, or horse cards for the
-children), add them under **Print apps**, each with a name, address and symbol (up to six). Each
-gets its own symbol in the navigation bar on the display (several share a printer symbol with a
-choice) and at the top of the kitchen view, and opens **as its own page inside FamQuest**, not in a
-new window: kiosk browsers like Fully Kiosk don't open pop-ups. If the print station needs a key,
-put it into the address if the page supports that (e.g. `https://print.example.com/?key=…`). If
-FamQuest runs over HTTPS and a print app only over `http://`, the browser blocks it inside
-FamQuest; then make the print app reachable over HTTPS as well (e.g. through the same reverse
-proxy) or open FamQuest over `http://` on that device.
+### Apps & links
+
+Your own web pages, e.g. the print station's labels, Home Assistant or your
+home server dashboard, go into the parents' area under **Settings → Apps & links**, each with a
+name, address and symbol (up to eight). Each gets its own symbol in the navigation bar on the
+display (several share a puzzle symbol with a choice) and at the top of the kitchen view, and opens
+**as its own page inside FamQuest**, not in a new window: kiosk browsers like Fully Kiosk don't
+open pop-ups. If a page needs a key, put it into the address if the page supports that (e.g.
+`https://print.example.com/?key=…`). If FamQuest runs over HTTPS and an app only over `http://`,
+the browser blocks it inside FamQuest; then make the app reachable over HTTPS as well (e.g. through
+the same reverse proxy) or open FamQuest over `http://` on that device. Some sites forbid being
+embedded at all (`X-Frame-Options`); their frame stays empty. The print apps of 1.6 move here
+automatically.
 
 ### Home Assistant
 
@@ -1765,10 +1786,12 @@ in everyday use.
 
 **Several families (phase 17):** planned for 1.7.
 
-- [ ] 1. Groundwork: a central list of accounts, the login decides the family, one database per
+- [x] 1. Groundwork: a central list of accounts, the login decides the family, one database per
   family, background sync, uploads and API keys per family; off by default
-- [ ] 2. Administration: create families with an invitation link, suspend them
-- [ ] 3. Polish: backup per family, test with a second family
+- [x] 2. Administration: create families with an invitation link, suspend them
+- [ ] 3. Polish: backup per family (done), test with a second family
+- [x] 4. From issue #1: apps & links (the print apps become general embedded web pages) and evening
+  mode (warmer and dimmed from sunset)
 
 **Kitchen view (phase 8):** released with 1.2, polish on the real tablet to follow.
 
@@ -1780,8 +1803,14 @@ in everyday use.
 **1.7: several families**
 
 - Several families on one installation, each with its own login and database (phase 17 above)
+- Apps & links and evening mode
 
-**1.8: make it your own**
+**1.8: the pet, part two**
+
+- More character per species, its own reactions and abilities, nicer pictures of its own; more
+  ideas from everyday use with the children
+
+**1.9: make it your own**
 
 - Editable templates: families can change, add and remove task templates and reward suggestions
   (stored in the database instead of the code); reworked example templates
@@ -1793,11 +1822,8 @@ in everyday use.
 - More icons: additional icons to choose from for tasks, chores, dishes, shopping and events
 - More than seven people (more colours)
 - About page: author, licence, version and a check for updates
-- Custom links: other web apps (e.g. your home server dashboard) as an icon in the bar and the
-  kitchen view, opened in a frame like Mealie
-- Evening mode: warm, dimmed colours with less blue light, in the same time window as night mode
 
-**1.9: on the go**
+**2.0: on the go**
 
 - Installable web app (PWA) for parents' phones: check tasks, book points and add tasks from
   anywhere (the shopping list as an app comes earlier, see phase 10)

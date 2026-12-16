@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api import (
     approvals,
+    apps,
     auth,
     calendar,
     calendar_events,
@@ -18,6 +19,7 @@ from app.api import (
     chores,
     companions,
     demo,
+    evening,
     event_symbols,
     external,
     family_admin,
@@ -118,6 +120,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         external,
         companions,
         family_admin,
+        apps,
+        evening,
     ):
         api.include_router(module.router)
     app.include_router(api)

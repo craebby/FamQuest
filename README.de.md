@@ -58,6 +58,9 @@ Die Screenshots zeigen eine Beispielfamilie (Demodaten, siehe [Entwicklung](#ent
   auf Wunsch mit Uhr, Wetter, nächstem Termin und offenen Aufgaben, zu festen Zeiten (z. B.
   Frühstück und Abendessen) oder zwischendurch der Kalender, dazu ein Nachtmodus (schwarz oder
   gedimmte Uhr)
+- Abendmodus: ab Sonnenuntergang wärmer und gedimmt, mit weniger Blaulicht
+- Apps & Links: eigene Webseiten (Druckstation, Home Assistant, Server-Übersicht) als Symbol in der
+  Leiste und der Küchenansicht, geöffnet in FamQuest
 - Essensplan: Gerichte für die Woche direkt am Display eintippen, mit Vorschlägen und Symbolen;
   dazu eine Rezeptsammlung zum Einfügen per Text, mit Sternen bewertet, auf Wunsch mit Rezepten aus
   [Mealie](#mealie)
@@ -1041,6 +1044,20 @@ und Essen im Bilderrahmen, zum Beispiel beim Frühstück und zum Abendessen. Ab 
 Ob jemand im Raum ist, weiß der Bilderrahmen nicht. Weckt ein Bewegungsmelder das Display (z. B.
 Fully Kiosk Browser mit Bewegungserkennung), gelten die Kalender-Zeitfenster trotzdem wie eingestellt.
 
+## Abendmodus
+
+Ab Sonnenuntergang wird die Anzeige wärmer und etwas dunkler, angenehmer für die Augen und mit
+weniger Blaulicht. Eingeschaltet wird er im Elternbereich unter **Einstellungen → Abendmodus**; er
+gilt für die ganze Familie auf jedem Bildschirm (auch in der Küchenansicht, in eingebetteten Apps
+und im Bilderrahmen), Tippen geht weiter wie gewohnt.
+
+- **Beginn:** Sonnenuntergang am Wetter-Ort (von Open-Meteo, im Winter also früh, im Sommer spät);
+  ohne Ort oder Verbindung um 19 Uhr.
+- **Ende:** morgens mit dem Nachtfenster des Bilderrahmens, wenn dessen Nachtmodus an ist
+  (**Fotos → Nachtmodus**, Endzeit), sonst um 6 Uhr.
+- **Je Gerät:** Unter **Dieses Gerät** lässt er sich ausschalten, z. B. am Eltern-Handy mit eigenem
+  Nachtmodus.
+
 ## Schnittstellen (Bon-Drucker, Home Assistant)
 
 Andere Programme im Heimnetz können Teile von FamQuest lesen und ändern: Ein Bon-Drucker druckt die
@@ -1140,15 +1157,19 @@ Die Kalenderwoche kommt genauso an, mit `"kind": "calendar_week"`, `week` (Kalen
 (Montag), `text`, `markup` (`# Woche 49`, `## Montag, 30.11.`, `- 08:00 Turnen (Lena)`,
 `- Ganztägig: Ausflug (Familie)`) und `days` mit den Terminen und ihren `people`.
 
-**Druck-Apps:** Hat deine Druckstation eigene Webseiten (z. B. Etiketten oder Pferdekarten für die
-Kinder), kommen sie unter **Druck-Apps** hin, je mit Name, Adresse und Symbol (bis zu sechs). Jede
-bekommt am Display ein eigenes Symbol in der Navigationsleiste (mehrere teilen sich ein
-Drucker-Symbol mit Auswahl) und oben in der Küchenansicht und öffnet sich **als eigene Seite in
-FamQuest**, nicht in einem neuen Fenster: Kiosk-Browser wie Fully Kiosk öffnen keine Pop-ups.
-Braucht die Druckstation einen Schlüssel, kommt er in die Adresse, wenn die Seite das kann (z. B.
-`https://druck.example.de/?key=…`). Läuft FamQuest über HTTPS und eine Druck-App nur über
-`http://`, blockiert der Browser sie in FamQuest; dann die Druck-App ebenfalls per HTTPS erreichbar
-machen (z. B. über denselben Reverse Proxy) oder FamQuest an diesem Gerät über `http://` öffnen.
+### Apps & Links
+
+Eigene Webseiten, z. B. die Etiketten der Druckstation, Home Assistant oder die
+Übersicht des Heimservers, kommen im Elternbereich unter **Einstellungen → Apps & Links** hin, je
+mit Name, Adresse und Symbol (bis zu acht). Jede bekommt am Display ein eigenes Symbol in der
+Navigationsleiste (mehrere teilen sich ein Puzzle-Symbol mit Auswahl) und oben in der Küchenansicht
+und öffnet sich **als eigene Seite in FamQuest**, nicht in einem neuen Fenster: Kiosk-Browser wie
+Fully Kiosk öffnen keine Pop-ups. Braucht eine Seite einen Schlüssel, kommt er in die Adresse, wenn
+die Seite das kann (z. B. `https://druck.example.de/?key=…`). Läuft FamQuest über HTTPS und eine App
+nur über `http://`, blockiert der Browser sie in FamQuest; dann die App ebenfalls per HTTPS
+erreichbar machen (z. B. über denselben Reverse Proxy) oder FamQuest an diesem Gerät über
+`http://` öffnen. Manche Seiten verbieten das Einbetten ganz (`X-Frame-Options`); ihr Rahmen bleibt
+leer. Die Druck-Apps aus 1.6 ziehen automatisch hierher um.
 
 ### Home Assistant
 
@@ -1810,10 +1831,12 @@ Feinschliff läuft im Alltag weiter.
 
 **Mehrere Familien (Phase 17):** geplant für 1.7.
 
-- [ ] 1. Unterbau: zentrale Kontenliste, das Login entscheidet die Familie, eine Datenbank je
+- [x] 1. Unterbau: zentrale Kontenliste, das Login entscheidet die Familie, eine Datenbank je
   Familie, Hintergrundabgleich, Uploads und API-Schlüssel je Familie; ohne Einstellung aus
-- [ ] 2. Verwaltung: Familien per Einladungslink anlegen, sperren
-- [ ] 3. Feinschliff: Datensicherung je Familie, Test mit einer zweiten Familie
+- [x] 2. Verwaltung: Familien per Einladungslink anlegen, sperren
+- [ ] 3. Feinschliff: Datensicherung je Familie (fertig), Test mit einer zweiten Familie
+- [x] 4. Aus Issue #1: Apps & Links (die Druck-Apps werden allgemeine eingebettete Webseiten) und
+  Abendmodus (ab Sonnenuntergang wärmer und gedimmt)
 
 **Küchenansicht (Phase 8):** veröffentlicht mit 1.2, Feinschliff am echten Tablet folgt.
 
@@ -1826,8 +1849,14 @@ Feinschliff läuft im Alltag weiter.
 
 - Mehrere Familien auf einer Installation, jede mit eigenem Login und eigener Datenbank (Phase 17
   oben)
+- Apps & Links und Abendmodus
 
-**1.8: Anpassen**
+**1.8: Das Tier, Teil zwei**
+
+- Mehr Charakter je Art, eigene Reaktionen und Fähigkeiten, schönere eigene Bilder; weitere Ideen
+  aus dem Alltag mit den Kindern
+
+**1.9: Anpassen**
 
 - Vorlagen bearbeiten: Familien können Aufgaben-Vorlagen und Belohnungs-Vorschläge ändern,
   ergänzen und entfernen (in der Datenbank statt im Code); überarbeitete Beispiel-Vorlagen
@@ -1838,11 +1867,8 @@ Feinschliff läuft im Alltag weiter.
 - Mehr Symbole: weitere Icons zur Auswahl für Aufgaben, Hausarbeit, Gerichte, Einkauf und Termine
 - Mehr als sieben Personen (mehr Farben)
 - About-Seite: Autor, Lizenz, Version und Prüfung auf Updates
-- Eigene Links: weitere Web-Apps (z. B. Dashboard des Heimservers) als Symbol in der Leiste und
-  der Küchenansicht, geöffnet im Rahmen wie Mealie
-- Abendmodus: warme, gedimmte Farben mit weniger Blaulicht, im selben Zeitfenster wie der Nachtmodus
 
-**1.9: Unterwegs**
+**2.0: Unterwegs**
 
 - Installierbare Web-App (PWA) fürs Smartphone der Eltern: Aufgaben prüfen, Punkte buchen und
   Aufgaben anlegen von unterwegs (die Einkaufsliste als App kommt vorher, siehe Phase 10)

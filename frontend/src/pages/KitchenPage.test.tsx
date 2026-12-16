@@ -128,19 +128,15 @@ describe('Küchenansicht', () => {
     )
   })
 
-  it('öffnet jede Druck-App aus dem Elternbereich über ihr Symbol oben', async () => {
+  it('öffnet jede App aus dem Elternbereich über ihr Symbol oben', async () => {
     const user = userEvent.setup()
     mockKitchen(
       {},
       {
-        'GET /api/integrations/printer': Response.json({
-          url: null,
-          width: 32,
-          apps: [
-            { name: 'Etiketten', url: 'http://druck.fritz.box:8200/', icon: 'label' },
-            { name: 'Pferdekarten', url: 'http://druck.fritz.box:8200/pferd', icon: 'horse-face' },
-          ],
-        }),
+        'GET /api/apps': Response.json([
+          { name: 'Etiketten', url: 'http://druck.fritz.box:8200/', icon: 'label' },
+          { name: 'Pferdekarten', url: 'http://druck.fritz.box:8200/pferd', icon: 'horse-face' },
+        ]),
       },
     )
     renderApp('/kitchen')

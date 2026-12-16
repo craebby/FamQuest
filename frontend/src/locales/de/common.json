@@ -60,7 +60,7 @@
     "household": "Haushalt",
     "mealie": "Mealie",
     "companion": "Tier",
-    "apps": "Drucken"
+    "apps": "Apps"
   },
   "kitchen": {
     "title": "Küchenansicht",
@@ -633,7 +633,9 @@
     "frame_idle_hint": "Gilt nur auf diesem Gerät. Hat so lange niemand das Display berührt, zeigt es die Fotos. Ein Tipp führt zurück zu „Heute“. Am Handy am besten „Aus“.",
     "frame_idle_off": "Aus",
     "frame_idle_minutes_one": "{{count}} Minute",
-    "frame_idle_minutes_other": "{{count}} Minuten"
+    "frame_idle_minutes_other": "{{count}} Minuten",
+    "evening": "Auf diesem Gerät",
+    "evening_hint": "Ist der Abendmodus für die Familie eingeschaltet, gilt er auch hier. Am Handy mit eigenem Nachtmodus lässt er sich hier ausschalten."
   },
   "calendar": {
     "section": "Kalender",
@@ -1401,17 +1403,17 @@
     "hungry_egg": "{{name}} wartet auf dich: zu den Aufgaben"
   },
   "apps": {
-    "title": "Druck-Apps",
+    "title": "Apps",
     "close": "{{name}} schließen",
-    "blocked": "FamQuest läuft hier über https, die Druck-App über http. Deshalb lässt der Browser sie nicht in FamQuest anzeigen. Abhilfe: die Druck-App auch über https erreichbar machen oder FamQuest an diesem Gerät über http öffnen.",
-    "settings": "Druck-Apps",
-    "settings_hint": "Webseiten deiner Druckstation, z. B. Etiketten oder Pferdekarten. Jede bekommt am Display ein eigenes Symbol in der Leiste und in der Küchenansicht und öffnet sich als eigene Seite, ohne neues Fenster (Fully Kiosk öffnet keine Pop-ups).",
+    "blocked": "FamQuest läuft hier über https, die App über http. Deshalb lässt der Browser sie nicht in FamQuest anzeigen. Abhilfe: die App auch über https erreichbar machen oder FamQuest an diesem Gerät über http öffnen.",
+    "settings": "Apps & Links",
+    "settings_hint": "Eigene Webseiten, z. B. die Druckstation, Home Assistant oder die Übersicht eures Servers. Jede bekommt am Display ein eigenes Symbol in der Leiste und in der Küchenansicht und öffnet sich als eigene Seite, ohne neues Fenster (Fully Kiosk öffnet keine Pop-ups). Manche Seiten verbieten das Einbetten; dann bleibt der Rahmen leer.",
     "name": "Name",
     "url": "Adresse",
     "icon": "Symbol",
-    "add": "Druck-App hinzufügen",
+    "add": "App hinzufügen",
     "remove": "Entfernen",
-    "default_name": "Druck-App",
+    "default_name": "App",
     "icons": {
       "printer": "Drucker",
       "label": "Etikett",
@@ -1422,8 +1424,21 @@
       "artist-palette": "Malen",
       "camera": "Foto",
       "memo": "Notiz",
-      "sparkles": "Glitzer"
-    }
+      "sparkles": "Glitzer",
+      "globe-with-meridians": "Webseite",
+      "house": "Haus",
+      "desktop-computer": "Computer",
+      "bar-chart": "Diagramm",
+      "cook": "Kochen",
+      "books": "Bücher",
+      "clapper-board": "Film",
+      "television": "Fernseher",
+      "musical-notes": "Musik",
+      "video-game": "Spiel",
+      "puzzle-piece": "Puzzle",
+      "robot": "Roboter"
+    },
+    "saved": "Apps gespeichert."
   },
   "families": {
     "section": "Familien",
@@ -1444,5 +1459,12 @@
     "creating": "Wird angelegt …",
     "invite_ready": "Einladungslink für {{name}}",
     "invite_hint": "Gültig 7 Tage und nur einmal. Wer ihn öffnet, richtet die Familie ein wie beim ersten Start. Am besten in einem privaten Fenster öffnen, sonst endet deine Anmeldung in diesem Browser."
+  },
+  "evening": {
+    "section": "Abendmodus",
+    "hint": "Ab Sonnenuntergang wird die Anzeige wärmer und etwas dunkler: angenehmer für die Augen, weniger Blaulicht. Morgens endet er mit dem Nachtfenster des Bilderrahmens, wenn dessen Nachtmodus an ist, sonst um 6 Uhr. Ohne Wetter-Ort beginnt er um 19 Uhr.",
+    "switch": "Abendmodus",
+    "active_until": "Gerade ist Abend, bis {{time}}.",
+    "starts_at": "Beginnt heute um {{time}}."
   }
 }

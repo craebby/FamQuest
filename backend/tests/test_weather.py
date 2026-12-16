@@ -42,6 +42,7 @@ class FakeOpenMeteo:
                     "temperature_2m_max": [14.1, 16.0, 18.5],
                     "temperature_2m_min": [8.2, 7.9, 9.0],
                     "precipitation_probability_max": [80, 10, None],
+                    "sunset": ["2026-10-03T19:05", "2026-10-04T19:03", "2026-10-05T19:01"],
                 },
             },
         )

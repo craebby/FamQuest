@@ -46,6 +46,8 @@ class Day:
     min: float
     # Höchste Regenwahrscheinlichkeit des Tages in Prozent; None, wenn unbekannt.
     precipitation: int | None
+    # Sonnenuntergang in der Zeitzone der Familie (für den Abendmodus); None, wenn unbekannt.
+    sunset: dt.time | None = None
 
 
 @dataclass
@@ -88,6 +90,14 @@ def _get(url: str, params: dict[str, str | int | float]) -> dict:
     return data
 
 
+def _clock(value: object) -> dt.time | None:
+    """„2026-12-16T16:12“ → 16:12; in Polarnächten liefert Open-Meteo nichts Brauchbares."""
+    try:
+        return dt.datetime.fromisoformat(str(value)).time()
+    except ValueError:
+        return None
+
+
 def _fetch(latitude: float, longitude: float, timezone: str, now: dt.datetime) -> Forecast:
     data = _get(
         FORECAST_URL,
@@ -98,12 +108,13 @@ def _fetch(latitude: float, longitude: float, timezone: str, now: dt.datetime) -
             "forecast_days": FORECAST_DAYS,
             "current": "temperature_2m,weather_code,is_day",
             "daily": "weather_code,temperature_2m_max,temperature_2m_min,"
-            "precipitation_probability_max",
+            "precipitation_probability_max,sunset",
         },
     )
     try:
         current, daily = data["current"], data["daily"]
         rain = daily.get("precipitation_probability_max") or []
+        sunsets = daily.get("sunset") or []
         days = [
             Day(
                 date=dt.date.fromisoformat(day),
@@ -113,6 +124,7 @@ def _fetch(latitude: float, longitude: float, timezone: str, now: dt.datetime) -
                 precipitation=(
                     int(rain[index]) if index < len(rain) and rain[index] is not None else None
                 ),
+                sunset=_clock(sunsets[index]) if index < len(sunsets) else None,
             )
             for index, day in enumerate(daily["time"])
         ]
