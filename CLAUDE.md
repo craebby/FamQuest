@@ -283,7 +283,7 @@ Assistant. Mit Phase 15 als Version 1.6.0 veröffentlicht. Gearbeitet wurde auf 
 Entschieden: Mehrere Familien auf einer Installation unter derselben Adresse, das Login entscheidet
 die Familie; zentrale Kontenliste (E-Mail → Familie), je Familie eine eigene Datenbank; die
 bestehende Datenbank wird die erste Familie; ohne `MULTI_FAMILY=true` alles wie bisher; neue
-Familien legt nur der Betreiber an, per Einladungslink. Geplant als 1.7; 1.8 wird das Tier
+Familien legt nur der Betreiber an, per Einladungslink. Mit Apps & Links und Abendmodus als 1.7.0 veröffentlicht; 1.8 wird das Tier
 (Teil zwei), „Anpassen“ 1.9, „Unterwegs“ 2.0. Gearbeitet wird auf dem Branch `phase-17-familien`
 (abgezweigt von `main` nach 1.6.0).
 

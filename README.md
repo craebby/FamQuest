@@ -7,16 +7,16 @@
 A self-hosted, bilingual (English/German) family app for a touchscreen display on the fridge:
 **routines → tasks → done → points → rewards.**
 
-One installation belongs to exactly one family. Everything runs locally in Docker, without cloud
+One installation belongs to one family, or optionally to [several](#several-families). Everything runs locally in Docker, without cloud
 services and without external CDNs. The full specification (in German) is in
 [`docs/SPEC.md`](docs/SPEC.md).
 
-> **Status:** version 1.6. Contains the task system (routines, family view, points, rewards,
+> **Status:** version 1.7. Contains the task system (routines, family view, points, rewards,
 > parent checks), Google Calendar, the start page "Today" as a week dashboard with
 > weather, the picture frame with night mode, the meal plan, the shopping list, the household
 > (cleaning plan with a traffic light, "To do"), the kitchen view for a small tablet, recipes with
 > optional Mealie connection and the shopping list as an installable app that works offline in the
-> shop and sorts itself by shop, plus API keys for Home Assistant and a receipt printer, the pet companion for children and print apps on the display. Polish continues in everyday use (see [Roadmap](#roadmap)).
+> shop and sorts itself by shop, plus API keys for Home Assistant and a receipt printer, the pet companion for children, your own apps on the display, an evening mode and optionally several families on one installation. Polish continues in everyday use (see [Roadmap](#roadmap)).
 
 **Try it without installing:** [demo-en.kaufmann.city](https://demo-en.kaufmann.city/) – tap
 "Open the demo"; the parent PIN is shown on the sign-in page. The sample family resets itself on
@@ -111,7 +111,7 @@ docker compose up -d --build
 ```
 
 `main` always has the latest state. For a fixed version, check out a
-[release](https://github.com/craebby/FamQuest/releases) instead, e.g. `git fetch --tags && git checkout v1.6.0`,
+[release](https://github.com/craebby/FamQuest/releases) instead, e.g. `git fetch --tags && git checkout v1.7.0`,
 then `docker compose up -d --build`.
 
 On macOS, use `sed -i ''` instead of `sed -i`, or simply edit `.env` by hand.
@@ -1387,7 +1387,7 @@ The app must run on its own (sub)domain, e.g. `family.example.com`. A sub-path s
 
 ## Several families
 
-*New in 1.7 (in progress).* One installation can host several families, e.g. your own and the
+*New in 1.7.* One installation can host several families, e.g. your own and the
 grandparents'. They all use the same address; **the login decides which family you see**. Each
 family has its own database on the same PostgreSQL, its own pictures and its own API keys.
 Families see nothing of each other.
@@ -1625,8 +1625,11 @@ a single app image that runs as an unprivileged user.
 
 ## Roadmap
 
-Current state: **1.6** ([releases](https://github.com/craebby/FamQuest/releases)). Versions after
-1.6 are a first plan and may still change.
+Current state: **1.7** ([releases](https://github.com/craebby/FamQuest/releases)). Versions after
+1.7 are a first plan and may still change.
+
+**1.7: released.** Several families on one installation (phase 17 below), apps & links (the print
+apps become general embedded web pages) and the evening mode.
 
 **1.6: released.** The pet companion for children (phase 15 below) and the print module (phase 16
 below): print the calendar week, print apps as their own pages on the display, the calendar for
@@ -1784,12 +1787,12 @@ in everyday use.
   Assistant
 - [ ] 2. Polish in everyday use
 
-**Several families (phase 17):** planned for 1.7.
+**Several families (phase 17):** released with 1.7.
 
 - [x] 1. Groundwork: a central list of accounts, the login decides the family, one database per
   family, background sync, uploads and API keys per family; off by default
 - [x] 2. Administration: create families with an invitation link, suspend them
-- [ ] 3. Polish: backup per family (done), test with a second family
+- [x] 3. Polish: backup per family, test with a second family
 - [x] 4. From issue #1: apps & links (the print apps become general embedded web pages) and evening
   mode (warmer and dimmed from sunset)
 
@@ -1799,11 +1802,6 @@ in everyday use.
   days, swipe for the children's routine, household and shopping, header with date, weather and
   clock, night mode; plus a "Photo for …" button right at the planned dish in the meal plan
 - [ ] 2. Polish on the real tablet
-
-**1.7: several families**
-
-- Several families on one installation, each with its own login and database (phase 17 above)
-- Apps & links and evening mode
 
 **1.8: the pet, part two**
 

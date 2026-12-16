@@ -7,15 +7,15 @@
 Self-hosted, zweisprachige (Deutsch/Englisch) Familien-App für ein Touchscreen-Display am Kühlschrank:
 **Routinen → Aufgaben → Erledigung → Punkte → Belohnungen.**
 
-Eine Installation gehört genau einer Familie. Alles läuft lokal in Docker, ohne Cloud-Dienste und
+Eine Installation gehört einer Familie, auf Wunsch auch [mehreren](#mehrere-familien). Alles läuft lokal in Docker, ohne Cloud-Dienste und
 ohne externe CDNs. Die vollständige Spezifikation steht in [`docs/SPEC.md`](docs/SPEC.md).
 
-> **Status:** Version 1.6. Enthält das Aufgabensystem (Routinen, Familienansicht, Punkte,
+> **Status:** Version 1.7. Enthält das Aufgabensystem (Routinen, Familienansicht, Punkte,
 > Belohnungen, Kontrolle durch die Eltern), den Google Kalender, die Startseite „Heute“
 > als Wochen-Dashboard mit Wetter, den Bilderrahmen mit Nachtmodus, den Essensplan, die
 > Einkaufsliste, den Haushalt (Putzplan mit Ampel, „Zu erledigen“), die Küchenansicht fürs
 > kleine Tablet, Rezepte mit optionaler Mealie-Anbindung und die Einkaufsliste als installierbare
-> App, die im Laden auch ohne Netz funktioniert und sich nach Läden sortiert, dazu API-Schlüssel für Home Assistant und einen Bon-Drucker, das Begleiter-Tier für Kinder und Druck-Apps am Display. Der Feinschliff läuft im Alltag weiter (siehe [Roadmap](#roadmap)).
+> App, die im Laden auch ohne Netz funktioniert und sich nach Läden sortiert, dazu API-Schlüssel für Home Assistant und einen Bon-Drucker, das Begleiter-Tier für Kinder, eigene Apps am Display, einen Abendmodus und auf Wunsch mehrere Familien auf einer Installation. Der Feinschliff läuft im Alltag weiter (siehe [Roadmap](#roadmap)).
 
 **Ausprobieren ohne Installation:** [demo-de.kaufmann.city](https://demo-de.kaufmann.city/) –
 „Demo öffnen“ antippen, die Eltern-PIN steht auf der Anmeldeseite. Die Beispielfamilie setzt sich
@@ -113,7 +113,7 @@ docker compose up -d --build
 ```
 
 `main` hat immer den neuesten Stand. Für eine feste Version stattdessen ein
-[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v1.6.0`,
+[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v1.7.0`,
 danach `docker compose up -d --build`.
 
 Unter macOS `sed -i ''` statt `sed -i` verwenden oder die `.env` einfach von Hand bearbeiten.
@@ -1419,7 +1419,7 @@ Die App muss auf einer eigenen (Sub-)Domain laufen, z. B. `familie.example.com`.
 
 ## Mehrere Familien
 
-*Neu in 1.7 (in Arbeit).* Eine Installation kann mehrere Familien beherbergen, z. B. die eigene
+*Neu in 1.7.* Eine Installation kann mehrere Familien beherbergen, z. B. die eigene
 und die der Großeltern. Alle nutzen dieselbe Adresse; **das Login entscheidet, welche Familie man
 sieht**. Jede Familie hat ihre eigene Datenbank auf demselben PostgreSQL, ihre eigenen Bilder und
 ihre eigenen API-Schlüssel. Familien sehen nichts voneinander.
@@ -1666,8 +1666,11 @@ einziges App-Image, das als unprivilegierter Benutzer läuft.
 
 ## Roadmap
 
-Aktueller Stand: **1.6** ([Releases](https://github.com/craebby/FamQuest/releases)). Die Versionen
-nach 1.6 sind ein erster Plan und können sich noch ändern.
+Aktueller Stand: **1.7** ([Releases](https://github.com/craebby/FamQuest/releases)). Die Versionen
+nach 1.7 sind ein erster Plan und können sich noch ändern.
+
+**1.7: veröffentlicht.** Mehrere Familien auf einer Installation (Phase 17 unten), Apps & Links
+(die Druck-Apps werden allgemeine eingebettete Webseiten) und der Abendmodus.
 
 **1.6: veröffentlicht.** Das Begleiter-Tier für Kinder (Phase 15 unten) und das Druckmodul (Phase
 16 unten): die Kalenderwoche drucken, Druck-Apps als eigene Seiten am Display, der Kalender für
@@ -1829,12 +1832,12 @@ Feinschliff läuft im Alltag weiter.
   Küchenansicht statt Pop-ups, der Kalender als Abo (ICS) und als JSON für Home Assistant
 - [ ] 2. Feinschliff im Alltag
 
-**Mehrere Familien (Phase 17):** geplant für 1.7.
+**Mehrere Familien (Phase 17):** veröffentlicht mit 1.7.
 
 - [x] 1. Unterbau: zentrale Kontenliste, das Login entscheidet die Familie, eine Datenbank je
   Familie, Hintergrundabgleich, Uploads und API-Schlüssel je Familie; ohne Einstellung aus
 - [x] 2. Verwaltung: Familien per Einladungslink anlegen, sperren
-- [ ] 3. Feinschliff: Datensicherung je Familie (fertig), Test mit einer zweiten Familie
+- [x] 3. Feinschliff: Datensicherung je Familie, Test mit einer zweiten Familie
 - [x] 4. Aus Issue #1: Apps & Links (die Druck-Apps werden allgemeine eingebettete Webseiten) und
   Abendmodus (ab Sonnenuntergang wärmer und gedimmt)
 
@@ -1844,12 +1847,6 @@ Feinschliff läuft im Alltag weiter.
   nächsten Tage, per Wisch Routine der Kinder, Haushalt und Einkauf, Kopf mit Datum, Wetter und
   Uhr, Nachtmodus; dazu im Essensplan der Knopf „Foto für …“ direkt beim geplanten Gericht
 - [ ] 2. Feinschliff am echten Tablet
-
-**1.7: Mehrere Familien**
-
-- Mehrere Familien auf einer Installation, jede mit eigenem Login und eigener Datenbank (Phase 17
-  oben)
-- Apps & Links und Abendmodus
 
 **1.8: Das Tier, Teil zwei**
 
