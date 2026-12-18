@@ -340,6 +340,24 @@ def test_timetable_shows_lessons_only_on_its_own_page(client, parent, server, le
     assert days["2026-10-06"] == []
 
 
+def test_subscribe_directly_as_timetable(client, parent, server, lena):
+    response = add_feed(client, parent, member_id=lena, timetable=True)
+
+    assert response.status_code == 200, response.text
+    [calendar] = response.json()["connections"][0]["calendars"]
+    assert calendar["timetable"] is True
+    assert calendar["writable"] is False
+    status = client.get("/api/calendar/status").json()
+    assert status == {"enabled": False, "timetable_member_ids": [lena]}
+
+
+def test_timetable_subscription_needs_a_person(client, parent, server):
+    response = add_feed(client, parent, timetable=True)
+
+    assert response.status_code == 422
+    assert response.json()["code"] == "calendar.timetable_needs_member"
+
+
 def test_timetable_of_another_child_is_empty(client, parent, server, lena):
     tom = add_member(client, parent, name="Tom", color="blue")
     [connection] = add_feed(client, parent, member_id=lena).json()["connections"]

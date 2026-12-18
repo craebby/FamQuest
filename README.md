@@ -111,7 +111,7 @@ docker compose up -d --build
 ```
 
 `main` always has the latest state. For a fixed version, check out a
-[release](https://github.com/craebby/FamQuest/releases) instead, e.g. `git fetch --tags && git checkout v2.0.0`,
+[release](https://github.com/craebby/FamQuest/releases) instead, e.g. `git fetch --tags && git checkout v2.0.1`,
 then `docker compose up -d --build`.
 
 On macOS, use `sed -i ''` instead of `sed -i`, or simply edit `.env` by hand.
@@ -558,8 +558,10 @@ and deleted with the parent PIN, in calendars that allow it.
 
 ### Timetable per child
 
-*New in 2.0.* A calendar that belongs to a child (e.g. the Untis link, see above) can be switched to
-**Show as timetable** in the parents' area. Its lessons then no longer appear in the calendar, on
+*New in 2.0.* Under **Calendar & weather → Calendar → Subscribe to a timetable by link**, paste the
+school's link (e.g. from Untis, see above) and choose the child; subscribed timetables are listed
+in that box, not with the calendars. Any other calendar that belongs to a person (e.g. from iCloud)
+can also be switched to **Show as timetable**. Its lessons then no longer appear in the calendar, on
 "Today" or on the picture frame, but on a page of their own: the navigation bar shows a **backpack**,
 and the child sees their week Monday to Friday (weekend only if there are lessons), today
 highlighted, the running lesson marked "Now", with time and room. With several children, the

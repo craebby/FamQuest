@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import CheckIcon from '~icons/fluent-emoji-flat/check-mark-button'
 import RefreshIcon from '~icons/fluent-emoji-flat/counterclockwise-arrows-button'
@@ -67,6 +67,35 @@ export function CalendarSection({
   const german = familyLanguage === 'de'
 
   const data = settings.data
+  // Abonnierte Stundenpläne stehen unter ihrem eigenen Kasten, nicht bei den Kalendern.
+  const isTimetableFeed = (connection: CalendarConnection) =>
+    connection.provider === 'ics' &&
+    connection.calendars.length > 0 &&
+    connection.calendars.every((calendar) => calendar.timetable)
+  const calendarConnections = data?.connections.filter((c) => !isTimetableFeed(c)) ?? []
+  const timetableFeeds = data?.connections.filter(isTimetableFeed) ?? []
+  const connectionRow = (connection: CalendarConnection) => (
+    <ConnectionRow
+      key={connection.id}
+      connection={connection}
+      members={members}
+      familyColor={data!.family_color}
+      busy={connect.isPending || disconnect.isPending}
+      updating={update.isPending || setColorRules.isPending}
+      onReconnect={() => connect.mutate()}
+      onDisconnect={() =>
+        disconnect.mutate(connection.id, {
+          onSuccess: () => onDisconnected(connection.account_email),
+        })
+      }
+      onChange={(calendar, selected, memberId, timetable) =>
+        update.mutate({ id: calendar.id, selected, memberId, timetable })
+      }
+      caldavBusy={connectCalDav.isPending}
+      onCalDav={(input, done) => connectCalDav.mutate(input, { onSuccess: done })}
+      onColorRules={(calendar, rules) => setColorRules.mutate({ id: calendar.id, rules })}
+    />
+  )
   const anySelected = data?.connections.some((c) => c.calendars.some((cal) => cal.selected))
   const errors = [
     settings,
@@ -102,33 +131,10 @@ export function CalendarSection({
         </div>
       )}
       {data?.configured && <p className="text-lg text-slate-600">{t('calendar.intro')}</p>}
-      {data && data.connections.length > 0 && (
+      {data && calendarConnections.length > 0 && (
         <>
           <p className="text-lg font-bold text-slate-700">{t('calendar.calendars')}</p>
-          <ul className="flex flex-col gap-4">
-            {data.connections.map((connection) => (
-              <ConnectionRow
-                key={connection.id}
-                connection={connection}
-                members={members}
-                familyColor={data.family_color}
-                busy={connect.isPending || disconnect.isPending}
-                updating={update.isPending || setColorRules.isPending}
-                onReconnect={() => connect.mutate()}
-                onDisconnect={() =>
-                  disconnect.mutate(connection.id, {
-                    onSuccess: () => onDisconnected(connection.account_email),
-                  })
-                }
-                onChange={(calendar, selected, memberId, timetable) =>
-                  update.mutate({ id: calendar.id, selected, memberId, timetable })
-                }
-                caldavBusy={connectCalDav.isPending}
-                onCalDav={(input, done) => connectCalDav.mutate(input, { onSuccess: done })}
-                onColorRules={(calendar, rules) => setColorRules.mutate({ id: calendar.id, rules })}
-              />
-            ))}
-          </ul>
+          <ul className="flex flex-col gap-4">{calendarConnections.map(connectionRow)}</ul>
           <FamilyColorPicker
             color={data.family_color}
             members={members}
@@ -172,6 +178,22 @@ export function CalendarSection({
           busy={addFeed.isPending}
           onAdd={(input, done) => addFeed.mutate(input, { onSuccess: done })}
         />
+      )}
+      {data && (
+        <FeedForm
+          timetable
+          configured={data.feeds_configured}
+          members={members}
+          familyColor={data.family_color}
+          busy={addFeed.isPending}
+          onAdd={(input, done) => addFeed.mutate(input, { onSuccess: done })}
+        >
+          {timetableFeeds.length > 0 && (
+            <ul className="flex flex-col gap-4" aria-label={t('calendar.timetable_feeds')}>
+              {timetableFeeds.map(connectionRow)}
+            </ul>
+          )}
+        </FeedForm>
       )}
       {data?.configured && (
         <details className="text-base text-slate-500">
@@ -313,41 +335,60 @@ function CalDavForm({
   )
 }
 
+/**
+ * Kalender per Link abonnieren. Mit `timetable` als Stundenplan eines Kindes: dann ohne
+ * „Familie“, und die abonnierten Stundenpläne stehen als `children` darunter.
+ */
 function FeedForm({
   configured,
   members,
   familyColor,
   busy,
   onAdd,
+  timetable = false,
+  children,
 }: {
   configured: boolean
   members: Member[]
   familyColor: FamilyColor
   busy: boolean
-  onAdd: (input: { url: string; name: string; member_id: number | null }, done: () => void) => void
+  onAdd: (
+    input: { url: string; name: string; member_id: number | null; timetable: boolean },
+    done: () => void,
+  ) => void
+  timetable?: boolean
+  children?: ReactNode
 }) {
   const { t } = useTranslation()
   const [url, setUrl] = useState('')
   const [name, setName] = useState('')
-  const [owner, setOwner] = useState<number | null>(null)
+  // Beim Stundenplan zuerst die Kinder, vorgewählt das erste.
+  const owners = timetable
+    ? [...members].sort((a, b) => Number(b.role === 'child') - Number(a.role === 'child'))
+    : members
+  const firstOwner = timetable ? (owners[0]?.id ?? null) : null
+  const [chosen, setOwner] = useState<number | null | undefined>(undefined)
+  const owner = chosen === undefined ? firstOwner : chosen
+  const prefix = timetable ? 'timetable_feed' : 'feed'
+  const Icon = timetable ? BackpackIcon : LinkIcon
 
   return (
     <form
       className="flex flex-col gap-4 rounded-2xl bg-slate-50 p-4"
       onSubmit={(event) => {
         event.preventDefault()
-        onAdd({ url: url.trim(), name: name.trim(), member_id: owner }, () => {
+        onAdd({ url: url.trim(), name: name.trim(), member_id: owner, timetable }, () => {
           setUrl('')
           setName('')
-          setOwner(null)
+          setOwner(undefined)
         })
       }}
     >
       <div className="flex items-center gap-3">
-        <LinkIcon className="size-10 shrink-0" aria-hidden="true" />
-        <p className="text-lg font-bold text-slate-800">{t('calendar.feed_title')}</p>
+        <Icon className="size-10 shrink-0" aria-hidden="true" />
+        <p className="text-lg font-bold text-slate-800">{t(`calendar.${prefix}_title`)}</p>
       </div>
-      <p className="text-base text-slate-600">{t('calendar.feed_intro')}</p>
+      <p className="text-base text-slate-600">{t(`calendar.${prefix}_intro`)}</p>
       {!configured ? (
         <p className="flex items-center gap-3 text-base font-semibold text-amber-800">
           <WarningIcon className="size-8 shrink-0" aria-hidden="true" />
@@ -356,7 +397,7 @@ function FeedForm({
       ) : (
         <>
           <label className="flex flex-col gap-1.5 text-base font-bold text-slate-700">
-            {t('calendar.feed_url')}
+            {t(`calendar.${prefix}_url`)}
             <input
               type="text"
               inputMode="url"
@@ -375,28 +416,30 @@ function FeedForm({
               type="text"
               maxLength={255}
               value={name}
-              placeholder={t('calendar.feed_name_placeholder')}
+              placeholder={t(`calendar.${prefix}_name_placeholder`)}
               onChange={(event) => setName(event.target.value)}
               className="min-h-12 rounded-xl border-2 border-slate-200 bg-white px-3 text-lg font-normal"
             />
           </label>
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1.5 text-base font-bold text-slate-700">
-              {t('calendar.belongs_to')}
+              {t(timetable ? 'calendar.timetable_feed_for' : 'calendar.belongs_to')}
             </legend>
             <div className="flex flex-wrap gap-2">
-              <OwnerOption
-                name="feed-owner"
-                label={t('calendar.family')}
-                checked={owner === null}
-                onSelect={() => setOwner(null)}
-              >
-                <FamilyAvatar color={familyColor} size="xs" />
-              </OwnerOption>
-              {members.map((member) => (
+              {!timetable && (
+                <OwnerOption
+                  name={`${prefix}-owner`}
+                  label={t('calendar.family')}
+                  checked={owner === null}
+                  onSelect={() => setOwner(null)}
+                >
+                  <FamilyAvatar color={familyColor} size="xs" />
+                </OwnerOption>
+              )}
+              {owners.map((member) => (
                 <OwnerOption
                   key={member.id}
-                  name="feed-owner"
+                  name={`${prefix}-owner`}
                   label={member.name}
                   checked={owner === member.id}
                   onSelect={() => setOwner(member.id)}
@@ -412,8 +455,11 @@ function FeedForm({
             </div>
           </fieldset>
           <div>
-            <Button type="submit" disabled={busy || url.trim() === ''}>
-              <LinkIcon className="size-8" aria-hidden="true" />
+            <Button
+              type="submit"
+              disabled={busy || url.trim() === '' || (timetable && owner === null)}
+            >
+              <Icon className="size-8" aria-hidden="true" />
               {busy ? t('calendar.feed_adding') : t('calendar.feed_add')}
             </Button>
           </div>
@@ -421,13 +467,17 @@ function FeedForm({
       )}
       <details className="text-base text-slate-600">
         <summary className="cursor-pointer py-2 font-bold">{t('calendar.feed_help')}</summary>
-        <p className="mb-2">
-          <strong>iCloud:</strong> {t('calendar.feed_help_icloud')}
-        </p>
-        <p>
-          <strong>Untis:</strong> {t('calendar.feed_help_untis')}
-        </p>
+        {timetable ? (
+          <p>
+            <strong>Untis:</strong> {t('calendar.feed_help_untis')}
+          </p>
+        ) : (
+          <p>
+            <strong>iCloud:</strong> {t('calendar.feed_help_icloud')}
+          </p>
+        )}
       </details>
+      {children}
     </form>
   )
 }
@@ -499,7 +549,10 @@ function ConnectionRow({
                   ? 'calendar.caldav_reconnect'
                   : 'calendar.status_reconnect'
                 : feed
-                  ? 'calendar.feed_status'
+                  ? connection.calendars.every((calendar) => calendar.timetable) &&
+                    connection.calendars.length > 0
+                    ? 'calendar.timetable_feed_status'
+                    : 'calendar.feed_status'
                   : 'calendar.status_ok',
             )}
           </p>

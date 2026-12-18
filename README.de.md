@@ -113,7 +113,7 @@ docker compose up -d --build
 ```
 
 `main` hat immer den neuesten Stand. Für eine feste Version stattdessen ein
-[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v2.0.0`,
+[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v2.0.1`,
 danach `docker compose up -d --build`.
 
 Unter macOS `sed -i ''` statt `sed -i` verwenden oder die `.env` einfach von Hand bearbeiten.
@@ -572,8 +572,10 @@ sich mit der Eltern-PIN anlegen, ändern und löschen, in Kalendern, die das erl
 
 ### Stundenplan je Kind
 
-*Neu in 2.0.* Ein Kalender, der einem Kind gehört (z. B. der Untis-Link, siehe oben), lässt sich im
-Elternbereich auf **als Stundenplan zeigen** stellen. Seine Stunden erscheinen dann nicht mehr im
+*Neu in 2.0.* Unter **Kalender & Wetter → Kalender → Stundenplan per Link abonnieren** den Link der
+Schule einfügen (z. B. aus Untis, siehe oben) und das Kind wählen; abonnierte Stundenpläne stehen in
+diesem Kasten, nicht bei den Kalendern. Jeder andere Kalender, der einer Person gehört (z. B. aus
+iCloud), lässt sich außerdem auf **als Stundenplan zeigen** stellen. Seine Stunden erscheinen dann nicht mehr im
 Kalender, auf „Heute“ oder im Bilderrahmen, sondern auf einer eigenen Seite: Die Navigationsleiste
 zeigt einen **Rucksack**, und das Kind sieht seine Woche von Montag bis Freitag (Wochenende nur mit
 Stunden), heute hervorgehoben, die laufende Stunde mit „Jetzt“, mit Uhrzeit und Raum. Bei mehreren

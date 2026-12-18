@@ -477,7 +477,8 @@
       "caldav_forbidden": "The server doesn’t allow this. Maybe the calendar is read-only.",
       "caldav_not_found": "No calendar was found on this server",
       "caldav_conflict": "The event was changed elsewhere in the meantime. Please try again.",
-      "caldav_failed": "The calendar server rejected the request. Please try again later."
+      "caldav_failed": "The calendar server rejected the request. Please try again later.",
+      "timetable_needs_member": "A timetable belongs to a person. Please choose the child."
     },
     "weather": {
       "unavailable": "The weather is not available right now"
@@ -745,11 +746,11 @@
     "printed_one": "Sent the week with 1 event.",
     "printed_other": "Sent the week with {{count}} events.",
     "feed_title": "Subscribe to a calendar by link",
-    "feed_intro": "For a shared iCloud calendar, the school timetable from Untis or any other calendar with an iCal link (webcal:// or https://). FamQuest only reads the events and fetches them again every 15 minutes.",
+    "feed_intro": "For a shared iCloud calendar, the sports club or any other calendar with an iCal link (webcal:// or https://). FamQuest only reads the events and fetches them again every 15 minutes.",
     "feed_not_configured": "Subscribing needs TOKEN_ENCRYPTION_KEY in the configuration (.env), because the link is stored encrypted. See the README for instructions.",
     "feed_url": "Calendar link",
     "feed_name": "Name (optional)",
-    "feed_name_placeholder": "e.g. Lena’s timetable",
+    "feed_name_placeholder": "e.g. football club",
     "feed_add": "Subscribe",
     "feed_adding": "Checking the link …",
     "feed_status": "Subscribed by link, read-only",
@@ -773,7 +774,14 @@
     "caldav_new_password": "Enter a new password",
     "timetable": "Timetable",
     "timetable_switch": "Show {{name}} as a timetable",
-    "timetable_hint": "Not shown in the calendar but on the child’s own “Timetable” page (backpack)."
+    "timetable_hint": "Not shown in the calendar but on the child’s own “Timetable” page (backpack).",
+    "timetable_feed_title": "Subscribe to a timetable by link",
+    "timetable_feed_intro": "For the school timetable, e.g. from Untis. The lessons don't appear in the calendar but on the child's own \"Timetable\" page (backpack). FamQuest only reads them and fetches them again every 15 minutes.",
+    "timetable_feed_url": "Timetable link",
+    "timetable_feed_name_placeholder": "e.g. class 3b",
+    "timetable_feed_for": "For whom?",
+    "timetable_feed_status": "Timetable by link, read-only",
+    "timetable_feeds": "Subscribed timetables"
   },
   "regions": {
     "BW": "Baden-Württemberg",
