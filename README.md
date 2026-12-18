@@ -11,8 +11,8 @@ One installation belongs to one family, or optionally to [several](#several-fami
 services and without external CDNs. The full specification (in German) is in
 [`docs/SPEC.md`](docs/SPEC.md).
 
-> **Status:** version 1.7. Contains the task system (routines, family view, points, rewards,
-> parent checks), Google Calendar, the start page "Today" as a week dashboard with
+> **Status:** version 1.8. Contains the task system (routines, family view, points, rewards,
+> parent checks), Google Calendar and calendars subscribed by link (e.g. iCloud, Untis), the start page "Today" as a week dashboard with
 > weather, the picture frame with night mode, the meal plan, the shopping list, the household
 > (cleaning plan with a traffic light, "To do"), the kitchen view for a small tablet, recipes with
 > optional Mealie connection and the shopping list as an installable app that works offline in the
@@ -111,7 +111,7 @@ docker compose up -d --build
 ```
 
 `main` always has the latest state. For a fixed version, check out a
-[release](https://github.com/craebby/FamQuest/releases) instead, e.g. `git fetch --tags && git checkout v1.7.0`,
+[release](https://github.com/craebby/FamQuest/releases) instead, e.g. `git fetch --tags && git checkout v1.8.0`,
 then `docker compose up -d --build`.
 
 On macOS, use `sed -i ''` instead of `sed -i`, or simply edit `.env` by hand.
@@ -1644,8 +1644,11 @@ a single app image that runs as an unprivileged user.
 
 ## Roadmap
 
-Current state: **1.7** ([releases](https://github.com/craebby/FamQuest/releases)). Versions after
-1.7 are a first plan and may still change.
+Current state: **1.8** ([releases](https://github.com/craebby/FamQuest/releases)). Versions after
+1.8 are a first plan and may still change.
+
+**1.8: released.** Calendars by link (phase 19 below): subscribe to a shared iCloud calendar, the
+Untis timetable or any other iCal link, read-only.
 
 **1.7: released.** Several families on one installation (phase 17 below), apps & links (the print
 apps become general embedded web pages) and the evening mode.
@@ -1815,11 +1818,12 @@ in everyday use.
 - [x] 4. From issue #1: apps & links (the print apps become general embedded web pages) and evening
   mode (warmer and dimmed from sunset)
 
-**Calendar by link (phase 19):** in progress on the branch `phase-19-kalender-abo`.
+**Calendar by link (phase 19):** step 1 released with 1.8, the rest follows with 2.0.
 
 - [x] 1. Subscribe to calendars by link (ICS), read-only: iCloud (public calendar), Untis and
   others, assigned to a person or the family
 - [ ] 2. iCloud via CalDAV: read and write with an app-specific password
+- [ ] 3. Timetable per child: its own page where each child can look up their school timetable
 
 **Kitchen view (phase 8):** released with 1.2, polish on the real tablet to follow.
 
@@ -1828,12 +1832,19 @@ in everyday use.
   clock, night mode; plus a "Photo for …" button right at the planned dish in the meal plan
 - [ ] 2. Polish on the real tablet
 
-**1.8: the pet, part two**
+**1.9: the pet, part two**
 
-- More character per species, its own reactions and abilities, nicer pictures of its own; more
-  ideas from everyday use with the children
+- Pixel animals instead of emojis (about 30 species), walking around their meadow, eating and
+  being happy; more character per species, its own reactions and abilities; more ideas from
+  everyday use with the children
 
-**1.9: make it your own**
+**2.0: Apple calendar and timetable**
+
+- iCloud via CalDAV: read and write events (with an app-specific password)
+- Timetable per child: the school timetable (e.g. from Untis) on its own page, so each child can
+  look up their lessons
+
+**2.1: make it your own**
 
 - Editable templates: families can change, add and remove task templates and reward suggestions
   (stored in the database instead of the code); reworked example templates
@@ -1846,7 +1857,7 @@ in everyday use.
 - More than seven people (more colours)
 - About page: author, licence, version and a check for updates
 
-**2.0: on the go**
+**2.2: on the go**
 
 - Installable web app (PWA) for parents' phones: check tasks, book points and add tasks from
   anywhere (the shopping list as an app comes earlier, see phase 10)

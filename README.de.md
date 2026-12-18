@@ -10,8 +10,8 @@ Self-hosted, zweisprachige (Deutsch/Englisch) Familien-App für ein Touchscreen-
 Eine Installation gehört einer Familie, auf Wunsch auch [mehreren](#mehrere-familien). Alles läuft lokal in Docker, ohne Cloud-Dienste und
 ohne externe CDNs. Die vollständige Spezifikation steht in [`docs/SPEC.md`](docs/SPEC.md).
 
-> **Status:** Version 1.7. Enthält das Aufgabensystem (Routinen, Familienansicht, Punkte,
-> Belohnungen, Kontrolle durch die Eltern), den Google Kalender, die Startseite „Heute“
+> **Status:** Version 1.8. Enthält das Aufgabensystem (Routinen, Familienansicht, Punkte,
+> Belohnungen, Kontrolle durch die Eltern), den Google Kalender und Kalender per Link (z. B. iCloud, Untis), die Startseite „Heute“
 > als Wochen-Dashboard mit Wetter, den Bilderrahmen mit Nachtmodus, den Essensplan, die
 > Einkaufsliste, den Haushalt (Putzplan mit Ampel, „Zu erledigen“), die Küchenansicht fürs
 > kleine Tablet, Rezepte mit optionaler Mealie-Anbindung und die Einkaufsliste als installierbare
@@ -113,7 +113,7 @@ docker compose up -d --build
 ```
 
 `main` hat immer den neuesten Stand. Für eine feste Version stattdessen ein
-[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v1.7.0`,
+[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v1.8.0`,
 danach `docker compose up -d --build`.
 
 Unter macOS `sed -i ''` statt `sed -i` verwenden oder die `.env` einfach von Hand bearbeiten.
@@ -1688,8 +1688,11 @@ einziges App-Image, das als unprivilegierter Benutzer läuft.
 
 ## Roadmap
 
-Aktueller Stand: **1.7** ([Releases](https://github.com/craebby/FamQuest/releases)). Die Versionen
-nach 1.7 sind ein erster Plan und können sich noch ändern.
+Aktueller Stand: **1.8** ([Releases](https://github.com/craebby/FamQuest/releases)). Die Versionen
+nach 1.8 sind ein erster Plan und können sich noch ändern.
+
+**1.8: veröffentlicht.** Kalender per Link (Phase 19 unten): einen geteilten iCloud-Kalender, den
+Untis-Stundenplan oder jeden anderen iCal-Link abonnieren, nur lesend.
 
 **1.7: veröffentlicht.** Mehrere Familien auf einer Installation (Phase 17 unten), Apps & Links
 (die Druck-Apps werden allgemeine eingebettete Webseiten) und der Abendmodus.
@@ -1863,11 +1866,12 @@ Feinschliff läuft im Alltag weiter.
 - [x] 4. Aus Issue #1: Apps & Links (die Druck-Apps werden allgemeine eingebettete Webseiten) und
   Abendmodus (ab Sonnenuntergang wärmer und gedimmt)
 
-**Kalender per Link (Phase 19):** in Arbeit auf dem Branch `phase-19-kalender-abo`.
+**Kalender per Link (Phase 19):** Etappe 1 veröffentlicht mit 1.8, der Rest folgt mit 2.0.
 
 - [x] 1. Kalender per Link (ICS) abonnieren, nur lesen: iCloud (öffentlicher Kalender), Untis und
   andere, einer Person oder der Familie zugeordnet
 - [ ] 2. iCloud per CalDAV: lesen und schreiben mit app-spezifischem Passwort
+- [ ] 3. Stundenplan je Kind: eigene Seite, auf der jedes Kind seinen Stundenplan nachschauen kann
 
 **Küchenansicht (Phase 8):** veröffentlicht mit 1.2, Feinschliff am echten Tablet folgt.
 
@@ -1876,12 +1880,19 @@ Feinschliff läuft im Alltag weiter.
   Uhr, Nachtmodus; dazu im Essensplan der Knopf „Foto für …“ direkt beim geplanten Gericht
 - [ ] 2. Feinschliff am echten Tablet
 
-**1.8: Das Tier, Teil zwei**
+**1.9: Das Tier, Teil zwei**
 
-- Mehr Charakter je Art, eigene Reaktionen und Fähigkeiten, schönere eigene Bilder; weitere Ideen
-  aus dem Alltag mit den Kindern
+- Pixel-Tiere statt Emojis (rund 30 Arten), die über ihre Wiese laufen, fressen und sich freuen;
+  mehr Charakter je Art, eigene Reaktionen und Fähigkeiten; weitere Ideen aus dem Alltag mit den
+  Kindern
 
-**1.9: Anpassen**
+**2.0: Apple-Kalender und Stundenplan**
+
+- iCloud per CalDAV: Termine lesen und schreiben (mit app-spezifischem Passwort)
+- Stundenplan je Kind: der Stundenplan der Schule (z. B. aus Untis) auf einer eigenen Seite, damit
+  jedes Kind seine Stunden nachschauen kann
+
+**2.1: Anpassen**
 
 - Vorlagen bearbeiten: Familien können Aufgaben-Vorlagen und Belohnungs-Vorschläge ändern,
   ergänzen und entfernen (in der Datenbank statt im Code); überarbeitete Beispiel-Vorlagen
@@ -1893,7 +1904,7 @@ Feinschliff läuft im Alltag weiter.
 - Mehr als sieben Personen (mehr Farben)
 - About-Seite: Autor, Lizenz, Version und Prüfung auf Updates
 
-**2.0: Unterwegs**
+**2.2: Unterwegs**
 
 - Installierbare Web-App (PWA) fürs Smartphone der Eltern: Aufgaben prüfen, Punkte buchen und
   Aufgaben anlegen von unterwegs (die Einkaufsliste als App kommt vorher, siehe Phase 10)

@@ -300,11 +300,13 @@ Familien legt nur der Betreiber an, per Einladungslink. Mit Apps & Links und Abe
 Entschieden: Wunsch nach iCloud-Kalender und Untis-Stundenplan. Zuerst Abo per ICS-Link (nur lesen,
 Link verschlüsselt, alle 15 Minuten, einer Person oder der Familie zugeordnet), danach iCloud per
 CalDAV zum Lesen und Schreiben (app-spezifisches Passwort). Gearbeitet wird auf dem Branch
-`phase-19-kalender-abo` (abgezweigt von `main` nach 1.7.0).
+`phase-19-kalender-abo` (abgezweigt von `main` nach 1.7.0). Etappe 1 als 1.8.0 veröffentlicht;
+1.9 wird das Tier (Teil zwei), 2.0 iCloud per CalDAV und Stundenplan, „Anpassen“ 2.1, „Unterwegs“ 2.2.
 
 1. Kalender per Link abonnieren: Abschnitt im Elternbereich, Abgleich im Hintergrund, Anleitung für
    iCloud und Untis
 2. iCloud per CalDAV: lesen und schreiben
+3. Stundenplan je Kind: eigene Seite, auf der das Kind seinen Stundenplan nachschaut
 
 ## Befehle
 
