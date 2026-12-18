@@ -461,7 +461,15 @@
       "event_not_found": "Diesen Termin gibt es nicht mehr",
       "event_gone": "Diesen Termin gibt es bei Google nicht mehr",
       "event_read_only": "Dieser Kalender lässt sich nur lesen",
-      "event_write_denied": "Google erlaubt diese Änderung nicht. Bei Einladungen kann nur die einladende Person den Termin ändern."
+      "event_write_denied": "Google erlaubt diese Änderung nicht. Bei Einladungen kann nur die einladende Person den Termin ändern.",
+      "feed_not_configured": "Zum Abonnieren fehlt TOKEN_ENCRYPTION_KEY in der Konfiguration",
+      "feed_invalid_url": "Das ist kein gültiger Kalender-Link. Er beginnt mit webcal://, https:// oder http://.",
+      "feed_exists": "Dieser Kalender ist schon abonniert",
+      "feed_not_found": "Unter diesem Link gibt es keinen Kalender (mehr). Vielleicht wurde die Freigabe beendet.",
+      "feed_unreachable": "Der Kalender ist gerade nicht erreichbar. Es wird später nochmal versucht.",
+      "feed_invalid": "Unter diesem Link liegt kein lesbarer Kalender (iCal)",
+      "feed_too_large": "Dieser Kalender ist zu groß (mehr als 10 MB)",
+      "feed_key_changed": "Der Link lässt sich nicht mehr lesen, weil TOKEN_ENCRYPTION_KEY geändert wurde. Bitte das Abo entfernen und neu anlegen."
     },
     "weather": {
       "unavailable": "Das Wetter ist gerade nicht verfügbar"
@@ -727,7 +735,21 @@
     },
     "print_label": "Woche drucken",
     "printed_one": "Woche mit 1 Termin geschickt.",
-    "printed_other": "Woche mit {{count}} Terminen geschickt."
+    "printed_other": "Woche mit {{count}} Terminen geschickt.",
+    "feed_title": "Kalender per Link abonnieren",
+    "feed_intro": "Für einen geteilten iCloud-Kalender, den Stundenplan aus Untis oder jeden anderen Kalender mit iCal-Link (webcal:// oder https://). FamQuest liest die Termine nur und holt sie alle 15 Minuten neu.",
+    "feed_not_configured": "Zum Abonnieren braucht die Konfiguration (.env) TOKEN_ENCRYPTION_KEY, denn der Link wird verschlüsselt gespeichert. Die Anleitung steht in der README.",
+    "feed_url": "Link zum Kalender",
+    "feed_name": "Name (optional)",
+    "feed_name_placeholder": "z. B. Stundenplan Lena",
+    "feed_add": "Abonnieren",
+    "feed_adding": "Link wird geprüft …",
+    "feed_status": "Abo per Link, nur lesen",
+    "feed_remove": "Abo entfernen",
+    "feed_remove_confirm": "Das Abo von {{email}} wirklich entfernen? Seine Termine werden dann nicht mehr angezeigt.",
+    "feed_help": "Wo finde ich den Link?",
+    "feed_help_icloud": "In der Kalender-App oder auf icloud.com beim Kalender auf „Teilen“ tippen, „Öffentlicher Kalender“ einschalten und den Link kopieren. Achtung: Wer den Link kennt, sieht die Termine.",
+    "feed_help_untis": "In der Untis-App unter „Start“ → „Kalender“ bzw. in WebUntis im Stundenplan über das Menü (⋮) „Kalender abonnieren“ den Link kopieren. Fehlt der Punkt, hat die Schule ihn nicht freigeschaltet."
   },
   "regions": {
     "BW": "Baden-Württemberg",

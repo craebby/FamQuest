@@ -4,6 +4,7 @@ import CheckIcon from '~icons/fluent-emoji-flat/check-mark-button'
 import RefreshIcon from '~icons/fluent-emoji-flat/counterclockwise-arrows-button'
 import BeachIcon from '~icons/fluent-emoji-flat/beach-with-umbrella'
 import CalendarIcon from '~icons/fluent-emoji-flat/spiral-calendar'
+import LinkIcon from '~icons/fluent-emoji-flat/link'
 import WarningIcon from '~icons/fluent-emoji-flat/warning'
 
 import {
@@ -13,6 +14,7 @@ import {
   HOLIDAY_REGIONS,
   type HolidayRegion,
   type HolidaySettings,
+  useAddFeed,
   useCalendarSettings,
   useConnectGoogle,
   useDisconnectCalendar,
@@ -36,8 +38,8 @@ const DEFAULT_RULE = ''
 const HIDE_RULE = 'hide'
 
 /**
- * Google-Konten verbinden und trennen (nur lesender Zugriff), Kalender auswählen und einer
- * Person oder der ganzen Familie zuordnen.
+ * Google-Konten verbinden und trennen, Kalender per Link (ICS) abonnieren, Kalender auswählen und
+ * einer Person oder der ganzen Familie zuordnen.
  */
 export function CalendarSection({
   familyLanguage,
@@ -56,6 +58,7 @@ export function CalendarSection({
   const setFamilyColor = useSetFamilyColor()
   const sync = useSyncCalendars()
   const setHolidays = useSetHolidays()
+  const addFeed = useAddFeed()
   // Bundesländer gibt es nur für Deutschland; die Einstellung erscheint bei deutscher Familie.
   const german = familyLanguage === 'de'
 
@@ -70,6 +73,7 @@ export function CalendarSection({
     setFamilyColor,
     sync,
     setHolidays,
+    addFeed,
   ].filter((request) => request.isError)
   return (
     <Section title={t('calendar.section')}>
@@ -92,67 +96,195 @@ export function CalendarSection({
           <RedirectUri uri={data.redirect_uri} />
         </div>
       )}
-      {data?.configured && (
+      {data?.configured && <p className="text-lg text-slate-600">{t('calendar.intro')}</p>}
+      {data && data.connections.length > 0 && (
         <>
-          <p className="text-lg text-slate-600">{t('calendar.intro')}</p>
-          {data.connections.length > 0 && (
-            <>
-              <p className="text-lg font-bold text-slate-700">{t('calendar.calendars')}</p>
-              <ul className="flex flex-col gap-4">
-                {data.connections.map((connection) => (
-                  <ConnectionRow
-                    key={connection.id}
-                    connection={connection}
-                    members={members}
-                    familyColor={data.family_color}
-                    busy={connect.isPending || disconnect.isPending}
-                    updating={update.isPending || setColorRules.isPending}
-                    onReconnect={() => connect.mutate()}
-                    onDisconnect={() =>
-                      disconnect.mutate(connection.id, {
-                        onSuccess: () => onDisconnected(connection.account_email),
-                      })
-                    }
-                    onChange={(calendar, selected, memberId) =>
-                      update.mutate({ id: calendar.id, selected, memberId })
-                    }
-                    onColorRules={(calendar, rules) =>
-                      setColorRules.mutate({ id: calendar.id, rules })
-                    }
-                  />
-                ))}
-              </ul>
-              <FamilyColorPicker
-                color={data.family_color}
+          <p className="text-lg font-bold text-slate-700">{t('calendar.calendars')}</p>
+          <ul className="flex flex-col gap-4">
+            {data.connections.map((connection) => (
+              <ConnectionRow
+                key={connection.id}
+                connection={connection}
                 members={members}
-                disabled={setFamilyColor.isPending}
-                onChange={(color) => setFamilyColor.mutate(color)}
+                familyColor={data.family_color}
+                busy={connect.isPending || disconnect.isPending}
+                updating={update.isPending || setColorRules.isPending}
+                onReconnect={() => connect.mutate()}
+                onDisconnect={() =>
+                  disconnect.mutate(connection.id, {
+                    onSuccess: () => onDisconnected(connection.account_email),
+                  })
+                }
+                onChange={(calendar, selected, memberId) =>
+                  update.mutate({ id: calendar.id, selected, memberId })
+                }
+                onColorRules={(calendar, rules) => setColorRules.mutate({ id: calendar.id, rules })}
               />
-            </>
-          )}
-          <div className="flex flex-wrap gap-3">
+            ))}
+          </ul>
+          <FamilyColorPicker
+            color={data.family_color}
+            members={members}
+            disabled={setFamilyColor.isPending}
+            onChange={(color) => setFamilyColor.mutate(color)}
+          />
+        </>
+      )}
+      {data && (
+        <div className="flex flex-wrap gap-3">
+          {data.configured && (
             <Button disabled={connect.isPending} onClick={() => connect.mutate()}>
               <CalendarIcon className="size-8" aria-hidden="true" />
               {t('calendar.connect')}
             </Button>
-            {anySelected && (
-              <Button
-                variant="secondary"
-                disabled={sync.isPending}
-                onClick={() => sync.mutate(undefined)}
-              >
-                <RefreshIcon className="size-8" aria-hidden="true" />
-                {t('calendar.sync_now')}
-              </Button>
-            )}
-          </div>
-          <details className="text-base text-slate-500">
-            <summary className="cursor-pointer py-2">{t('calendar.setup_details')}</summary>
-            <RedirectUri uri={data.redirect_uri} />
-          </details>
-        </>
+          )}
+          {anySelected && (
+            <Button
+              variant="secondary"
+              disabled={sync.isPending}
+              onClick={() => sync.mutate(undefined)}
+            >
+              <RefreshIcon className="size-8" aria-hidden="true" />
+              {t('calendar.sync_now')}
+            </Button>
+          )}
+        </div>
+      )}
+      {data && (
+        <FeedForm
+          configured={data.feeds_configured}
+          members={members}
+          familyColor={data.family_color}
+          busy={addFeed.isPending}
+          onAdd={(input, done) => addFeed.mutate(input, { onSuccess: done })}
+        />
+      )}
+      {data?.configured && (
+        <details className="text-base text-slate-500">
+          <summary className="cursor-pointer py-2">{t('calendar.setup_details')}</summary>
+          <RedirectUri uri={data.redirect_uri} />
+        </details>
       )}
     </Section>
+  )
+}
+
+function FeedForm({
+  configured,
+  members,
+  familyColor,
+  busy,
+  onAdd,
+}: {
+  configured: boolean
+  members: Member[]
+  familyColor: FamilyColor
+  busy: boolean
+  onAdd: (input: { url: string; name: string; member_id: number | null }, done: () => void) => void
+}) {
+  const { t } = useTranslation()
+  const [url, setUrl] = useState('')
+  const [name, setName] = useState('')
+  const [owner, setOwner] = useState<number | null>(null)
+
+  return (
+    <form
+      className="flex flex-col gap-4 rounded-2xl bg-slate-50 p-4"
+      onSubmit={(event) => {
+        event.preventDefault()
+        onAdd({ url: url.trim(), name: name.trim(), member_id: owner }, () => {
+          setUrl('')
+          setName('')
+          setOwner(null)
+        })
+      }}
+    >
+      <div className="flex items-center gap-3">
+        <LinkIcon className="size-10 shrink-0" aria-hidden="true" />
+        <p className="text-lg font-bold text-slate-800">{t('calendar.feed_title')}</p>
+      </div>
+      <p className="text-base text-slate-600">{t('calendar.feed_intro')}</p>
+      {!configured ? (
+        <p className="flex items-center gap-3 text-base font-semibold text-amber-800">
+          <WarningIcon className="size-8 shrink-0" aria-hidden="true" />
+          {t('calendar.feed_not_configured')}
+        </p>
+      ) : (
+        <>
+          <label className="flex flex-col gap-1.5 text-base font-bold text-slate-700">
+            {t('calendar.feed_url')}
+            <input
+              type="text"
+              inputMode="url"
+              required
+              autoComplete="off"
+              spellCheck={false}
+              value={url}
+              placeholder="webcal://…"
+              onChange={(event) => setUrl(event.target.value)}
+              className="min-h-12 rounded-xl border-2 border-slate-200 bg-white px-3 text-lg font-normal"
+            />
+          </label>
+          <label className="flex flex-col gap-1.5 text-base font-bold text-slate-700">
+            {t('calendar.feed_name')}
+            <input
+              type="text"
+              maxLength={255}
+              value={name}
+              placeholder={t('calendar.feed_name_placeholder')}
+              onChange={(event) => setName(event.target.value)}
+              className="min-h-12 rounded-xl border-2 border-slate-200 bg-white px-3 text-lg font-normal"
+            />
+          </label>
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1.5 text-base font-bold text-slate-700">
+              {t('calendar.belongs_to')}
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              <OwnerOption
+                name="feed-owner"
+                label={t('calendar.family')}
+                checked={owner === null}
+                onSelect={() => setOwner(null)}
+              >
+                <FamilyAvatar color={familyColor} size="xs" />
+              </OwnerOption>
+              {members.map((member) => (
+                <OwnerOption
+                  key={member.id}
+                  name="feed-owner"
+                  label={member.name}
+                  checked={owner === member.id}
+                  onSelect={() => setOwner(member.id)}
+                >
+                  <Avatar
+                    name={member.name}
+                    color={member.color}
+                    src={member.avatar_url}
+                    size="xs"
+                  />
+                </OwnerOption>
+              ))}
+            </div>
+          </fieldset>
+          <div>
+            <Button type="submit" disabled={busy || url.trim() === ''}>
+              <LinkIcon className="size-8" aria-hidden="true" />
+              {busy ? t('calendar.feed_adding') : t('calendar.feed_add')}
+            </Button>
+          </div>
+        </>
+      )}
+      <details className="text-base text-slate-600">
+        <summary className="cursor-pointer py-2 font-bold">{t('calendar.feed_help')}</summary>
+        <p className="mb-2">
+          <strong>iCloud:</strong> {t('calendar.feed_help_icloud')}
+        </p>
+        <p>
+          <strong>Untis:</strong> {t('calendar.feed_help_untis')}
+        </p>
+      </details>
+    </form>
   )
 }
 
@@ -190,7 +322,8 @@ function ConnectionRow({
   const { t } = useTranslation()
   const [confirming, setConfirming] = useState(false)
   const ok = connection.status === 'ok'
-  const StatusIcon = ok ? CheckIcon : WarningIcon
+  const feed = connection.provider === 'ics'
+  const StatusIcon = !ok ? WarningIcon : feed ? LinkIcon : CheckIcon
 
   return (
     <li
@@ -204,7 +337,13 @@ function ConnectionRow({
             {connection.account_email}
           </p>
           <p className={`text-base ${ok ? 'text-slate-500' : 'font-semibold text-amber-800'}`}>
-            {t(ok ? 'calendar.status_ok' : 'calendar.status_reconnect')}
+            {t(
+              !ok
+                ? 'calendar.status_reconnect'
+                : feed
+                  ? 'calendar.feed_status'
+                  : 'calendar.status_ok',
+            )}
           </p>
         </div>
       </div>
@@ -219,23 +358,26 @@ function ConnectionRow({
               members={members}
               familyColor={familyColor}
               disabled={updating}
+              colors={!feed}
               onChange={(selected, memberId) => onChange(calendar, selected, memberId)}
               onColorRules={(rules) => onColorRules(calendar, rules)}
             />
           ))}
         </ul>
       )}
-      {ok && !connection.can_write && (
+      {ok && !feed && !connection.can_write && (
         <p className="text-base font-semibold text-amber-800">{t('calendar.write_missing')}</p>
       )}
       {confirming ? (
         <div className="flex flex-col gap-3 rounded-2xl bg-red-50 p-4">
           <p className="text-lg font-semibold text-red-800">
-            {t('calendar.disconnect_confirm', { email: connection.account_email })}
+            {t(feed ? 'calendar.feed_remove_confirm' : 'calendar.disconnect_confirm', {
+              email: connection.account_email,
+            })}
           </p>
           <div className="flex flex-wrap gap-3">
             <Button variant="danger" disabled={busy} onClick={onDisconnect}>
-              {t('calendar.disconnect')}
+              {t(feed ? 'calendar.feed_remove' : 'calendar.disconnect')}
             </Button>
             <Button variant="secondary" onClick={() => setConfirming(false)}>
               {t('actions.cancel')}
@@ -244,13 +386,13 @@ function ConnectionRow({
         </div>
       ) : (
         <div className="flex flex-wrap gap-3">
-          {(!ok || !connection.can_write) && (
+          {!feed && (!ok || !connection.can_write) && (
             <Button disabled={busy} onClick={onReconnect}>
               {t('calendar.reconnect')}
             </Button>
           )}
           <Button variant="secondary" disabled={busy} onClick={() => setConfirming(true)}>
-            {t('calendar.disconnect')}
+            {t(feed ? 'calendar.feed_remove' : 'calendar.disconnect')}
           </Button>
         </div>
       )}
@@ -263,6 +405,7 @@ function CalendarRow({
   members,
   familyColor,
   disabled,
+  colors,
   onChange,
   onColorRules,
 }: {
@@ -270,6 +413,8 @@ function CalendarRow({
   members: Member[]
   familyColor: FamilyColor
   disabled: boolean
+  /** Terminfarben gibt es nur bei Google, nicht bei Abos. */
+  colors: boolean
   onChange: (selected: boolean, memberId: number | null) => void
   onColorRules: (rules: ColorRule[]) => void
 }) {
@@ -332,12 +477,14 @@ function CalendarRow({
               ))}
             </div>
           </fieldset>
-          <ColorRules
-            calendar={calendar}
-            members={members}
-            disabled={disabled}
-            onChange={onColorRules}
-          />
+          {colors && (
+            <ColorRules
+              calendar={calendar}
+              members={members}
+              disabled={disabled}
+              onChange={onColorRules}
+            />
+          )}
           <SyncState calendar={calendar} />
         </>
       )}

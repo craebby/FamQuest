@@ -10,8 +10,8 @@ Self-hosted, zweisprachige (Deutsch/Englisch) Familien-App für ein Touchscreen-
 Eine Installation gehört einer Familie, auf Wunsch auch [mehreren](#mehrere-familien). Alles läuft lokal in Docker, ohne Cloud-Dienste und
 ohne externe CDNs. Die vollständige Spezifikation steht in [`docs/SPEC.md`](docs/SPEC.md).
 
-> **Status:** Version 1.7. Enthält das Aufgabensystem (Routinen, Familienansicht, Punkte,
-> Belohnungen, Kontrolle durch die Eltern), den Google Kalender, die Startseite „Heute“
+> **Status:** Version 1.8. Enthält das Aufgabensystem (Routinen, Familienansicht, Punkte,
+> Belohnungen, Kontrolle durch die Eltern), den Google Kalender und Kalender per Link (z. B. iCloud, Untis), die Startseite „Heute“
 > als Wochen-Dashboard mit Wetter, den Bilderrahmen mit Nachtmodus, den Essensplan, die
 > Einkaufsliste, den Haushalt (Putzplan mit Ampel, „Zu erledigen“), die Küchenansicht fürs
 > kleine Tablet, Rezepte mit optionaler Mealie-Anbindung und die Einkaufsliste als installierbare
@@ -113,7 +113,7 @@ docker compose up -d --build
 ```
 
 `main` hat immer den neuesten Stand. Für eine feste Version stattdessen ein
-[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v1.7.0`,
+[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v1.8.0`,
 danach `docker compose up -d --build`.
 
 Unter macOS `sed -i ''` statt `sed -i` verwenden oder die `.env` einfach von Hand bearbeiten.
@@ -502,8 +502,8 @@ eurer eigenen Installation hin und her, die Zugangs-Tokens liegen dort verschlü
 
 **Das geht (noch) nicht:**
 
-- **Andere Kalender:** Nur Google. iCal/ICS-Links, Apple-, Outlook- und Nextcloud-Kalender werden
-  nicht unterstützt; sie stehen als Idee in der [Roadmap](#roadmap).
+- **Andere Kalender:** nur lesend, per Link (siehe [unten](#kalender-per-link-abonnieren-icloud-untis)).
+  Termine anlegen und ändern geht nur bei Google; iCloud per CalDAV ist geplant.
 - **Ganze Serien (mit Absicht):** FamQuest ist für den Termin, der einem einfällt, wenn man eh am
   Küchentablet steht. Es ändert oder löscht nur einen einzelnen Termin und legt keine
   wiederkehrenden Termine an; das geht im Google Kalender, z. B. am Handy.
@@ -517,6 +517,28 @@ eurer eigenen Installation hin und her, die Zugangs-Tokens liegen dort verschlü
 - **Ohne HTTPS unter einer Domain:** Eine Installation, die nur per IP-Adresse oder `http://`
   erreichbar ist, kann sich nicht mit Google verbinden (siehe
   [Einrichtung](#zugang-bei-google-einrichten)).
+
+### Kalender per Link abonnieren (iCloud, Untis …)
+
+Jeder Kalender mit iCal-Link (`webcal://…` oder `https://…`) lässt sich abonnieren, auch ohne
+Google-Konto: ein geteilter iCloud-Kalender, der Stundenplan aus Untis, Outlook, Nextcloud oder der
+Sportverein. Unter **Kalender & Wetter → Kalender → Kalender per Link abonnieren** den Link einfügen,
+optional einen Namen vergeben und wählen, wem er gehört. FamQuest prüft den Link sofort und holt ihn
+danach alle 15 Minuten neu.
+
+- **Nur lesen:** Abonnierte Termine lassen sich in FamQuest nicht ändern; Terminfarben gibt es dort
+  auch nicht.
+- **Der Link ist geheim:** Wer ihn kennt, sieht die Termine. FamQuest speichert ihn verschlüsselt
+  (dafür braucht es `TOKEN_ENCRYPTION_KEY`, siehe [Konfiguration](#konfiguration)) und zeigt nur den
+  Host an.
+- **iCloud:** In der Kalender-App oder auf icloud.com beim Kalender auf „Teilen“ tippen,
+  „Öffentlicher Kalender“ einschalten und den Link kopieren. Änderungen in iCloud brauchen manchmal
+  etwas, bis sie im öffentlichen Link ankommen.
+- **Untis:** In der Untis-App unter „Start“ → „Kalender“ bzw. in WebUntis im Stundenplan über das
+  Menü (⋮) „Kalender abonnieren“. Die Schule muss das freigeschaltet haben; kurzfristig verlegte
+  Stunden kommen über den Link nicht immer an.
+- **Ausprobieren ohne Apple-Gerät:** Jeder öffentliche ICS-Link geht, z. B. die „Privatadresse im
+  iCal-Format“ eines Google-Kalenders.
 
 ### Kalender benutzen
 
@@ -1666,8 +1688,11 @@ einziges App-Image, das als unprivilegierter Benutzer läuft.
 
 ## Roadmap
 
-Aktueller Stand: **1.7** ([Releases](https://github.com/craebby/FamQuest/releases)). Die Versionen
-nach 1.7 sind ein erster Plan und können sich noch ändern.
+Aktueller Stand: **1.8** ([Releases](https://github.com/craebby/FamQuest/releases)). Die Versionen
+nach 1.8 sind ein erster Plan und können sich noch ändern.
+
+**1.8: veröffentlicht.** Kalender per Link (Phase 19 unten): einen geteilten iCloud-Kalender, den
+Untis-Stundenplan oder jeden anderen iCal-Link abonnieren, nur lesend.
 
 **1.7: veröffentlicht.** Mehrere Familien auf einer Installation (Phase 17 unten), Apps & Links
 (die Druck-Apps werden allgemeine eingebettete Webseiten) und der Abendmodus.
@@ -1841,6 +1866,13 @@ Feinschliff läuft im Alltag weiter.
 - [x] 4. Aus Issue #1: Apps & Links (die Druck-Apps werden allgemeine eingebettete Webseiten) und
   Abendmodus (ab Sonnenuntergang wärmer und gedimmt)
 
+**Kalender per Link (Phase 19):** Etappe 1 veröffentlicht mit 1.8, der Rest folgt mit 2.0.
+
+- [x] 1. Kalender per Link (ICS) abonnieren, nur lesen: iCloud (öffentlicher Kalender), Untis und
+  andere, einer Person oder der Familie zugeordnet
+- [ ] 2. iCloud per CalDAV: lesen und schreiben mit app-spezifischem Passwort
+- [ ] 3. Stundenplan je Kind: eigene Seite, auf der jedes Kind seinen Stundenplan nachschauen kann
+
 **Küchenansicht (Phase 8):** veröffentlicht mit 1.2, Feinschliff am echten Tablet folgt.
 
 - [x] 1. Küchenansicht unter `/kitchen` für ein 8-Zoll-Tablet im Querformat: Termine und Essen der
@@ -1848,12 +1880,19 @@ Feinschliff läuft im Alltag weiter.
   Uhr, Nachtmodus; dazu im Essensplan der Knopf „Foto für …“ direkt beim geplanten Gericht
 - [ ] 2. Feinschliff am echten Tablet
 
-**1.8: Das Tier, Teil zwei**
+**1.9: Das Tier, Teil zwei**
 
-- Mehr Charakter je Art, eigene Reaktionen und Fähigkeiten, schönere eigene Bilder; weitere Ideen
-  aus dem Alltag mit den Kindern
+- Pixel-Tiere statt Emojis (rund 30 Arten), die über ihre Wiese laufen, fressen und sich freuen;
+  mehr Charakter je Art, eigene Reaktionen und Fähigkeiten; weitere Ideen aus dem Alltag mit den
+  Kindern
 
-**1.9: Anpassen**
+**2.0: Apple-Kalender und Stundenplan**
+
+- iCloud per CalDAV: Termine lesen und schreiben (mit app-spezifischem Passwort)
+- Stundenplan je Kind: der Stundenplan der Schule (z. B. aus Untis) auf einer eigenen Seite, damit
+  jedes Kind seine Stunden nachschauen kann
+
+**2.1: Anpassen**
 
 - Vorlagen bearbeiten: Familien können Aufgaben-Vorlagen und Belohnungs-Vorschläge ändern,
   ergänzen und entfernen (in der Datenbank statt im Code); überarbeitete Beispiel-Vorlagen
@@ -1865,7 +1904,7 @@ Feinschliff läuft im Alltag weiter.
 - Mehr als sieben Personen (mehr Farben)
 - About-Seite: Autor, Lizenz, Version und Prüfung auf Updates
 
-**2.0: Unterwegs**
+**2.2: Unterwegs**
 
 - Installierbare Web-App (PWA) fürs Smartphone der Eltern: Aufgaben prüfen, Punkte buchen und
   Aufgaben anlegen von unterwegs (die Einkaufsliste als App kommt vorher, siehe Phase 10)
@@ -1912,7 +1951,7 @@ Ampel ersetzt; die Routinen der Kinder bleiben.
 
 **Ideen ohne Version**
 
-- Weitere Kalender: iCal-/ICS-Links und andere Anbieter (z. B. iCloud, Outlook, Nextcloud)
+- Weitere Kalender mit Schreibzugriff: Outlook, Nextcloud (CalDAV)
 - Bilderrahmen: Fotos aus Immich (oder Nextcloud) statt nur hochgeladener Fotos, Alben
 - Urlaubsmodus: Routinen für eine Zeit pausieren (z. B. im Urlaub) oder auf eine abgespeckte Version
   umschalten

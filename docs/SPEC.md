@@ -207,6 +207,14 @@ Manche Familien pflegen alle Termine in einem Kalender und erkennen die Person a
 - Die Regeln gelten beim Anzeigen, Änderungen wirken sofort und ohne neuen Abruf. Ausgeblendete Termine fehlen überall, wo Termine stehen.
 - Ist einer Farbe mindestens eine Person zugeordnet, fragt das Terminformular „Für wen?“ und schreibt die Wahl als Farbe zurück: bei mehreren Farben die kleinste Nummer, für die Person des Kalenders wird die Farbe entfernt. Gehört der Termin der Person schon (z. B. zweite Farbe), bleibt die Farbe unverändert.
 
+**Kalender per Link** *(Phase 19, entschieden am 2026-12-18)*
+
+- Neben Google lassen sich Kalender per iCal-Link abonnieren (`webcal://` wird `https://`), nur lesend: geteilte iCloud-Kalender, Untis-Stundenpläne, Outlook, Nextcloud, Vereine. Eltern fügen den Link mit PIN unter „Kalender & Wetter → Kalender“ ein, optional mit Namen (sonst `X-WR-CALNAME`, sonst der Host) und einer Person oder der Familie.
+- Der Link wird beim Anlegen sofort abgerufen und geprüft; ungültige, nicht erreichbare oder nicht lesbare Links werden nicht gespeichert (Fehlercodes `calendar.feed_*`). Derselbe Link nur einmal. Nicht in der Demo.
+- Der Link gilt als Geheimnis: verschlüsselt gespeichert (braucht `TOKEN_ENCRYPTION_KEY`), angezeigt und protokolliert wird nur der Host. Höchstens 10 MB, 20 s Zeitlimit.
+- Abgleich mit dem Kalender-Abgleich im Hintergrund, höchstens alle 15 Minuten (nach einem Fehler beim nächsten Durchlauf), derselbe Zeitraum wie bei Google. Serien werden zu einzelnen Vorkommen aufgelöst (RRULE, EXDATE, geänderte Einzeltermine), abgesagte fehlen, Uhrzeiten ohne Zeitzone gelten in der Zeitzone der Familie. Bei Fehlern bleiben die zuletzt geladenen Termine sichtbar.
+- Abonnierte Termine sind nicht bearbeitbar und haben keine Terminfarben. Später: iCloud per CalDAV zum Lesen und Schreiben.
+
 **Schnittstellen** *(Phase 14, entschieden am 2026-11-12, zur Prüfung)*
 
 - Andere Programme (Bon-Drucker, Home Assistant) melden sich mit einem API-Schlüssel an (`Authorization: Bearer fq_…`), nicht mit Session und CSRF-Token. Schlüssel legen die Eltern mit PIN im Elternbereich unter „Kalender & Wetter → Schnittstellen“ an; jeder hat einen Namen und ein Recht („nur lesen“ oder „lesen und eintragen“). Der Schlüssel erscheint nur einmal, gespeichert wird sein SHA-256-Hash. Nicht in der Demo.
