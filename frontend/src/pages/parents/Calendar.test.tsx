@@ -287,6 +287,8 @@ function makeCalendar(overrides: Partial<Calendar> = {}): Calendar {
     primary: true,
     selected: false,
     member_id: null,
+    timetable: false,
+    writable: true,
     color_rules: [],
     synced_at: '2026-09-25T10:00:00Z',
     sync_error: null,
@@ -446,9 +448,120 @@ describe('Kalender per Link im Elternbereich', () => {
     renderApp('/parents/connections')
 
     const section = await calendarSection()
+    // Für iCloud und für Abos.
     expect(
-      await section.findByText(/braucht die Konfiguration \(\.env\) TOKEN_ENCRYPTION_KEY/),
-    ).toBeVisible()
+      await section.findAllByText(/braucht die Konfiguration \(\.env\) TOKEN_ENCRYPTION_KEY/),
+    ).toHaveLength(2)
     expect(section.queryByRole('button', { name: 'Abonnieren' })).toBeNull()
+  })
+})
+
+describe('iCloud per CalDAV im Elternbereich', () => {
+  const empty: CalendarSettings = {
+    configured: false,
+    redirect_uri: REDIRECT_URI,
+    feeds_configured: true,
+    family_color: 'pink',
+    holidays: NO_HOLIDAYS,
+    connections: [],
+  }
+
+  it('verbindet iCloud mit Apple-ID und app-spezifischem Passwort', async () => {
+    const user = userEvent.setup()
+    const connected: CalendarSettings = {
+      ...empty,
+      connections: [
+        {
+          id: 4,
+          provider: 'caldav',
+          account_email: 'mama@icloud.com',
+          server_url: 'https://caldav.icloud.com/',
+          status: 'ok',
+          can_write: true,
+          created_at: '2026-12-19T10:00:00Z',
+          calendars: [makeCalendar({ id: 9, name: 'Familie', primary: false })],
+        },
+      ],
+    }
+    const calls = mockParents(empty, { 'POST /api/calendar/caldav': Response.json(connected) })
+    renderApp('/parents/connections')
+
+    const section = await calendarSection()
+    await user.type(await section.findByLabelText('Apple-ID (E-Mail)'), ' mama@icloud.com ')
+    await user.type(section.getByLabelText('App-spezifisches Passwort'), 'abcd-efgh-ijkl-mnop')
+    await user.click(section.getByRole('button', { name: 'Verbinden' }))
+
+    expect(calls.find((call) => call.key === 'POST /api/calendar/caldav')?.body).toEqual({
+      url: 'https://caldav.icloud.com/',
+      username: 'mama@icloud.com',
+      password: 'abcd-efgh-ijkl-mnop',
+    })
+    const [connection] = await section.findAllByTestId('calendar-connection')
+    expect(within(connection!).getByText('mama@icloud.com')).toBeVisible()
+    // Keine Terminfarben wie bei Google.
+    expect(within(connection!).queryByText(/Farben/)).toBeNull()
+    expect(section.getByLabelText('App-spezifisches Passwort')).toHaveValue('')
+  })
+
+  it('bittet bei abgelaufener Anmeldung um ein neues Passwort', async () => {
+    const user = userEvent.setup()
+    const expired: CalendarSettings = {
+      ...empty,
+      connections: [
+        {
+          id: 4,
+          provider: 'caldav',
+          account_email: 'mama@icloud.com',
+          server_url: 'https://caldav.icloud.com/',
+          status: 'reconnect',
+          can_write: true,
+          created_at: '2026-12-19T10:00:00Z',
+          calendars: [],
+        },
+      ],
+    }
+    const calls = mockParents(expired, { 'POST /api/calendar/caldav': Response.json(expired) })
+    renderApp('/parents/connections')
+
+    const section = await calendarSection()
+    const [connection] = await section.findAllByTestId('calendar-connection')
+    expect(within(connection!).getByText(/Die Anmeldung gilt nicht mehr/)).toBeVisible()
+    await user.click(within(connection!).getByRole('button', { name: 'Neues Passwort eingeben' }))
+    await user.type(within(connection!).getByLabelText('App-spezifisches Passwort'), 'neu-neu')
+    await user.click(within(connection!).getByRole('button', { name: 'Verbinden' }))
+
+    expect(calls.find((call) => call.key === 'POST /api/calendar/caldav')?.body).toEqual({
+      url: 'https://caldav.icloud.com/',
+      username: 'mama@icloud.com',
+      password: 'neu-neu',
+    })
+  })
+})
+
+describe('Stundenplan im Elternbereich', () => {
+  it('macht einen Kalender eines Kindes zum Stundenplan', async () => {
+    const user = userEvent.setup()
+    const settings = withCalendars([
+      makeCalendar({ id: 1, name: 'Schule Lena', selected: true, member_id: 1 }),
+      makeCalendar({ id: 2, name: 'Allgemein', primary: false, selected: true }),
+    ])
+    const calls = mockParents(settings, {
+      'GET /api/members': Response.json([makeMember()]),
+      'PUT /api/calendar/calendars/1': Response.json(settings),
+    })
+    renderApp('/parents/connections')
+
+    const section = await calendarSection()
+    const [school, general] = await section.findAllByTestId('calendar')
+    // Nur Kalender mit einer Person können Stundenplan sein.
+    expect(within(general!).queryByRole('switch', { name: /als Stundenplan/ })).toBeNull()
+    await user.click(
+      within(school!).getByRole('switch', { name: 'Schule Lena als Stundenplan zeigen' }),
+    )
+    expect(calls.find((call) => call.key === 'PUT /api/calendar/calendars/1')?.body).toEqual({
+      selected: true,
+      member_id: 1,
+      timetable: true,
+    })
   })
 })

@@ -1,6 +1,6 @@
 [project]
 name = "famquest-backend"
-version = "1.9.0"
+version = "2.0.0"
 description = "FamQuest – Backend (FastAPI)"
 license = "AGPL-3.0-or-later"
 requires-python = ">=3.12,<3.13"
@@ -38,6 +38,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 [dependency-groups]
 dev = [
     "pytest>=9.1.1",
+    "radicale>=3.9.3",
     "ruff>=0.16.9",
 ]
 

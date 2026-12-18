@@ -1,10 +1,11 @@
 """Termine anlegen, ändern und löschen, nur hinter der Eltern-PIN.
 
-Die Änderung geht zuerst an Google und landet dann gleich in der eigenen Tabelle, damit sie
-sofort sichtbar ist; die nächste Synchronisation gleicht alles Übrige ab. Steht ein Termin in
-mehreren Kalendern (z. B. Einladung an beide Eltern), wird er überall geändert, wo FamQuest
-schreiben darf. Bei Serien gilt alles nur für das eine Vorkommen. Unterscheidet ein Kalender die
-Personen über Farben, wird die gewählte Person als Farbe zurückgeschrieben.
+Die Änderung geht zuerst an Google bzw. den CalDAV-Server (iCloud) und landet dann gleich in der
+eigenen Tabelle, damit sie sofort sichtbar ist (CalDAV-Kalender werden dazu neu geladen); die
+nächste Synchronisation gleicht alles Übrige ab. Steht ein Termin in mehreren Kalendern (z. B.
+Einladung an beide Eltern), wird er überall geändert, wo FamQuest schreiben darf. Bei Serien gilt
+alles nur für das eine Vorkommen. Unterscheidet ein Kalender die Personen über Farben, wird die
+gewählte Person als Farbe zurückgeschrieben.
 """
 
 import datetime as dt
@@ -18,11 +19,17 @@ from pydantic_core import PydanticCustomError
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
-from app import google
+from app import caldav, google
 from app.api.calendar_week import writable_calendars
 from app.auth import DbSession, ParentSession, get_family, utcnow
 from app.calendar_colors import ColorRules
-from app.calendar_sync import DESCRIPTION_MAX_LENGTH, TITLE_MAX_LENGTH, parse_event
+from app.calendar_sync import (
+    DESCRIPTION_MAX_LENGTH,
+    TITLE_MAX_LENGTH,
+    parse_event,
+    sync_caldav_calendar,
+    window_for,
+)
 from app.demo_mode import NotInDemo
 from app.errors import ApiError
 from app.logs import logger
@@ -84,6 +91,22 @@ class EventIn(BaseModel):
             "start": moment(self.start_date, self.start_time),
             "end": moment(self.end_date, self.end_time),
         }
+
+    def caldav_data(self, tz: ZoneInfo) -> caldav.EventData:
+        if self.all_day:
+            start: dt.date | dt.datetime = self.start_date
+            end: dt.date | dt.datetime = self.end_date + dt.timedelta(days=1)
+        else:
+            start = dt.datetime.combine(self.start_date, self.start_time, tzinfo=tz)
+            end = dt.datetime.combine(self.end_date, self.end_time, tzinfo=tz)
+        return caldav.EventData(
+            title=self.title,
+            location=self.location or None,
+            description=self.description or None,
+            all_day=self.all_day,
+            start=start,
+            end=end,
+        )
 
     def same_times_as(self, event: CalendarEvent, tz: ZoneInfo) -> bool:
         if self.all_day != event.all_day:
@@ -149,6 +172,40 @@ def _copies(db: DbSession, event_id: int) -> tuple[list[CalendarEvent], list[Cal
     return list(copies), allowed
 
 
+def _is_caldav(calendar: Calendar) -> bool:
+    return calendar.connection.provider == caldav.PROVIDER
+
+
+def _reload_caldav(db: DbSession, calendars: list[Calendar], tz: ZoneInfo) -> None:
+    """Nach einer Änderung bei CalDAV die Kalender gleich neu laden, damit sie sofort stimmt."""
+    now = utcnow()
+    window = window_for(now.astimezone(tz).date())
+    for calendar in calendars:
+        try:
+            account = caldav.Account.of(calendar.connection)
+            sync_caldav_calendar(db, calendar, account, window, tz, now, force=True)
+        except caldav.CalDavError:
+            db.rollback()
+            logger.info("CalDAV-Kalender %s nach Änderung nicht neu geladen", calendar.id)
+
+
+def _at_caldav(
+    db: DbSession,
+    copies: list[CalendarEvent],
+    action: Callable[[caldav.Account, CalendarEvent], None],
+) -> tuple[list[CalendarEvent], caldav.CalDavError | None]:
+    done, failure = [], None
+    for copy in copies:
+        calendar = db.get(Calendar, copy.calendar_id)
+        try:
+            action(caldav.Account.of(calendar.connection), copy)
+        except caldav.CalDavError as exc:
+            failure = failure or exc
+        else:
+            done.append(copy)
+    return done, failure
+
+
 def _token(db: DbSession, calendar: Calendar) -> str:
     return google.access_token(db, db.get(CalendarConnection, calendar.connection_id), utcnow())
 
@@ -181,9 +238,20 @@ def create_event(body: EventCreate, _: ParentSession, db: DbSession) -> None:
     if calendar is None:
         raise ApiError(status.HTTP_403_FORBIDDEN, "calendar.event_read_only")
 
+    tz = ZoneInfo(get_family(db).timezone)
+    if _is_caldav(calendar):
+        try:
+            account = caldav.Account.of(calendar.connection)
+            caldav.create(account, calendar.external_id, body.caldav_data(tz), utcnow())
+        except caldav.CalDavError as exc:
+            raise ApiError(status.HTTP_502_BAD_GATEWAY, exc.code) from exc
+        _reload_caldav(db, [calendar], tz)
+        logger.info("Termin in Kalender %s angelegt", calendar.id)
+        return
+
     request = {
         "summary": body.title,
-        **body.google_times(ZoneInfo(get_family(db).timezone)),
+        **body.google_times(tz),
     }
     if "member_id" in body.model_fields_set:
         request.update(ColorRules(db).color_change(calendar, None, body.member_id))
@@ -209,7 +277,26 @@ def create_event(body: EventCreate, _: ParentSession, db: DbSession) -> None:
 @router.put("/events/{event_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[NotInDemo])
 def update_event(event_id: int, body: EventIn, _: ParentSession, db: DbSession) -> None:
     copies, allowed = _copies(db, event_id)
-    shared = _changes(db.get(CalendarEvent, event_id), body, ZoneInfo(get_family(db).timezone))
+    tz = ZoneInfo(get_family(db).timezone)
+    at_caldav = [copy for copy in allowed if _is_caldav(db.get(Calendar, copy.calendar_id))]
+    if at_caldav:
+        data, now = body.caldav_data(tz), utcnow()
+        done_caldav, failure = _at_caldav(
+            db,
+            at_caldav,
+            lambda account, copy: caldav.update(
+                account, copy.external_id, copy.recurring, data, tz, now
+            ),
+        )
+        allowed = [copy for copy in allowed if copy not in at_caldav]
+        if not done_caldav and not allowed:
+            raise ApiError(status.HTTP_502_BAD_GATEWAY, failure.code)
+        _reload_caldav(db, [db.get(Calendar, copy.calendar_id) for copy in done_caldav], tz)
+        if not allowed:
+            logger.info("Termin %s geändert", event_id)
+            return
+        copies = [copy for copy in copies if copy not in done_caldav]
+    shared = _changes(db.get(CalendarEvent, event_id) or allowed[0], body, tz)
     rules = ColorRules(db)
     # Die Farbe gilt je Kalender, die übrigen Änderungen für alle Kopien.
     changes = {copy.id: dict(shared) for copy in allowed}
@@ -248,6 +335,23 @@ def update_event(event_id: int, body: EventIn, _: ParentSession, db: DbSession) 
 )
 def delete_event(event_id: int, _: ParentSession, db: DbSession) -> None:
     allowed = _copies(db, event_id)[1]
+    tz = ZoneInfo(get_family(db).timezone)
+    at_caldav = [copy for copy in allowed if _is_caldav(db.get(Calendar, copy.calendar_id))]
+    if at_caldav:
+        done_caldav, failure = _at_caldav(
+            db,
+            at_caldav,
+            lambda account, copy: caldav.delete(account, copy.external_id, copy.recurring, tz),
+        )
+        allowed = [copy for copy in allowed if copy not in at_caldav]
+        if not done_caldav and not allowed:
+            raise ApiError(status.HTTP_502_BAD_GATEWAY, failure.code)
+        for copy in done_caldav:
+            db.delete(copy)
+        db.commit()
+        if not allowed:
+            logger.info("Termin %s gelöscht", event_id)
+            return
     done = _at_google(
         db,
         allowed,

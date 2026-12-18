@@ -213,7 +213,20 @@ Manche Familien pflegen alle Termine in einem Kalender und erkennen die Person a
 - Der Link wird beim Anlegen sofort abgerufen und geprüft; ungültige, nicht erreichbare oder nicht lesbare Links werden nicht gespeichert (Fehlercodes `calendar.feed_*`). Derselbe Link nur einmal. Nicht in der Demo.
 - Der Link gilt als Geheimnis: verschlüsselt gespeichert (braucht `TOKEN_ENCRYPTION_KEY`), angezeigt und protokolliert wird nur der Host. Höchstens 10 MB, 20 s Zeitlimit.
 - Abgleich mit dem Kalender-Abgleich im Hintergrund, höchstens alle 15 Minuten (nach einem Fehler beim nächsten Durchlauf), derselbe Zeitraum wie bei Google. Serien werden zu einzelnen Vorkommen aufgelöst (RRULE, EXDATE, geänderte Einzeltermine), abgesagte fehlen, Uhrzeiten ohne Zeitzone gelten in der Zeitzone der Familie. Bei Fehlern bleiben die zuletzt geladenen Termine sichtbar.
-- Abonnierte Termine sind nicht bearbeitbar und haben keine Terminfarben. Später: iCloud per CalDAV zum Lesen und Schreiben.
+- Abonnierte Termine sind nicht bearbeitbar und haben keine Terminfarben.
+
+**iCloud per CalDAV** *(Phase 19, Etappe 2, umgesetzt in 2.0)*
+
+- Eltern verbinden mit PIN unter „Kalender & Wetter → Kalender“ ein CalDAV-Konto: Apple-ID und app-spezifisches Passwort, Server `https://caldav.icloud.com/`; unter „Anderer CalDAV-Server“ auch Nextcloud und Co. Die Anmeldung wird sofort geprüft (Principal → Calendar-Home → Kalender mit VEVENT), Fehlercodes `calendar.caldav_*`. Dasselbe Konto (Server + Benutzername) nur einmal; erneutes Verbinden ersetzt das Passwort. Nicht in der Demo.
+- Das Passwort wird verschlüsselt gespeichert (`TOKEN_ENCRYPTION_KEY`). Weist der Server es ab (401), steht die Verbindung auf „neu anmelden“, und der Elternbereich bittet um ein neues Passwort.
+- Abgleich im Hintergrund wie bei Google; Termine werden nur neu geholt, wenn sich das CTag bzw. der Sync-Token des Kalenders geändert hat, spätestens alle 6 Stunden. Weiterleitungen werden mit Anmeldung verfolgt, nie von https nach http.
+- Anlegen, Ändern und Löschen mit Eltern-PIN in Kalendern mit Schreibrecht, wie bei Google: bei Serien nur das einzelne Vorkommen (geändertes Vorkommen mit RECURRENCE-ID bzw. EXDATE), Konflikte (412) werden als `calendar.caldav_conflict` gemeldet. Terminfarben gibt es bei CalDAV nicht.
+
+**Stundenplan je Kind** *(Phase 19, Etappe 3, umgesetzt in 2.0)*
+
+- Ein Kalender, der einem Kind (oder einer anderen Person) gehört, lässt sich im Elternbereich auf „als Stundenplan zeigen“ stellen (`calendars.timetable`); ohne Person geht das nicht.
+- Stundenplan-Kalender erscheinen nicht in Kalenderansicht, „Heute“, Küchenansicht, Bilderrahmen, ICS-/JSON-Ausgabe und Kalender-Bon und lassen sich nicht beschreiben.
+- Gibt es mindestens einen, zeigt die Navigationsleiste einen Rucksack (`/timetable`). Bei mehreren Personen mit Stundenplan zuerst die Auswahl mit Avatar, sonst direkt die Woche (`/timetable/:id`): Montag bis Freitag, Samstag und Sonntag nur mit Stunden, heute hervorgehoben, laufende Stunde mit „Jetzt“, Uhrzeit und Raum, Termin-Symbole wie im Kalender, Wochen blättern. Ohne Eltern-PIN.
 
 **Schnittstellen** *(Phase 14, entschieden am 2026-11-12, zur Prüfung)*
 

@@ -3,6 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import type { FamilyColor } from '../memberColors'
 import { api, apiGet } from './client'
 import { useParentMutation } from './mutations'
+import { TIMETABLE_KEY } from './timetable'
 
 /** Terminfarbe von Google (`1` bis `11`) → Person; `null`: Termine dieser Farbe ausblenden. */
 export interface ColorRule {
@@ -18,6 +19,10 @@ export interface Calendar {
   selected: boolean
   /** `null`: gehört der ganzen Familie. */
   member_id: number | null
+  /** Stundenplan des Kindes: erscheint nur auf der Seite „Stundenplan“. */
+  timetable: boolean
+  /** FamQuest darf in diesem Kalender Termine ändern. */
+  writable: boolean
   color_rules: ColorRule[]
   synced_at: string | null
   /** Fehlercode der letzten Synchronisation (übersetzt unter `errors.*`). */
@@ -26,10 +31,12 @@ export interface Calendar {
 
 export interface CalendarConnection {
   id: number
-  /** `ics`: Kalender per Link abonniert (nur lesen). */
-  provider: 'google' | 'ics'
-  /** Bei Google die E-Mail, beim Abo der Host des Links. */
+  /** `ics`: Kalender per Link abonniert (nur lesen); `caldav`: iCloud oder anderer CalDAV-Server. */
+  provider: 'google' | 'ics' | 'caldav'
+  /** Bei Google die E-Mail, bei CalDAV der Benutzername, beim Abo der Host des Links. */
   account_email: string
+  /** Nur bei CalDAV: Adresse des Servers. */
+  server_url?: string | null
   /** `reconnect`: Zugriff widerrufen oder abgelaufen, neu verbinden nötig. */
   status: 'ok' | 'reconnect'
   /** `false`: vor dem Schreibzugriff verbunden, nur neu verbinden erlaubt Änderungen. */
@@ -176,7 +183,7 @@ export function useCalendarSettings() {
 export function useCalendarStatus() {
   return useQuery({
     queryKey: CALENDAR_STATUS_KEY,
-    queryFn: () => apiGet<{ enabled: boolean }>('/calendar/status'),
+    queryFn: () => apiGet<{ enabled: boolean; timetable_member_ids: number[] }>('/calendar/status'),
     staleTime: 5 * 60 * 1000,
   })
 }
@@ -236,6 +243,7 @@ function useSettingsMutation<TVariables>(
     CALENDAR_STATUS_KEY,
     CALENDAR_WEEK_KEY,
     CALENDAR_UPCOMING_KEY,
+    TIMETABLE_KEY,
   ])
   return {
     ...mutation,
@@ -251,10 +259,21 @@ function useSettingsMutation<TVariables>(
 
 export const useUpdateCalendar = () =>
   useSettingsMutation(
-    ({ id, selected, memberId }: { id: number; selected: boolean; memberId: number | null }) =>
+    ({
+      id,
+      selected,
+      memberId,
+      timetable,
+    }: {
+      id: number
+      selected: boolean
+      memberId: number | null
+      timetable?: boolean
+    }) =>
       api<CalendarSettings>('PUT', `/calendar/calendars/${id}`, {
         selected,
         member_id: memberId,
+        ...(timetable === undefined ? {} : { timetable }),
       }),
   )
 
@@ -278,6 +297,12 @@ export const useSetHolidays = () =>
 export const useAddFeed = () =>
   useSettingsMutation((input: { url: string; name: string; member_id: number | null }) =>
     api<CalendarSettings>('POST', '/calendar/feeds', input),
+  )
+
+/** iCloud (Apple-ID und app-spezifisches Passwort) oder ein anderer CalDAV-Server. */
+export const useConnectCalDav = () =>
+  useSettingsMutation((input: { url: string; username: string; password: string }) =>
+    api<CalendarSettings>('POST', '/calendar/caldav', input),
   )
 
 export const useSyncCalendars = () =>

@@ -10,8 +10,8 @@ Self-hosted, zweisprachige (Deutsch/Englisch) Familien-App für ein Touchscreen-
 Eine Installation gehört einer Familie, auf Wunsch auch [mehreren](#mehrere-familien). Alles läuft lokal in Docker, ohne Cloud-Dienste und
 ohne externe CDNs. Die vollständige Spezifikation steht in [`docs/SPEC.md`](docs/SPEC.md).
 
-> **Status:** Version 1.9. Enthält das Aufgabensystem (Routinen, Familienansicht, Punkte,
-> Belohnungen, Kontrolle durch die Eltern), den Google Kalender und Kalender per Link (z. B. iCloud, Untis), die Startseite „Heute“
+> **Status:** Version 2.0. Enthält das Aufgabensystem (Routinen, Familienansicht, Punkte,
+> Belohnungen, Kontrolle durch die Eltern), den Google Kalender, Apple iCloud (lesen und schreiben) und Kalender per Link (z. B. Untis), eine Stundenplan-Seite je Kind, die Startseite „Heute“
 > als Wochen-Dashboard mit Wetter, den Bilderrahmen mit Nachtmodus, den Essensplan, die
 > Einkaufsliste, den Haushalt (Putzplan mit Ampel, „Zu erledigen“), die Küchenansicht fürs
 > kleine Tablet, Rezepte mit optionaler Mealie-Anbindung und die Einkaufsliste als installierbare
@@ -113,7 +113,7 @@ docker compose up -d --build
 ```
 
 `main` hat immer den neuesten Stand. Für eine feste Version stattdessen ein
-[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v1.9.0`,
+[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v2.0.0`,
 danach `docker compose up -d --build`.
 
 Unter macOS `sed -i ''` statt `sed -i` verwenden oder die `.env` einfach von Hand bearbeiten.
@@ -510,8 +510,9 @@ eurer eigenen Installation hin und her, die Zugangs-Tokens liegen dort verschlü
 
 **Das geht (noch) nicht:**
 
-- **Andere Kalender:** nur lesend, per Link (siehe [unten](#kalender-per-link-abonnieren-icloud-untis)).
-  Termine anlegen und ändern geht nur bei Google; iCloud per CalDAV ist geplant.
+- **Andere Kalender:** Google und iCloud (oder ein anderer CalDAV-Server wie Nextcloud) lassen
+  sich lesen und schreiben, alles andere nur lesend per Link (siehe
+  [unten](#kalender-per-link-abonnieren-icloud-untis)). Terminfarben gibt es nur bei Google.
 - **Ganze Serien (mit Absicht):** FamQuest ist für den Termin, der einem einfällt, wenn man eh am
   Küchentablet steht. Es ändert oder löscht nur einen einzelnen Termin und legt keine
   wiederkehrenden Termine an; das geht im Google Kalender, z. B. am Handy.
@@ -547,6 +548,37 @@ danach alle 15 Minuten neu.
   Stunden kommen über den Link nicht immer an.
 - **Ausprobieren ohne Apple-Gerät:** Jeder öffentliche ICS-Link geht, z. B. die „Privatadresse im
   iCal-Format“ eines Google-Kalenders.
+
+### Apple iCloud (lesen und schreiben)
+
+*Neu in 2.0.* Unter **Kalender & Wetter → Kalender → Apple iCloud verbinden** die Apple-ID und ein
+**app-spezifisches Passwort** eingeben (nicht das normale Apple-Passwort). FamQuest findet dann alle
+Kalender des Kontos; sie werden wie Google-Kalender eingeschaltet und zugeordnet. Termine lassen
+sich mit der Eltern-PIN anlegen, ändern und löschen, in Kalendern, die das erlauben.
+
+- **App-spezifisches Passwort:** auf appleid.apple.com anmelden, „Anmelden und Sicherheit“ →
+  „App-spezifische Passwörter“ → Plus, einen Namen wie „FamQuest“ eingeben und das angezeigte
+  Passwort (xxxx-xxxx-xxxx-xxxx) einfügen. Die Zwei-Faktor-Authentifizierung muss an sein. Das
+  Passwort lässt sich dort jederzeit widerrufen; FamQuest bittet dann um ein neues („Neues Passwort
+  eingeben“).
+- **Verschlüsselt gespeichert** mit `TOKEN_ENCRYPTION_KEY` (siehe [Konfiguration](#konfiguration)),
+  wie die Google-Tokens. FamQuest spricht direkt mit iCloud, alle 5 Minuten, und holt Termine nur,
+  wenn sich ein Kalender geändert hat.
+- **Serien:** wie bei Google ändert oder löscht FamQuest nur einen einzelnen Termin.
+- **Andere Server:** unter „Anderer CalDAV-Server“ die Adresse eintragen, z. B.
+  `https://cloud.example.org/remote.php/dav/` für Nextcloud, mit Benutzername und App-Passwort.
+- **Getestet** gegen einen CalDAV-Testserver (Radicale), aber noch nicht mit einem echten
+  iCloud-Konto: Rückmeldungen sind sehr willkommen.
+
+### Stundenplan je Kind
+
+*Neu in 2.0.* Ein Kalender, der einem Kind gehört (z. B. der Untis-Link, siehe oben), lässt sich im
+Elternbereich auf **als Stundenplan zeigen** stellen. Seine Stunden erscheinen dann nicht mehr im
+Kalender, auf „Heute“ oder im Bilderrahmen, sondern auf einer eigenen Seite: Die Navigationsleiste
+zeigt einen **Rucksack**, und das Kind sieht seine Woche von Montag bis Freitag (Wochenende nur mit
+Stunden), heute hervorgehoben, die laufende Stunde mit „Jetzt“, mit Uhrzeit und Raum. Bei mehreren
+Kindern fragt der Rucksack zuerst, wessen Stundenplan es sein soll. Termin-Symbole (z. B.
+„Schwimmen“ → Schwimmer) gelten auch für Stunden.
 
 ### Kalender benutzen
 
@@ -1348,7 +1380,7 @@ Die Konfiguration erfolgt ausschließlich über Umgebungsvariablen in `.env`. Al
 | `PROXY_NETWORK` | `proxy` | Docker-Netzwerk eures Reverse Proxys (siehe unten) |
 | `GOOGLE_CLIENT_ID` | – | OAuth-Client für den [Google Kalender](#google-kalender) |
 | `GOOGLE_CLIENT_SECRET` | – | Clientschlüssel dazu |
-| `TOKEN_ENCRYPTION_KEY` | – | Verschlüsselt die Google-Tokens und den Mealie-API-Token in der Datenbank |
+| `TOKEN_ENCRYPTION_KEY` | – | Verschlüsselt die Google-Tokens, das iCloud-Passwort, Kalender-Links und den Mealie-API-Token in der Datenbank |
 | `PUBLIC_URL` | – | Öffentliche Adresse, z. B. `https://familie.example.com`; legt die Google-Weiterleitungs-URI hinter einem Reverse Proxy fest |
 | `CALENDAR_SYNC_MINUTES` | `5` | Minuten zwischen zwei Kalender-Synchronisationen im Hintergrund; `0` = aus |
 | `MEALIE_SYNC_MINUTES` | `10` | Minuten zwischen zwei Abgleichen mit [Mealie](#mealie) im Hintergrund; `0` = nur von Hand |
@@ -1696,8 +1728,13 @@ einziges App-Image, das als unprivilegierter Benutzer läuft.
 
 ## Roadmap
 
-Aktueller Stand: **1.9** ([Releases](https://github.com/craebby/FamQuest/releases)). Die Versionen
-nach 1.9 sind ein erster Plan und können sich noch ändern.
+Aktueller Stand: **2.0** ([Releases](https://github.com/craebby/FamQuest/releases)). Die Versionen
+nach 2.0 sind ein erster Plan und können sich noch ändern.
+
+**2.0: veröffentlicht.** Apple-Kalender und Stundenplan (Phase 19 unten): iCloud per CalDAV mit
+app-spezifischem Passwort, lesen und schreiben (auch Nextcloud und andere CalDAV-Server), und eine
+Stundenplan-Seite je Kind (Rucksack in der Navigationsleiste) für Kalender, die auf „Stundenplan“
+gestellt sind.
 
 **1.9: veröffentlicht.** Das Tier, Teil zwei (Phase 18 unten): 30 bewegte Pixel-Tiere, die laufen,
 spielen, auf ihrem Schlafplatz schlafen und mit Glitzern wachsen, Kunststücke mit eigenen
@@ -1885,12 +1922,12 @@ Feinschliff läuft im Alltag weiter.
 - [x] 4. Aus Issue #1: Apps & Links (die Druck-Apps werden allgemeine eingebettete Webseiten) und
   Abendmodus (ab Sonnenuntergang wärmer und gedimmt)
 
-**Kalender per Link (Phase 19):** Etappe 1 veröffentlicht mit 1.8, der Rest folgt mit 2.0.
+**Kalender per Link, iCloud und Stundenplan (Phase 19):** Etappe 1 veröffentlicht mit 1.8, Etappen 2 und 3 mit 2.0.
 
 - [x] 1. Kalender per Link (ICS) abonnieren, nur lesen: iCloud (öffentlicher Kalender), Untis und
   andere, einer Person oder der Familie zugeordnet
-- [ ] 2. iCloud per CalDAV: lesen und schreiben mit app-spezifischem Passwort
-- [ ] 3. Stundenplan je Kind: eigene Seite, auf der jedes Kind seinen Stundenplan nachschauen kann
+- [x] 2. iCloud per CalDAV: lesen und schreiben mit app-spezifischem Passwort
+- [x] 3. Stundenplan je Kind: eigene Seite, auf der jedes Kind seinen Stundenplan nachschauen kann
 
 **Küchenansicht (Phase 8):** veröffentlicht mit 1.2, Feinschliff am echten Tablet folgt.
 
@@ -1898,12 +1935,6 @@ Feinschliff läuft im Alltag weiter.
   nächsten Tage, per Wisch Routine der Kinder, Haushalt und Einkauf, Kopf mit Datum, Wetter und
   Uhr, Nachtmodus; dazu im Essensplan der Knopf „Foto für …“ direkt beim geplanten Gericht
 - [ ] 2. Feinschliff am echten Tablet
-
-**2.0: Apple-Kalender und Stundenplan**
-
-- iCloud per CalDAV: Termine lesen und schreiben (mit app-spezifischem Passwort)
-- Stundenplan je Kind: der Stundenplan der Schule (z. B. aus Untis) auf einer eigenen Seite, damit
-  jedes Kind seine Stunden nachschauen kann
 
 **2.1: Anpassen**
 

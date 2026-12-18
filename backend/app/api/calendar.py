@@ -8,7 +8,7 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, exists, func, select
 
-from app import google, ics_feed
+from app import caldav, google, ics_feed
 from app.auth import (
     SESSION_COOKIE,
     CurrentSession,
@@ -21,6 +21,7 @@ from app.auth import (
 from app.calendar_colors import COLOR_IDS, ColorRules
 from app.calendar_sync import (
     clear_events,
+    refresh_caldav_calendars,
     refresh_calendar_list,
     store_feed,
     sync_all,
@@ -64,6 +65,10 @@ class CalendarOut(BaseModel):
     selected: bool
     # None = gehört der ganzen Familie (nur relevant, wenn ausgewählt).
     member_id: int | None
+    # Stundenplan des Kindes: nur auf der Seite „Stundenplan“, nicht im Kalender.
+    timetable: bool
+    # Bei iCloud/CalDAV: Termine dürfen geändert werden.
+    writable: bool
     color_rules: list[ColorRule]
     synced_at: datetime | None
     # Fehlercode der letzten Synchronisation, z. B. `calendar.google_unreachable`.
@@ -72,9 +77,11 @@ class CalendarOut(BaseModel):
 
 class ConnectionOut(BaseModel):
     id: int
-    provider: Literal["google", "ics"]
+    provider: Literal["google", "ics", "caldav"]
     # Bei Google die E-Mail, beim Abo der Host des Links (der Link selbst bleibt geheim).
     account_email: str
+    # Nur bei CalDAV: Adresse des Servers.
+    server_url: str | None
     status: Literal["ok", "reconnect"]
     # False: Das Konto wurde verbunden, bevor FamQuest Termine ändern konnte; neu verbinden hilft.
     can_write: bool
@@ -105,6 +112,15 @@ class CalendarIn(BaseModel):
     selected: bool
     # None = ganze Familie.
     member_id: int | None = None
+    # Fehlt das Feld, bleibt es, wie es ist; ein Stundenplan gehört immer einer Person.
+    timetable: bool | None = None
+
+
+class CalDavIn(BaseModel):
+    # Leer: iCloud.
+    url: Annotated[str, Field(max_length=2000)] = ""
+    username: Annotated[str, Field(min_length=1, max_length=254)]
+    password: Annotated[str, Field(min_length=1, max_length=500)]
 
 
 class ColorRulesIn(BaseModel):
@@ -119,6 +135,8 @@ class CalendarStatusOut(BaseModel):
     # Mindestens ein Kalender ist ausgewählt oder Feiertage/Ferien sind eingeschaltet;
     # sonst zeigt das Display keinen Kalender an.
     enabled: bool
+    # Kinder mit Stundenplan; für sie gibt es die Seite „Stundenplan“.
+    timetable_member_ids: list[int]
 
 
 class FeedIn(BaseModel):
@@ -165,6 +183,7 @@ def settings_out(request: Request, db: DbSession) -> CalendarSettingsOut:
                 id=c.id,
                 provider=c.provider,
                 account_email=c.account_email,
+                server_url=c.server_url if c.provider == caldav.PROVIDER else None,
                 status=c.status,
                 can_write=c.can_write,
                 created_at=c.created_at,
@@ -175,6 +194,8 @@ def settings_out(request: Request, db: DbSession) -> CalendarSettingsOut:
                         primary=calendar.primary,
                         selected=calendar.selected,
                         member_id=calendar.member_id,
+                        timetable=calendar.timetable,
+                        writable=calendar.access_role in ("owner", "writer"),
                         color_rules=[
                             ColorRule(color_id=color_id, member_id=member_id)
                             for color_id, member_id in sorted(
@@ -206,8 +227,17 @@ def calendar_status(_: CurrentSession, db: DbSession) -> CalendarStatusOut:
     holidays = family.holiday_region is not None and (
         family.show_public_holidays or family.show_school_holidays
     )
+    shown = exists().where(Calendar.selected, ~Calendar.timetable)
+    timetables = db.scalars(
+        select(Calendar.member_id)
+        .join(FamilyMember, FamilyMember.id == Calendar.member_id)
+        .where(Calendar.selected, Calendar.timetable)
+        .distinct()
+        .order_by(Calendar.member_id)
+    ).all()
     return CalendarStatusOut(
-        enabled=holidays or bool(db.scalar(select(exists().where(Calendar.selected))))
+        enabled=holidays or bool(db.scalar(select(shown))),
+        timetable_member_ids=list(timetables),
     )
 
 
@@ -230,6 +260,10 @@ def update_calendar(
     newly_selected = body.selected and not calendar.selected
     calendar.selected = body.selected
     calendar.member_id = body.member_id
+    if body.timetable is not None:
+        calendar.timetable = body.timetable
+    if body.member_id is None:
+        calendar.timetable = False
     if not body.selected:
         clear_events(db, calendar)
     db.commit()
@@ -354,6 +388,53 @@ def add_feed(
     db.flush()
     store_feed(db, calendar, feed, window[0], now)
     logger.info("Kalender-Abo %s hinzugefügt (%s)", connection.id, host)
+    return settings_out(request, db)
+
+
+@router.post("/caldav", dependencies=[NotInDemo])
+def connect_caldav(
+    body: CalDavIn, request: Request, auth_session: ParentSession, db: DbSession
+) -> CalendarSettingsOut:
+    """iCloud (Apple-ID und app-spezifisches Passwort) oder ein anderer CalDAV-Server.
+
+    Die Anmeldung wird sofort geprüft. Ist das Konto schon verbunden, gilt das neue Passwort
+    (so wird eine abgelaufene Verbindung wieder gültig).
+    """
+    if not ics_feed.configured():
+        raise ApiError(status.HTTP_409_CONFLICT, "calendar.feed_not_configured")
+    try:
+        url = caldav.normalize_url(body.url)
+        account = caldav.Account(url, body.username.strip(), body.password.strip())
+        caldav.discover(account)
+    except caldav.CalDavError as exc:
+        code = status.HTTP_422_UNPROCESSABLE_CONTENT
+        raise ApiError(code, exc.code) from exc
+
+    account_id = ics_feed.account_id_for(f"{url}|{account.username.lower()}")
+    connection = db.scalar(
+        select(CalendarConnection).where(
+            CalendarConnection.provider == caldav.PROVIDER,
+            CalendarConnection.account_id == account_id,
+        )
+    )
+    if connection is None:
+        connection = CalendarConnection(
+            provider=caldav.PROVIDER,
+            account_id=account_id,
+            account_email=account.username,
+            server_url=url,
+            can_write=True,
+            created_by_user_id=auth_session.user_id,
+        )
+        db.add(connection)
+    connection.refresh_token = encrypt(account.password)
+    connection.status = "ok"
+    db.commit()
+    try:
+        refresh_caldav_calendars(db, connection, account)
+    except caldav.CalDavError:
+        db.rollback()
+    logger.info("CalDAV verbunden (Verbindung %s, %s)", connection.id, ics_feed.host_of(url))
     return settings_out(request, db)
 
 

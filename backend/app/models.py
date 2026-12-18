@@ -397,9 +397,12 @@ class CalendarConnection(Base):
     # Anzeige die E-Mail (beim Abo der Host).
     account_id: Mapped[str] = mapped_column(String(255))
     account_email: Mapped[str] = mapped_column(String(254))
-    # Nur bei Google; ein Abo hat stattdessen den verschlüsselten Link.
+    # Google: Refresh-Token, CalDAV: Passwort (beides verschlüsselt); ein Abo hat stattdessen den
+    # verschlüsselten Link.
     refresh_token: Mapped[str | None] = mapped_column(Text)
     feed_url: Mapped[str | None] = mapped_column(Text)
+    # Adresse des CalDAV-Servers (z. B. https://caldav.icloud.com/).
+    server_url: Mapped[str | None] = mapped_column(Text)
     access_token: Mapped[str | None] = mapped_column(Text)
     access_token_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # "ok" oder "reconnect" (Zugriff widerrufen, Token ungültig); siehe app.google.
@@ -437,6 +440,8 @@ class Calendar(Base):
     member_id: Mapped[int | None] = mapped_column(
         ForeignKey("family_members.id", ondelete="SET NULL"), index=True
     )
+    # Stundenplan eines Kindes: erscheint nur auf der Seite „Stundenplan“, nicht im Kalender.
+    timetable: Mapped[bool] = mapped_column(default=False, server_default="false")
     # Stand der inkrementellen Synchronisation (siehe app.calendar_sync).
     sync_token: Mapped[str | None] = mapped_column(Text)
     # Zeitraum der gespeicherten Termine und wann er zuletzt vollständig geladen wurde.

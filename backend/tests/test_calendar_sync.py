@@ -153,12 +153,18 @@ def test_selecting_loads_events_right_away(client, parent, connected):
 
 
 def test_status_shows_whether_a_calendar_is_selected(client, parent, connected):
-    assert client.get("/api/calendar/status").json() == {"enabled": False}
+    assert client.get("/api/calendar/status").json() == {
+        "enabled": False,
+        "timetable_member_ids": [],
+    }
     choose(client, parent, MAMA, None)
     # Das Display braucht keinen entsperrten Elternbereich.
     client.post("/api/parent/lock", headers=csrf(parent))
 
-    assert client.get("/api/calendar/status").json() == {"enabled": True}
+    assert client.get("/api/calendar/status").json() == {
+        "enabled": True,
+        "timetable_member_ids": [],
+    }
 
 
 def test_deselecting_removes_events(client, parent, connected):
@@ -208,7 +214,10 @@ def test_disconnect_removes_calendars_and_events(client, parent, connected):
     client.delete(f"/api/calendar/connections/{connection['id']}", headers=csrf(parent))
 
     assert stored_titles() == []
-    assert client.get("/api/calendar/status").json() == {"enabled": False}
+    assert client.get("/api/calendar/status").json() == {
+        "enabled": False,
+        "timetable_member_ids": [],
+    }
 
 
 # --- Synchronisation ------------------------------------------------------------------

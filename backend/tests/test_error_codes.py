@@ -16,6 +16,7 @@ _CODE_PATTERNS = (
     re.compile(r'GoogleError\("([a-z_]+\.[a-z_]+)"\)'),
     re.compile(r'MealieError\("([a-z_]+\.[a-z_]+)"\)'),
     re.compile(r'FeedError\("([a-z_]+\.[a-z_]+)"\)'),
+    re.compile(r'CalDavError\("([a-z_]+\.[a-z_]+)"\)'),
     re.compile(r'sync_error = "([a-z_]+\.[a-z_]+)"'),
     re.compile(r'calendar_error="([a-z_]+\.[a-z_]+)"'),
 )

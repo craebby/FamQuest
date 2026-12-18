@@ -102,6 +102,14 @@ def _text(component, key: str, max_length: int) -> str | None:
     return (str(value).strip()[:max_length] or None) if value is not None else None
 
 
+def occurrence_key(value: dt.date | dt.datetime, tz: ZoneInfo) -> str:
+    """Kennung eines Vorkommens: ursprünglicher Beginn (UTC bzw. Datum), wie RECURRENCE-ID."""
+    if isinstance(value, dt.datetime):
+        value = value if value.tzinfo else value.replace(tzinfo=tz)
+        return value.astimezone(dt.UTC).strftime("%Y%m%dT%H%M%SZ")
+    return value.isoformat()
+
+
 def _event(component, recurring_uids: set[str], tz: ZoneInfo) -> dict | None:
     if str(component.get("STATUS", "")).upper() == "CANCELLED":
         return None
@@ -110,6 +118,9 @@ def _event(component, recurring_uids: set[str], tz: ZoneInfo) -> dict | None:
         return None
     start, end = start_prop.dt, end_prop.dt if end_prop is not None else start_prop.dt
     uid = str(component.get("UID") or "").strip()
+    # Geänderte Einzeltermine behalten die Kennung ihres ursprünglichen Vorkommens.
+    rid = component.get("RECURRENCE-ID")
+    key = occurrence_key(rid.dt if rid is not None else start, tz)
     fields: dict = {
         "ical_uid": uid[:1024] or None,
         "recurring": uid in recurring_uids,
@@ -128,7 +139,6 @@ def _event(component, recurring_uids: set[str], tz: ZoneInfo) -> dict | None:
         start = start if start.tzinfo else start.replace(tzinfo=tz)
         end = end if end.tzinfo else end.replace(tzinfo=tz)
         end = max(end, start)
-        key = start.astimezone(dt.UTC).strftime("%Y%m%dT%H%M%SZ")
         return {
             **fields,
             "external_id": f"{uid}/{key}"[:1024],
@@ -141,33 +151,41 @@ def _event(component, recurring_uids: set[str], tz: ZoneInfo) -> dict | None:
     end_date = max(end_date, start + dt.timedelta(days=1))
     return {
         **fields,
-        "external_id": f"{uid}/{start.isoformat()}"[:1024],
+        "external_id": f"{uid}/{key}"[:1024],
         "all_day": True,
         "start_date": start,
         "end_date": end_date,
     }
 
 
+def events_in(calendar, window: tuple[dt.date, dt.date], tz: ZoneInfo) -> list[dict]:
+    """Termine eines VCALENDAR im Zeitraum (Start inklusiv, Ende exklusiv), Serien aufgelöst.
+
+    `external_id` ist `UID/Vorkommen` (siehe occurrence_key); Fehler gehen an den Aufrufer.
+    """
+    recurring_uids = {
+        str(event.get("UID"))
+        for event in calendar.walk("VEVENT")
+        if "RRULE" in event or "RDATE" in event or "RECURRENCE-ID" in event
+    }
+    start = dt.datetime.combine(window[0], dt.time(), tzinfo=tz)
+    end = dt.datetime.combine(window[1], dt.time(), tzinfo=tz)
+    events: dict[str, dict] = {}
+    for component in recurring_ical_events.of(calendar).between(start, end):
+        event = _event(component, recurring_uids, tz)
+        if event is not None:
+            events[event["external_id"]] = event
+    return list(events.values())
+
+
 def parse(data: bytes, window: tuple[dt.date, dt.date], tz: ZoneInfo) -> Feed:
     """Termine im Zeitraum (Start inklusiv, Ende exklusiv); `calendar.feed_invalid` bei Unsinn."""
     try:
         calendar = icalendar.Calendar.from_ical(data)
-        recurring_uids = {
-            str(event.get("UID"))
-            for event in calendar.walk("VEVENT")
-            if "RRULE" in event or "RDATE" in event or "RECURRENCE-ID" in event
-        }
-        start = dt.datetime.combine(window[0], dt.time(), tzinfo=tz)
-        end = dt.datetime.combine(window[1], dt.time(), tzinfo=tz)
-        occurrences = recurring_ical_events.of(calendar).between(start, end)
-        events: dict[str, dict] = {}
-        for component in occurrences:
-            event = _event(component, recurring_uids, tz)
-            if event is not None:
-                events[event["external_id"]] = event
+        events = events_in(calendar, window, tz)
     except Exception as exc:  # noqa: BLE001 – fremde Dateien, jeder Fehler heißt „unlesbar“
         logger.info("Kalender-Abo nicht lesbar: %s", type(exc).__name__)
         raise FeedError("calendar.feed_invalid") from exc
     name = calendar.get("X-WR-CALNAME")
     title = str(name).strip()[:255] if name else ""
-    return Feed(name=title or None, events=list(events.values()))
+    return Feed(name=title or None, events=events)

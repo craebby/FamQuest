@@ -249,12 +249,13 @@ def upcoming(
 
 
 def writable_calendars() -> Select[tuple[Calendar]]:
-    """Angezeigte Kalender, in die FamQuest schreiben darf."""
+    """Angezeigte Kalender, in die FamQuest schreiben darf (Stundenpläne nicht)."""
     return (
         select(Calendar)
         .join(CalendarConnection)
         .where(
             Calendar.selected,
+            ~Calendar.timetable,
             Calendar.access_role.in_(WRITE_ROLES),
             CalendarConnection.can_write,
             CalendarConnection.status == "ok",
@@ -281,8 +282,11 @@ def _merged_events(
     end: dt.date,
     range_start: dt.datetime,
     range_end: dt.datetime,
+    timetable: bool = False,
 ) -> list[_Merged]:
     """Termine ausgewählter Kalender, die in den Zeitraum fallen; doppelte zusammengeführt.
+
+    Stundenpläne erscheinen nur auf ihrer eigenen Seite (`timetable=True`), nicht im Kalender.
 
     Ganztägige zählen nach Datum (`start` bis `end` exklusiv), andere nach Zeitpunkt. Die Person
     ergibt sich aus Kalender und Farbe, ausgeblendete Farben fehlen.
@@ -292,6 +296,7 @@ def _merged_events(
         .join(Calendar, CalendarEvent.calendar_id == Calendar.id)
         .where(
             Calendar.selected,
+            Calendar.timetable.is_(timetable),
             or_(
                 and_(
                     CalendarEvent.all_day,
