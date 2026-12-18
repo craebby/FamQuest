@@ -47,7 +47,7 @@ def test_demo_family(client, restore_clock, lang):
     assert (mia["species"], mia["stage"], mia["equipped"]) == (
         "horse",
         "teen",
-        {"toy": "kite", "place": "sunflower"},
+        {"toy": "kite", "place": "sunflower", "bed": "basket"},
     )
     assert (ben["species"], ben["stage"], ben["equipped"]) == (
         "red_panda",

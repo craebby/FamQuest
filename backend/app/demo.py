@@ -706,7 +706,7 @@ class Demo:
             )
 
     def companions_dress(self) -> None:
-        for member, items in (("mia", ("kite", "sunflower")), ("ben", ("balloon",))):
+        for member, items in (("mia", ("kite", "sunflower", "basket")), ("ben", ("balloon",))):
             for item in items:
                 self.call("POST", f"/members/{self.ids[member]}/companion/items/{item}", 201)
 

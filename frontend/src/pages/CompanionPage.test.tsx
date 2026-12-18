@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -180,5 +180,42 @@ describe('Begleiter-Tier', () => {
       'true',
     )
     expect(calls.some((call) => call.key.startsWith('PUT'))).toBe(false)
+  })
+
+  it('zeigt das Ei im Pixel-Stil', async () => {
+    mockApi(routes(makeCompanion({ species: 'horse', stage: 'egg', care_days: 1 })))
+    renderApp('/companion/1')
+    // Das Ei wackelt beim ersten Blick und wird dabei neu gezeichnet.
+    await waitFor(() => expect(screen.getByTestId('pixel-egg')).toBeInTheDocument())
+  })
+
+  it('wächst mit Glitzern, wenn seit dem letzten Blick eine Stufe dazugekommen ist', async () => {
+    window.localStorage.setItem('famquest.companion.stage.1', 'baby')
+    mockApi(routes(makeCompanion({ species: 'horse', name: 'Blitz', stage: 'kid' })))
+    renderApp('/companion/1')
+    const pet = await screen.findByTestId('pixel-pet')
+    expect(pet.dataset.animation).toBe('happy')
+    expect(pet.querySelector('.animate-pet-grow')).not.toBeNull()
+    expect(window.localStorage.getItem('famquest.companion.stage.1')).toBe('kid')
+  })
+
+  it('schläft auf seinem Schlafplatz, wenn heute nichts zu tun ist', async () => {
+    mockApi({
+      ...routes(
+        makeCompanion({
+          species: 'horse',
+          name: 'Blitz',
+          stage: 'grown',
+          owned: ['basket'],
+          equipped: { bed: 'basket' },
+        }),
+      ),
+      'GET /api/today': Response.json(makeToday({ tasks: [], points: today.points })),
+    })
+    renderApp('/companion/1')
+    expect(await screen.findByTestId('pet-bed')).toBeInTheDocument()
+    const pet = await screen.findByTestId('pixel-pet')
+    expect(pet.dataset.animation).toBe('sleep')
+    expect(pet.style.left).toBe('27%')
   })
 })

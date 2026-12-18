@@ -77,6 +77,12 @@ ITEMS: dict[str, tuple[str, int]] = {
     "soccer_ball": ("toy", 20),
     "teddy_bear": ("toy", 30),
     "kite": ("toy", 30),
+    "yarn": ("toy", 15),
+    "flying_disc": ("toy", 20),
+    # Schlafplatz: Dort schläft das Tier, wenn heute nichts mehr zu tun ist.
+    "basket": ("bed", 25),
+    "tent": ("bed", 40),
+    "bed": ("bed", 50),
     "sunflower": ("place", 20),
     "rainbow": ("place", 50),
     "ringed_planet": ("place", 60),

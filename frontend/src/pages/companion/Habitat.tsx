@@ -16,6 +16,7 @@ import {
   type Companion,
   type CompanionItem,
   type Species,
+  type Stage,
   STAGE_STARTS,
   TRICK_STARTS,
   useBuyItem,
@@ -37,6 +38,7 @@ import { useDailyCounter } from './useDailyCounter'
 const FOOD_PER_POOP = 3
 /** Das große Tier zeigt von selbst ab und zu ein Kunststück. */
 const SHOW_OFF_MS = 30 * 1000
+const STAGE_ORDER = Object.keys(STAGE_STARTS) as Stage[]
 
 interface Action {
   motion?: string
@@ -102,6 +104,17 @@ export function Habitat({
       else play('animate-pet-munch', [HeartIcon, FOOD_ICONS[species]])
     } else if (food < seenFood) setSeenFood(food)
   }, [food, seenFood, setSeenFood, species, isEgg])
+
+  // Neue Stufe seit dem letzten Blick: Das Tier wächst mit Glitzern ein Stück.
+  const stage = companion.stage
+  useEffect(() => {
+    const key = `famquest.companion.stage.${member.id}${suffix}`
+    const seen = localStorage.getItem(key)
+    localStorage.setItem(key, stage)
+    if (seen && STAGE_ORDER.indexOf(stage) > STAGE_ORDER.indexOf(seen as Stage)) {
+      play('animate-pet-grow', [SparklesIcon, StarIcon])
+    }
+  }, [member.id, suffix, stage])
 
   // Das große Tier zeigt zwischendurch von selbst, was es kann.
   const tricks = companion.tricks
@@ -420,7 +433,7 @@ function Shop({
   // Pixel-Tiere tragen nichts am Kopf: Spielzeug und Kulisse stehen neben ihnen.
   const shown =
     companion.species && hasPixel(companion.species)
-      ? items.filter((item) => item.slot === 'toy' || item.slot === 'place')
+      ? items.filter((item) => item.slot !== 'head' && item.slot !== 'face')
       : items
   const sorted = [...shown].sort((a, b) => a.cost - b.cost)
   return (

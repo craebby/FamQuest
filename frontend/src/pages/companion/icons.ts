@@ -1,6 +1,11 @@
 import type { ComponentType, CSSProperties, SVGProps } from 'react'
 import AppleIcon from '~icons/fluent-emoji-flat/red-apple'
 import BalloonIcon from '~icons/fluent-emoji-flat/balloon'
+import BasketIcon from '~icons/fluent-emoji-flat/basket'
+import BedIcon from '~icons/fluent-emoji-flat/bed'
+import DiscIcon from '~icons/fluent-emoji-flat/flying-disc'
+import TentIcon from '~icons/fluent-emoji-flat/tent'
+import YarnIcon from '~icons/fluent-emoji-flat/yarn'
 import BlueberriesIcon from '~icons/fluent-emoji-flat/blueberries'
 import BreadIcon from '~icons/fluent-emoji-flat/bread'
 import CloverIcon from '~icons/fluent-emoji-flat/four-leaf-clover'
@@ -136,6 +141,11 @@ export const ITEM_ICONS: Record<string, Icon> = {
   soccer_ball: SoccerIcon,
   teddy_bear: TeddyIcon,
   kite: KiteIcon,
+  flying_disc: DiscIcon,
+  yarn: YarnIcon,
+  basket: BasketIcon,
+  tent: TentIcon,
+  bed: BedIcon,
   sunflower: SunflowerIcon,
   rainbow: RainbowIcon,
   ringed_planet: PlanetIcon,

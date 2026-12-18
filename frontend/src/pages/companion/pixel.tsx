@@ -117,7 +117,37 @@ const PIXEL_SIZE: Record<Exclude<Stage, 'egg'>, number> = {
   grown: 96,
 }
 
-const MUNCH = 'animate-pet-munch'
+/** Was das Pixel-Tier bei einer Moment-Bewegung tut: Animation, Bewegung des Bilds, Dauer. */
+interface Choreo {
+  animation: PixelAnimation
+  /** CSS-Bewegung des ganzen Bilds (Hüpfen, Springen …), aus index.css. */
+  css?: string
+  /** Schnell hin und her drehen, alle so viele Millisekunden. */
+  flip?: number
+  /** Einmal quer über die Wiese rennen und zurück. */
+  race?: boolean
+  ms: number
+}
+
+const CHOREO: Record<string, Choreo> = {
+  'animate-pet-munch': { animation: 'eat', ms: 2000 },
+  // Pirouette: blitzschnell links, rechts, links …
+  'animate-pet-spin': { animation: 'idle', flip: 140, ms: 1100 },
+  'animate-pet-jump': { animation: 'happy', css: 'animate-pet-jump', ms: 1200 },
+  // Tanzen zur Musik: freuen und im Takt umdrehen.
+  'animate-pet-dance': { animation: 'happy', flip: 400, ms: 2400 },
+  // Raketenflug wird zum Wettrennen über die Wiese.
+  'animate-pet-rocket': { animation: 'run', race: true, ms: 2300 },
+  'animate-pet-hop': { animation: 'happy', css: 'animate-pet-hop', ms: 1500 },
+  'animate-pet-wiggle': { animation: 'happy', css: 'animate-pet-wiggle', ms: 1500 },
+  'animate-pet-magic': { animation: 'happy', css: 'animate-pet-magic', ms: 2000 },
+  'animate-pet-grow': { animation: 'happy', css: 'animate-pet-grow', ms: 1600 },
+}
+const DEFAULT_CHOREO: Choreo = { animation: 'happy', ms: 1500 }
+
+/** Wo Spielzeug und Schlafplatz liegen (Mitte des Tiers, wenn es dort ist). */
+const TOY_X = 24
+const BED_X = 27
 
 interface PetProps {
   species: Species
@@ -128,48 +158,106 @@ interface PetProps {
   actionKey?: number
   /** Lieblingsfutter, das beim Fressen vor dem Maul liegt. */
   food: ComponentType<SVGProps<SVGSVGElement>>
+  /** Spielzeug liegt links auf der Wiese: Das Tier läuft ab und zu hin und spielt. */
+  toy?: boolean
+  onPlay?: () => void
+  /** Schlafplatz links auf der Wiese: Dort schläft das Tier. */
+  bed?: boolean
 }
 
 /**
- * Das Pixel-Tier auf seiner Wiese: Immer von der Seite gesehen, so wirken die Tiere des
- * Packs am besten. Es spaziert herum und setzt sich zwischendurch hin, wartet still, wenn es Hunger
- * hat, schläft, wenn heute nichts zu tun ist, und tanzt vor Freude, wenn
- * alles erledigt ist. Fressen, Streicheln und Kunststücke spielen die passende Animation.
+ * Das Pixel-Tier auf seiner Wiese, meist von der Seite gesehen. Es spaziert herum, setzt sich
+ * zwischendurch hin und spielt mit seinem Spielzeug, wartet still, wenn es Hunger hat, schläft
+ * (auf seinem Schlafplatz), wenn heute nichts zu tun ist, und freut sich, wenn alles erledigt ist.
+ * Fressen, Streicheln und Kunststücke haben je eine eigene Choreografie.
  */
-export function PixelPet({ species, stage, mood, motion, actionKey, food: Food }: PetProps) {
+export function PixelPet({
+  species,
+  stage,
+  mood,
+  motion,
+  actionKey,
+  food: Food,
+  toy = false,
+  onPlay,
+  bed = false,
+}: PetProps) {
   const [x, setX] = useState(50)
   const [facing, setFacing] = useState<Facing>('right')
   const [walkMs, setWalkMs] = useState(0)
-  const [resting, setResting] = useState<'idle' | 'sit'>('idle')
+  const [resting, setResting] = useState<'idle' | 'sit' | 'play'>('idle')
+  const [flips, setFlips] = useState(0)
   // Die Moment-Bewegung läuft, bis ihr Zeitgeber sie als erledigt markiert.
   const [doneKey, setDoneKey] = useState<number | undefined>(undefined)
-  const acting: PixelAnimation | null =
-    motion && doneKey !== actionKey ? (motion === MUNCH ? 'eat' : 'happy') : null
-  const roams = mood === 'happy' && acting === null
+  const choreo = motion && doneKey !== actionKey ? (CHOREO[motion] ?? DEFAULT_CHOREO) : null
+  const roams = mood === 'happy' && choreo === null
+  const playRef = useRef(onPlay)
+  useEffect(() => {
+    playRef.current = onPlay
+  }, [onPlay])
 
-  // Moment-Bewegung: Fressen bzw. Freuen, danach wieder wie vorher.
+  // Moment-Bewegung: so lange wie ihre Choreografie, danach wieder wie vorher.
   useEffect(() => {
     if (!motion) return
-    const timer = window.setTimeout(() => setDoneKey(actionKey), motion === MUNCH ? 2000 : 1500)
+    const ms = (CHOREO[motion] ?? DEFAULT_CHOREO).ms
+    const timer = window.setTimeout(() => setDoneKey(actionKey), ms)
     return () => window.clearTimeout(timer)
   }, [motion, actionKey])
 
-  // Spazieren: alle paar Sekunden ein neues Ziel auf der Wiese.
+  // Umdrehen im Takt (Pirouette, Tanzen).
+  const flip = choreo?.flip
+  useEffect(() => {
+    if (!flip || reducedMotion()) return
+    const timer = window.setInterval(() => setFlips((value) => value + 1), flip)
+    return () => window.clearInterval(timer)
+  }, [flip, actionKey])
+
+  // Spazieren: alle paar Sekunden ein neues Ziel auf der Wiese, ab und zu zum Spielzeug.
   const position = useRef(50)
+  const race = choreo?.race ?? false
+  useEffect(() => {
+    if (!race || reducedMotion()) return
+    // Wettrennen: nach rechts, ganz nach links, zurück zum Platz.
+    const home = position.current
+    const legs: [number, Facing, number][] = [
+      [88, 'right', 0],
+      [12, 'left', 600],
+      [home, 'right', 1700],
+    ]
+    const timers = legs.map(([target, side, at], index) =>
+      window.setTimeout(() => {
+        const from = index === 0 ? home : legs[index - 1][0]
+        setFacing(side)
+        setWalkMs(Math.abs(target - from) * 14)
+        setX(target)
+      }, at),
+    )
+    timers.push(window.setTimeout(() => setWalkMs(0), 2300))
+    return () => timers.forEach((timer) => window.clearTimeout(timer))
+  }, [race, actionKey])
+
   useEffect(() => {
     if (!roams || reducedMotion()) return
     let timer: number
     const step = () => {
-      const target = 28 + Math.random() * 44
+      const toToy = toy && Math.random() < 0.3
+      const target = toToy ? TOY_X : 28 + Math.random() * 44
       const ms = Math.abs(target - position.current) * 70
-      setFacing(target < position.current ? 'left' : 'right')
+      setFacing(toToy || target < position.current ? 'left' : 'right')
       position.current = target
       setWalkMs(ms)
       setX(target)
       timer = window.setTimeout(() => {
         setWalkMs(0)
-        setResting(Math.random() < 0.35 ? 'sit' : 'idle')
-        timer = window.setTimeout(step, 3000 + Math.random() * 4000)
+        if (toToy) playRef.current?.()
+        setResting(toToy ? 'play' : Math.random() < 0.35 ? 'sit' : 'idle')
+        timer = window.setTimeout(
+          () => {
+            setResting('idle')
+            step()
+          },
+          toToy ? 2500 : 3000 + Math.random() * 4000,
+        )
       }, ms)
     }
     timer = window.setTimeout(step, 2500)
@@ -177,12 +265,14 @@ export function PixelPet({ species, stage, mood, motion, actionKey, food: Food }
       window.clearTimeout(timer)
       // Unterbrochen (z. B. zum Fressen): stehen bleiben statt weiterzulaufen.
       setWalkMs(0)
+      setResting('idle')
     }
-  }, [roams])
+  }, [roams, toy])
 
+  const sleeping = choreo === null && mood === 'sleepy'
   const animation: PixelAnimation =
-    acting ??
-    (mood === 'sleepy'
+    choreo?.animation ??
+    (sleeping
       ? 'sleep'
       : mood === 'party'
         ? 'happy'
@@ -190,10 +280,18 @@ export function PixelPet({ species, stage, mood, motion, actionKey, food: Food }
           ? 'idle'
           : walkMs > 0
             ? 'walk'
-            : resting)
-  const look: Facing = animation === 'walk' ? facing : restingFacing(species, facing)
+            : resting === 'play'
+              ? 'happy'
+              : resting)
+  const look: Facing = flip
+    ? flips % 2 === 0
+      ? 'left'
+      : 'right'
+    : animation === 'walk' || animation === 'run' || resting === 'play'
+      ? facing
+      : restingFacing(species, facing)
   const width = PIXEL_SIZE[stage] * pixelScale(species, stage)
-  const trick = motion && motion !== MUNCH ? motion : ''
+  const left = sleeping && bed ? BED_X : x
 
   return (
     <div
@@ -201,13 +299,13 @@ export function PixelPet({ species, stage, mood, motion, actionKey, food: Food }
       data-animation={animation}
       className="absolute bottom-[6%]"
       style={{
-        left: `${x}%`,
+        left: `${left}%`,
         width: `${width}%`,
         transform: 'translate(-50%, 24%)',
         transition: walkMs > 0 ? `left ${walkMs}ms linear` : undefined,
       }}
     >
-      <div key={actionKey} className={`relative origin-bottom ${trick}`}>
+      <div key={actionKey} className={`relative origin-bottom ${choreo?.css ?? ''}`}>
         <PixelSprite species={species} stage={stage} animation={animation} facing={look} />
         {animation === 'eat' && (
           <Food
@@ -226,5 +324,62 @@ export function PixelPet({ species, stage, mood, motion, actionKey, food: Food }
         )}
       </div>
     </div>
+  )
+}
+
+/** Ei im Pixel-Stil der Tiere; mit Rissen, sobald es versorgt wurde. */
+const EGG = [
+  '....oooo....',
+  '...owwwwo...',
+  '..owhwwwwo..',
+  '.owhwwwwwwo.',
+  '.owwwwwswwo.',
+  'owwwwwwwwwwo',
+  'owwswwwwwwwo',
+  'owwwwwwwwswo',
+  'owwwwwwwwwwo',
+  'osswwwwwwwso',
+  '.osswwwwwso.',
+  '.ossswwssso.',
+  '..oossssoo..',
+  '....oooo....',
+]
+const EGG_COLORS: Record<string, string> = {
+  o: '#6b4f3a',
+  w: '#fdf4e3',
+  h: '#ffffff',
+  s: '#e8cfa6',
+}
+const CRACKS: [number, number][] = [
+  [3, 6],
+  [4, 7],
+  [5, 6],
+  [6, 7],
+  [7, 6],
+  [8, 7],
+  [5, 5],
+]
+
+export function PixelEgg({ cracked, className = '' }: { cracked: boolean; className?: string }) {
+  return (
+    <svg
+      viewBox={`0 0 ${EGG[0].length} ${EGG.length}`}
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      data-testid="pixel-egg"
+      className={className}
+    >
+      {EGG.flatMap((row, y) =>
+        [...row].map((cell, x) =>
+          EGG_COLORS[cell] ? (
+            <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={EGG_COLORS[cell]} />
+          ) : null,
+        ),
+      )}
+      {cracked &&
+        CRACKS.map(([x, y]) => (
+          <rect key={`c${x}-${y}`} x={x} y={y} width="1" height="1" fill={EGG_COLORS.o} />
+        ))}
+    </svg>
   )
 }

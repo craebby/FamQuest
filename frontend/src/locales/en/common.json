@@ -1391,7 +1391,12 @@
       "sunflower": "Sunflower",
       "rainbow": "Rainbow",
       "ringed_planet": "Planet",
-      "house": "Little house"
+      "house": "Little house",
+      "yarn": "Ball of yarn",
+      "flying_disc": "Frisbee",
+      "basket": "Basket",
+      "tent": "Tent",
+      "bed": "Little bed"
     },
     "take_off": "Take off {{item}}",
     "put_on": "Put on {{item}}",

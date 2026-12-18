@@ -1391,7 +1391,12 @@
       "sunflower": "Sonnenblume",
       "rainbow": "Regenbogen",
       "ringed_planet": "Planet",
-      "house": "Häuschen"
+      "house": "Häuschen",
+      "yarn": "Wollknäuel",
+      "flying_disc": "Frisbee",
+      "basket": "Körbchen",
+      "tent": "Zelt",
+      "bed": "Bettchen"
     },
     "take_off": "{{item}} ablegen",
     "put_on": "{{item}} anziehen",

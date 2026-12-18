@@ -422,15 +422,19 @@ changed or deleted. The suggestions live in `frontend/src/pools/rewards.ts`.
 
 ## Pet companion
 
-*New in 1.6.* Each child picks their own pet on the display and
+*New in 1.6, pixel animals since 1.9.* Each child picks their own pet on the display and
 looks after it by doing their tasks. Everything works with pictures, so children who can't read yet
 understand it too.
 
-![Mia's unicorn as a teen with a cap and a sunflower, below it the tricks it has learned](docs/screenshots/en/companion.png)
+![Mia's pixel horse eating carrots on its meadow, with kite, basket and sunflower, below it the tricks it has learned](docs/screenshots/en/companion.png)
 
 - **Pick a pet:** the **paw** in the navigation bar leads to the child's pet (with several children,
-  tap the child first). 15 pets to choose from: cat, dog, fox, dragon, unicorn, horse, snow leopard,
-  giraffe, turtle, shark, dolphin, panda, bunny, penguin and koala. A name is optional.
+  tap the child first). 30 animated pixel animals to choose from, e.g. cat, dog, horse, bunny, fox,
+  red panda, hedgehog, capybara, axolotl, alpaca, elephant, penguin, owl and narwhal. A name is
+  optional. Dragons and unicorns from 1.6 stay as they are but can't be picked any more.
+- **Alive on its meadow:** the pet walks around, sits down now and then, plays with its toy,
+  sleeps on its sleeping spot when there's nothing to do and is happy with hearts when everything
+  is done.
 - **Feeding:** every task the child completes today (extras too) is a portion of the pet's favourite
   food. It eats with hearts; every three portions it leaves a little poop to tap away. When
   everything for today is done, there's confetti and the pet dances. Next to the child in "Tasks"
@@ -441,14 +445,18 @@ understand it too.
 - **Nothing is punished:** the pet never gets sick, never shrinks and never dies. With nothing to do
   it just sleeps.
 - **Growing up:** on every day with at least one task done the pet grows a little: egg (it cracks on
-  the first day), baby in its shell from day 2, kid from day 12, teenager with headphones
-  from day 25, grown-up from day 42. Along the way it learns two tricks per stage, starting as a
-  baby (twirl, somersault, dance, bubbles, rainbow, fireworks, rocket ride, magic; the last one on
-  day 60, about two months of daily care), shows
+  the first day), baby from day 2, kid from day 12, teenager from day 25, grown-up from day 42. It
+  gets bigger with each stage and grows with sparkles the next time the child looks; some animals
+  start as their young (kitten, penguin chick, duckling, piglet, lamb, fawn, baby elephant). Along
+  the way it learns two tricks per stage, starting as a baby (twirl, jump, dance, bubbles, rainbow,
+  fireworks, race across the meadow, magic; the last one on day 60, about two months of daily
+  care), shows
   them on a tap and sometimes all by itself. Paws show the way to what comes next: the pet for a
   new stage, a gift for a new trick.
-- **Accessories:** with points the child buys a bow, crown, sunglasses, a balloon, a little house
-  and more (15–80 points), and taps to put them on or take them off. Bookings appear in the points
+- **Accessories:** with points the child buys toys (balloon, kite, ball, yarn, frisbee …), a
+  sleeping spot (basket, tent, little bed) and scenery (sunflower, rainbow, little house …) for
+  15–80 points, and taps to use them or put them away. Pixel animals wear nothing on their head;
+  hats and glasses remain for dragons and unicorns from 1.6. Bookings appear in the points
   history like redeemed rewards.
 - **Parents' area → Rewards → Pet companion:** per child "pet and rewards" (default), "pet only"
   (the gift disappears for that child) or "rewards only" (no pet), and "Let them pick a new pet".
@@ -1801,6 +1809,13 @@ in everyday use.
 - [ ] 2. Polish with the child (pet on "Today" and in the kitchen view, celebration at the end of a
   routine block)
 
+**Pixel pets (phase 18):** released with 1.9.
+
+- [x] 1. Pixel animals from "Cozy Pixel Animals" (CC0) instead of emojis: 30 species, walking,
+  sitting, playing, sleeping on their sleeping spot, eating and being happy; a pixel egg, growing
+  with sparkles, tricks with their own moves, new toys and sleeping spots
+- [ ] 2. Polish with the child
+
 **Print module (phase 16):** released with 1.6.
 
 - [x] 1. Print the calendar week (button in the calendar, `POST /api/v1/calendar/print` for Home
@@ -1946,4 +1961,5 @@ a network, you must publish its source code under the same licence.
 
 FamQuest is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; see the
 licence for details. The bundled [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) icons
-are © Microsoft, MIT licence.
+are © Microsoft, MIT licence. The pixel animals come from "Cozy Pixel Animals" (CC0, public domain);
+thanks to its author.

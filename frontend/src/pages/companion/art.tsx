@@ -1,11 +1,11 @@
-import type { CSSProperties } from 'react'
+import { type CSSProperties, useState } from 'react'
 import EggIcon from '~icons/fluent-emoji-flat/egg'
 import HeadphoneIcon from '~icons/fluent-emoji-flat/headphone'
 
 import type { ItemSlot, Species, Stage } from '../../api/companions'
 import type { Mood } from './mood'
 import { FOOD_ICONS, type Icon, ITEM_ICONS, SPECIES_ICONS, SPECIES_STYLE } from './icons'
-import { PixelPet } from './pixel'
+import { PixelEgg, PixelPet } from './pixel'
 import { hasPixel } from './pixelSheets'
 
 /** Größe des Tiers je Stufe (Anteil an der Bühne). */
@@ -137,6 +137,10 @@ export function CompanionFigure({
   const pixel = hasPixel(species) && stage !== 'egg'
   const Toy = equipped.toy ? ITEM_ICONS[equipped.toy] : undefined
   const Place = equipped.place ? ITEM_ICONS[equipped.place] : undefined
+  const Bed = equipped.bed ? ITEM_ICONS[equipped.bed] : undefined
+  const pixelEgg = stage === 'egg' && hasPixel(species)
+  // Spielt das Tier mit dem Spielzeug, hüpft es kurz mit.
+  const [toyKey, setToyKey] = useState(0)
   const idle =
     mood === 'sleepy'
       ? 'animate-pet-breathe'
@@ -162,11 +166,22 @@ export function CompanionFigure({
       {!pixel && (
         <div className="absolute bottom-[8%] left-1/2 h-[6%] w-[46%] -translate-x-1/2 rounded-[50%] bg-slate-900/10" />
       )}
-      {pixel && Toy && (
-        // Spielzeug liegt auf der Wiese; das Tier spaziert daran vorbei.
-        <Toy
+      {Bed && (
+        // Schlafplatz links auf der Wiese; dort schläft das Pixel-Tier.
+        <Bed
           aria-hidden="true"
-          className="absolute bottom-[8%] left-[6%] w-[18%]"
+          data-testid="pet-bed"
+          className="absolute bottom-[7%] left-[16%] w-[22%]"
+          style={{ height: 'auto' }}
+        />
+      )}
+      {pixel && Toy && (
+        // Spielzeug liegt auf der Wiese; das Tier läuft ab und zu hin und spielt damit.
+        <Toy
+          key={toyKey}
+          aria-hidden="true"
+          data-testid="pet-toy"
+          className={`absolute bottom-[8%] left-[2%] w-[15%] origin-bottom ${toyKey ? 'animate-pet-hop' : ''}`}
           style={{ height: 'auto' }}
         />
       )}
@@ -186,16 +201,23 @@ export function CompanionFigure({
           motion={motion}
           actionKey={actionKey}
           food={FOOD_ICONS[species]}
+          toy={Boolean(Toy)}
+          onPlay={() => setToyKey((value) => value + 1)}
+          bed={Boolean(Bed)}
         />
       ) : stage === 'egg' ? (
         <div
           key={actionKey}
           className={`absolute bottom-[10%] left-1/2 w-[38%] -translate-x-1/2 ${motion ?? 'animate-egg-wobble'}`}
         >
-          <div className="relative">
-            <EggIcon aria-hidden="true" className="size-full" style={{ height: 'auto' }} />
-            {careDays > 0 && <Cracks />}
-          </div>
+          {pixelEgg ? (
+            <PixelEgg cracked={careDays > 0} className="block w-full" />
+          ) : (
+            <div className="relative">
+              <EggIcon aria-hidden="true" className="size-full" style={{ height: 'auto' }} />
+              {careDays > 0 && <Cracks />}
+            </div>
+          )}
         </div>
       ) : (
         <div

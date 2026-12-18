@@ -43,7 +43,7 @@ export type Species = (typeof SPECIES)[number] | 'dragon' | 'unicorn'
 export type Stage = 'egg' | 'baby' | 'kid' | 'teen' | 'grown'
 export type Trick =
   'spin' | 'jump' | 'music' | 'bubbles' | 'rainbow' | 'fireworks' | 'rocket' | 'magic'
-export type ItemSlot = 'head' | 'face' | 'toy' | 'place'
+export type ItemSlot = 'head' | 'face' | 'toy' | 'place' | 'bed'
 export type CompanionMode = 'both' | 'companion' | 'rewards'
 
 export interface CompanionItem {
