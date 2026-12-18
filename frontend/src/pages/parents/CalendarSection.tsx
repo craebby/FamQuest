@@ -5,6 +5,8 @@ import RefreshIcon from '~icons/fluent-emoji-flat/counterclockwise-arrows-button
 import BeachIcon from '~icons/fluent-emoji-flat/beach-with-umbrella'
 import CalendarIcon from '~icons/fluent-emoji-flat/spiral-calendar'
 import LinkIcon from '~icons/fluent-emoji-flat/link'
+import AppleIcon from '~icons/fluent-emoji-flat/green-apple'
+import BackpackIcon from '~icons/fluent-emoji-flat/backpack'
 import WarningIcon from '~icons/fluent-emoji-flat/warning'
 
 import {
@@ -16,6 +18,7 @@ import {
   type HolidaySettings,
   useAddFeed,
   useCalendarSettings,
+  useConnectCalDav,
   useConnectGoogle,
   useDisconnectCalendar,
   useSetColorRules,
@@ -59,6 +62,7 @@ export function CalendarSection({
   const sync = useSyncCalendars()
   const setHolidays = useSetHolidays()
   const addFeed = useAddFeed()
+  const connectCalDav = useConnectCalDav()
   // Bundesländer gibt es nur für Deutschland; die Einstellung erscheint bei deutscher Familie.
   const german = familyLanguage === 'de'
 
@@ -74,6 +78,7 @@ export function CalendarSection({
     sync,
     setHolidays,
     addFeed,
+    connectCalDav,
   ].filter((request) => request.isError)
   return (
     <Section title={t('calendar.section')}>
@@ -115,9 +120,11 @@ export function CalendarSection({
                     onSuccess: () => onDisconnected(connection.account_email),
                   })
                 }
-                onChange={(calendar, selected, memberId) =>
-                  update.mutate({ id: calendar.id, selected, memberId })
+                onChange={(calendar, selected, memberId, timetable) =>
+                  update.mutate({ id: calendar.id, selected, memberId, timetable })
                 }
+                caldavBusy={connectCalDav.isPending}
+                onCalDav={(input, done) => connectCalDav.mutate(input, { onSuccess: done })}
                 onColorRules={(calendar, rules) => setColorRules.mutate({ id: calendar.id, rules })}
               />
             ))}
@@ -151,6 +158,13 @@ export function CalendarSection({
         </div>
       )}
       {data && (
+        <CalDavForm
+          configured={data.feeds_configured}
+          busy={connectCalDav.isPending}
+          onConnect={(input, done) => connectCalDav.mutate(input, { onSuccess: done })}
+        />
+      )}
+      {data && (
         <FeedForm
           configured={data.feeds_configured}
           members={members}
@@ -166,6 +180,136 @@ export function CalendarSection({
         </details>
       )}
     </Section>
+  )
+}
+
+interface CalDavInput {
+  url: string
+  username: string
+  password: string
+}
+
+const ICLOUD = 'https://caldav.icloud.com/'
+const INPUT = 'min-h-12 rounded-xl border-2 border-slate-200 bg-white px-3 text-lg font-normal'
+
+/**
+ * iCloud verbinden: Apple-ID und ein app-spezifisches Passwort; unter „Anderer Server“ auch
+ * Nextcloud und Co. Mit `fixedUser` nur ein neues Passwort für eine bestehende Verbindung.
+ */
+function CalDavForm({
+  configured,
+  busy,
+  onConnect,
+  fixedUser,
+  serverUrl,
+  onCancel,
+}: {
+  configured: boolean
+  busy: boolean
+  onConnect: (input: CalDavInput, done: () => void) => void
+  fixedUser?: string
+  serverUrl?: string | null
+  onCancel?: () => void
+}) {
+  const { t } = useTranslation()
+  const [username, setUsername] = useState(fixedUser ?? '')
+  const [password, setPassword] = useState('')
+  const [url, setUrl] = useState(serverUrl ?? ICLOUD)
+  const renew = fixedUser !== undefined
+
+  return (
+    <form
+      className="flex flex-col gap-4 rounded-2xl bg-slate-50 p-4"
+      onSubmit={(event) => {
+        event.preventDefault()
+        onConnect({ url: url.trim(), username: username.trim(), password }, () => {
+          setPassword('')
+          if (!renew) setUsername('')
+        })
+      }}
+    >
+      {!renew && (
+        <>
+          <div className="flex items-center gap-3">
+            <AppleIcon className="size-10 shrink-0" aria-hidden="true" />
+            <p className="text-lg font-bold text-slate-800">{t('calendar.caldav_title')}</p>
+          </div>
+          <p className="text-base text-slate-600">{t('calendar.caldav_intro')}</p>
+        </>
+      )}
+      {!configured ? (
+        <p className="flex items-center gap-3 text-base font-semibold text-amber-800">
+          <WarningIcon className="size-8 shrink-0" aria-hidden="true" />
+          {t('calendar.feed_not_configured')}
+        </p>
+      ) : (
+        <>
+          {!renew && (
+            <label className="flex flex-col gap-1.5 text-base font-bold text-slate-700">
+              {t('calendar.caldav_user')}
+              <input
+                type="text"
+                inputMode="email"
+                required
+                autoComplete="off"
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                className={INPUT}
+              />
+            </label>
+          )}
+          <label className="flex flex-col gap-1.5 text-base font-bold text-slate-700">
+            {t('calendar.caldav_password')}
+            <input
+              type="password"
+              required
+              autoComplete="new-password"
+              value={password}
+              placeholder="xxxx-xxxx-xxxx-xxxx"
+              onChange={(event) => setPassword(event.target.value)}
+              className={INPUT}
+            />
+          </label>
+          {!renew && (
+            <details className="text-base text-slate-600">
+              <summary className="cursor-pointer py-2 font-bold">
+                {t('calendar.caldav_other_server')}
+              </summary>
+              <label className="flex flex-col gap-1.5 font-bold text-slate-700">
+                {t('calendar.caldav_url')}
+                <input
+                  type="text"
+                  inputMode="url"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={url}
+                  onChange={(event) => setUrl(event.target.value)}
+                  className={INPUT}
+                />
+              </label>
+              <p className="mt-2">{t('calendar.caldav_other_hint')}</p>
+            </details>
+          )}
+          <div className="flex flex-wrap gap-3">
+            <Button type="submit" disabled={busy || password === '' || username.trim() === ''}>
+              {!renew && <AppleIcon className="size-8" aria-hidden="true" />}
+              {busy ? t('calendar.caldav_checking') : t('calendar.caldav_connect')}
+            </Button>
+            {onCancel && (
+              <Button variant="secondary" onClick={onCancel}>
+                {t('actions.cancel')}
+              </Button>
+            )}
+          </div>
+        </>
+      )}
+      {!renew && (
+        <details className="text-base text-slate-600">
+          <summary className="cursor-pointer py-2 font-bold">{t('calendar.caldav_help')}</summary>
+          <p>{t('calendar.caldav_help_text')}</p>
+        </details>
+      )}
+    </form>
   )
 }
 
@@ -308,6 +452,8 @@ function ConnectionRow({
   onDisconnect,
   onChange,
   onColorRules,
+  caldavBusy,
+  onCalDav,
 }: {
   connection: CalendarConnection
   members: Member[]
@@ -316,14 +462,24 @@ function ConnectionRow({
   updating: boolean
   onReconnect: () => void
   onDisconnect: () => void
-  onChange: (calendar: Calendar, selected: boolean, memberId: number | null) => void
+  onChange: (
+    calendar: Calendar,
+    selected: boolean,
+    memberId: number | null,
+    timetable?: boolean,
+  ) => void
   onColorRules: (calendar: Calendar, rules: ColorRule[]) => void
+  caldavBusy: boolean
+  onCalDav: (input: CalDavInput, done: () => void) => void
 }) {
   const { t } = useTranslation()
   const [confirming, setConfirming] = useState(false)
+  const [renewing, setRenewing] = useState(false)
   const ok = connection.status === 'ok'
   const feed = connection.provider === 'ics'
-  const StatusIcon = !ok ? WarningIcon : feed ? LinkIcon : CheckIcon
+  const dav = connection.provider === 'caldav'
+  const google = connection.provider === 'google'
+  const StatusIcon = !ok ? WarningIcon : feed ? LinkIcon : dav ? AppleIcon : CheckIcon
 
   return (
     <li
@@ -339,7 +495,9 @@ function ConnectionRow({
           <p className={`text-base ${ok ? 'text-slate-500' : 'font-semibold text-amber-800'}`}>
             {t(
               !ok
-                ? 'calendar.status_reconnect'
+                ? dav
+                  ? 'calendar.caldav_reconnect'
+                  : 'calendar.status_reconnect'
                 : feed
                   ? 'calendar.feed_status'
                   : 'calendar.status_ok',
@@ -358,15 +516,32 @@ function ConnectionRow({
               members={members}
               familyColor={familyColor}
               disabled={updating}
-              colors={!feed}
-              onChange={(selected, memberId) => onChange(calendar, selected, memberId)}
+              colors={google}
+              onChange={(selected, memberId, timetable) =>
+                onChange(calendar, selected, memberId, timetable)
+              }
               onColorRules={(rules) => onColorRules(calendar, rules)}
             />
           ))}
         </ul>
       )}
-      {ok && !feed && !connection.can_write && (
+      {ok && google && !connection.can_write && (
         <p className="text-base font-semibold text-amber-800">{t('calendar.write_missing')}</p>
+      )}
+      {dav && renewing && (
+        <CalDavForm
+          configured
+          busy={caldavBusy}
+          fixedUser={connection.account_email}
+          serverUrl={connection.server_url}
+          onConnect={(input, done) =>
+            onCalDav(input, () => {
+              setRenewing(false)
+              done()
+            })
+          }
+          onCancel={() => setRenewing(false)}
+        />
       )}
       {confirming ? (
         <div className="flex flex-col gap-3 rounded-2xl bg-red-50 p-4">
@@ -386,9 +561,14 @@ function ConnectionRow({
         </div>
       ) : (
         <div className="flex flex-wrap gap-3">
-          {!feed && (!ok || !connection.can_write) && (
+          {google && (!ok || !connection.can_write) && (
             <Button disabled={busy} onClick={onReconnect}>
               {t('calendar.reconnect')}
+            </Button>
+          )}
+          {dav && !renewing && (
+            <Button variant={ok ? 'secondary' : 'primary'} onClick={() => setRenewing(true)}>
+              {t('calendar.caldav_new_password')}
             </Button>
           )}
           <Button variant="secondary" disabled={busy} onClick={() => setConfirming(true)}>
@@ -415,7 +595,7 @@ function CalendarRow({
   disabled: boolean
   /** Terminfarben gibt es nur bei Google, nicht bei Abos. */
   colors: boolean
-  onChange: (selected: boolean, memberId: number | null) => void
+  onChange: (selected: boolean, memberId: number | null, timetable?: boolean) => void
   onColorRules: (rules: ColorRule[]) => void
 }) {
   const { t } = useTranslation()
@@ -477,6 +657,21 @@ function CalendarRow({
               ))}
             </div>
           </fieldset>
+          {calendar.member_id !== null && (
+            <div className="flex items-center gap-3">
+              <Switch
+                checked={calendar.timetable}
+                disabled={disabled}
+                label={t('calendar.timetable_switch', { name: calendar.name })}
+                onChange={(timetable) => onChange(true, calendar.member_id, timetable)}
+              />
+              <BackpackIcon className="size-8 shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="text-base font-bold text-slate-700">{t('calendar.timetable')}</p>
+                <p className="text-base text-slate-500">{t('calendar.timetable_hint')}</p>
+              </div>
+            </div>
+          )}
           {colors && (
             <ColorRules
               calendar={calendar}

@@ -60,7 +60,8 @@
     "household": "Household",
     "mealie": "Mealie",
     "companion": "Pet",
-    "apps": "Apps"
+    "apps": "Apps",
+    "timetable": "Timetable"
   },
   "kitchen": {
     "title": "Kitchen view",
@@ -469,7 +470,14 @@
       "feed_unreachable": "The calendar can’t be reached right now. It will be tried again later.",
       "feed_invalid": "There is no readable calendar (iCal) at this link",
       "feed_too_large": "This calendar is too large (more than 10 MB)",
-      "feed_key_changed": "The link can no longer be read because TOKEN_ENCRYPTION_KEY was changed. Please remove the subscription and add it again."
+      "feed_key_changed": "The link can no longer be read because TOKEN_ENCRYPTION_KEY was changed. Please remove the subscription and add it again.",
+      "caldav_auth": "Signing in didn’t work. Please check your Apple ID and app-specific password.",
+      "caldav_invalid_url": "That’s not a valid server address. It starts with https://.",
+      "caldav_unreachable": "The calendar server can’t be reached right now. It will be tried again later.",
+      "caldav_forbidden": "The server doesn’t allow this. Maybe the calendar is read-only.",
+      "caldav_not_found": "No calendar was found on this server",
+      "caldav_conflict": "The event was changed elsewhere in the meantime. Please try again.",
+      "caldav_failed": "The calendar server rejected the request. Please try again later."
     },
     "weather": {
       "unavailable": "The weather is not available right now"
@@ -749,7 +757,23 @@
     "feed_remove_confirm": "Really remove the subscription from {{email}}? Its events will no longer be shown.",
     "feed_help": "Where do I find the link?",
     "feed_help_icloud": "In the Calendar app or on icloud.com, tap “Share” on the calendar, turn on “Public Calendar” and copy the link. Note: anyone with the link can see the events.",
-    "feed_help_untis": "In the Untis app under “Start” → “Calendar”, or in WebUntis in the timetable menu (⋮) “Subscribe to calendar”, copy the link. If it’s missing, the school hasn’t enabled it."
+    "feed_help_untis": "In the Untis app under “Start” → “Calendar”, or in WebUntis in the timetable menu (⋮) “Subscribe to calendar”, copy the link. If it’s missing, the school hasn’t enabled it.",
+    "caldav_title": "Connect Apple iCloud",
+    "caldav_intro": "For calendars from iCloud (iPhone, Mac): FamQuest shows the events and, with the parent PIN, can also create, change and delete them. This needs your Apple ID and an app-specific password, not your normal Apple password.",
+    "caldav_user": "Apple ID (email)",
+    "caldav_password": "App-specific password",
+    "caldav_other_server": "Other CalDAV server (e.g. Nextcloud)",
+    "caldav_url": "Server address",
+    "caldav_other_hint": "For iCloud, leave https://caldav.icloud.com/ here. For Nextcloud e.g. https://cloud.example.org/remote.php/dav/ with your user name and an app password.",
+    "caldav_connect": "Connect",
+    "caldav_checking": "Checking the sign-in …",
+    "caldav_help": "How do I get an app-specific password?",
+    "caldav_help_text": "Sign in at appleid.apple.com, go to “Sign-In and Security” → “App-Specific Passwords” → plus, enter a name like “FamQuest” and paste the password shown (xxxx-xxxx-xxxx-xxxx) here. Two-factor authentication has to be on. You can revoke the password there at any time.",
+    "caldav_reconnect": "The sign-in is no longer valid. Please enter a new app-specific password.",
+    "caldav_new_password": "Enter a new password",
+    "timetable": "Timetable",
+    "timetable_switch": "Show {{name}} as a timetable",
+    "timetable_hint": "Not shown in the calendar but on the child’s own “Timetable” page (backpack)."
   },
   "regions": {
     "BW": "Baden-Württemberg",
@@ -1511,5 +1535,14 @@
     "switch": "Evening mode",
     "active_until": "It’s evening now, until {{time}}.",
     "starts_at": "Starts today at {{time}}."
+  },
+  "timetable": {
+    "title": "Timetable",
+    "of": "{{name}}’s timetable",
+    "back": "Back to the choice",
+    "none": "No timetable yet. In the parents’ area under “Calendar & weather”, a calendar (e.g. from Untis) can be marked as a child’s timetable.",
+    "empty": "No lessons this week",
+    "free": "free",
+    "now": "Now"
   }
 }

@@ -26,6 +26,7 @@ import { ParentsPage } from './pages/ParentsPage'
 import { PersonPage } from './pages/PersonPage'
 import { RewardsPage } from './pages/RewardsPage'
 import { CompanionPage } from './pages/CompanionPage'
+import { TimetablePage } from './pages/TimetablePage'
 import { SetupPage } from './pages/SetupPage'
 import { TasksWeekPage } from './pages/TasksWeekPage'
 import { TodayPage } from './pages/TodayPage'
@@ -128,6 +129,8 @@ export default function App() {
             <Route path="/member/:memberId" element={<PersonPage />} />
             <Route path="/companion" element={<CompanionPage />} />
             <Route path="/companion/:memberId" element={<CompanionPage />} />
+            <Route path="/timetable" element={<TimetablePage />} />
+            <Route path="/timetable/:memberId" element={<TimetablePage />} />
             <Route path="/rewards" element={<RewardsPage />} />
             <Route path="/rewards/:memberId" element={<RewardsPage />} />
             <Route path="/calendar" element={<CalendarPage />} />

@@ -60,7 +60,8 @@
     "household": "Haushalt",
     "mealie": "Mealie",
     "companion": "Tier",
-    "apps": "Apps"
+    "apps": "Apps",
+    "timetable": "Stundenplan"
   },
   "kitchen": {
     "title": "Küchenansicht",
@@ -469,7 +470,14 @@
       "feed_unreachable": "Der Kalender ist gerade nicht erreichbar. Es wird später nochmal versucht.",
       "feed_invalid": "Unter diesem Link liegt kein lesbarer Kalender (iCal)",
       "feed_too_large": "Dieser Kalender ist zu groß (mehr als 10 MB)",
-      "feed_key_changed": "Der Link lässt sich nicht mehr lesen, weil TOKEN_ENCRYPTION_KEY geändert wurde. Bitte das Abo entfernen und neu anlegen."
+      "feed_key_changed": "Der Link lässt sich nicht mehr lesen, weil TOKEN_ENCRYPTION_KEY geändert wurde. Bitte das Abo entfernen und neu anlegen.",
+      "caldav_auth": "Die Anmeldung hat nicht geklappt. Bitte Apple-ID und app-spezifisches Passwort prüfen.",
+      "caldav_invalid_url": "Das ist keine gültige Server-Adresse. Sie beginnt mit https://.",
+      "caldav_unreachable": "Der Kalender-Server ist gerade nicht erreichbar. Es wird später nochmal versucht.",
+      "caldav_forbidden": "Der Server erlaubt das nicht. Vielleicht lässt sich der Kalender nur lesen.",
+      "caldav_not_found": "Auf diesem Server wurde kein Kalender gefunden",
+      "caldav_conflict": "Der Termin wurde inzwischen woanders geändert. Bitte nochmal versuchen.",
+      "caldav_failed": "Der Kalender-Server hat die Anfrage abgelehnt. Bitte später nochmal versuchen."
     },
     "weather": {
       "unavailable": "Das Wetter ist gerade nicht verfügbar"
@@ -749,7 +757,23 @@
     "feed_remove_confirm": "Das Abo von {{email}} wirklich entfernen? Seine Termine werden dann nicht mehr angezeigt.",
     "feed_help": "Wo finde ich den Link?",
     "feed_help_icloud": "In der Kalender-App oder auf icloud.com beim Kalender auf „Teilen“ tippen, „Öffentlicher Kalender“ einschalten und den Link kopieren. Achtung: Wer den Link kennt, sieht die Termine.",
-    "feed_help_untis": "In der Untis-App unter „Start“ → „Kalender“ bzw. in WebUntis im Stundenplan über das Menü (⋮) „Kalender abonnieren“ den Link kopieren. Fehlt der Punkt, hat die Schule ihn nicht freigeschaltet."
+    "feed_help_untis": "In der Untis-App unter „Start“ → „Kalender“ bzw. in WebUntis im Stundenplan über das Menü (⋮) „Kalender abonnieren“ den Link kopieren. Fehlt der Punkt, hat die Schule ihn nicht freigeschaltet.",
+    "caldav_title": "Apple iCloud verbinden",
+    "caldav_intro": "Für Kalender aus iCloud (iPhone, Mac): FamQuest zeigt die Termine und kann sie mit der Eltern-PIN auch anlegen, ändern und löschen. Dafür braucht es die Apple-ID und ein app-spezifisches Passwort, nicht das normale Apple-Passwort.",
+    "caldav_user": "Apple-ID (E-Mail)",
+    "caldav_password": "App-spezifisches Passwort",
+    "caldav_other_server": "Anderer CalDAV-Server (z. B. Nextcloud)",
+    "caldav_url": "Adresse des Servers",
+    "caldav_other_hint": "Für iCloud bleibt hier https://caldav.icloud.com/ stehen. Bei Nextcloud z. B. https://cloud.example.org/remote.php/dav/ mit Benutzername und App-Passwort.",
+    "caldav_connect": "Verbinden",
+    "caldav_checking": "Anmeldung wird geprüft …",
+    "caldav_help": "Wie bekomme ich ein app-spezifisches Passwort?",
+    "caldav_help_text": "Auf appleid.apple.com anmelden, „Anmelden und Sicherheit“ → „App-spezifische Passwörter“ → Plus, einen Namen wie „FamQuest“ eingeben und das angezeigte Passwort (xxxx-xxxx-xxxx-xxxx) hier einfügen. Dafür muss die Zwei-Faktor-Authentifizierung eingeschaltet sein. Das Passwort lässt sich dort jederzeit widerrufen.",
+    "caldav_reconnect": "Die Anmeldung gilt nicht mehr. Bitte ein neues app-spezifisches Passwort eingeben.",
+    "caldav_new_password": "Neues Passwort eingeben",
+    "timetable": "Stundenplan",
+    "timetable_switch": "{{name}} als Stundenplan zeigen",
+    "timetable_hint": "Erscheint nicht im Kalender, sondern auf der eigenen Seite „Stundenplan“ (Rucksack) für das Kind."
   },
   "regions": {
     "BW": "Baden-Württemberg",
@@ -1511,5 +1535,14 @@
     "switch": "Abendmodus",
     "active_until": "Gerade ist Abend, bis {{time}}.",
     "starts_at": "Beginnt heute um {{time}}."
+  },
+  "timetable": {
+    "title": "Stundenplan",
+    "of": "Stundenplan von {{name}}",
+    "back": "Zurück zur Auswahl",
+    "none": "Noch kein Stundenplan. Im Elternbereich unter „Kalender & Wetter“ lässt sich ein Kalender (z. B. aus Untis) als Stundenplan eines Kindes markieren.",
+    "empty": "Diese Woche keine Stunden",
+    "free": "frei",
+    "now": "Jetzt"
   }
 }

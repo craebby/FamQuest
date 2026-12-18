@@ -300,3 +300,74 @@ def test_member_deleted_unselects_feed(client, parent, server):
     client.delete(f"/api/members/{member}", headers=csrf(parent))
 
     assert titles() == []
+
+
+# --- Stundenplan je Kind ------------------------------------------------------------------
+
+
+def as_timetable(client, me, calendar_id, member_id):
+    return client.put(
+        f"/api/calendar/calendars/{calendar_id}",
+        json={"selected": True, "member_id": member_id, "timetable": True},
+        headers=csrf(me),
+    )
+
+
+def test_timetable_shows_lessons_only_on_its_own_page(client, parent, server, lena, now):
+    [connection] = add_feed(client, parent, member_id=lena, name="Schule").json()["connections"]
+    calendar_id = connection["calendars"][0]["id"]
+
+    response = as_timetable(client, parent, calendar_id, lena)
+
+    assert response.status_code == 200, response.text
+    status = client.get("/api/calendar/status").json()
+    assert status == {"enabled": False, "timetable_member_ids": [lena]}
+    # Nicht im Familienkalender …
+    week = client.get("/api/calendar/week", params={"offset": 1}).json()
+    assert all(day["events"] == [] for day in week["days"])
+    upcoming = client.get("/api/calendar/upcoming", params={"limit": 20}).json()
+    assert upcoming["events"] == []
+    # … sondern auf der Seite „Stundenplan“.
+    plan = client.get(f"/api/timetable/{lena}", params={"offset": 1}).json()
+    assert plan["start"] == "2026-10-05"
+    days = {day["date"]: day["lessons"] for day in plan["days"]}
+    [math] = days["2026-10-05"]
+    assert math["title"] == "Mathe"
+    assert math["location"] == "Raum 12"
+    assert math["start"] == "2026-10-05T06:00:00Z"
+    assert days["2026-10-07"][0]["all_day"] is True
+    assert [lesson["title"] for lesson in days["2026-10-08"]] == ["Schwimmen"]
+    assert days["2026-10-06"] == []
+
+
+def test_timetable_of_another_child_is_empty(client, parent, server, lena):
+    tom = add_member(client, parent, name="Tom", color="blue")
+    [connection] = add_feed(client, parent, member_id=lena).json()["connections"]
+    as_timetable(client, parent, connection["calendars"][0]["id"], lena)
+
+    plan = client.get(f"/api/timetable/{tom}", params={"offset": 1}).json()
+
+    assert all(day["lessons"] == [] for day in plan["days"])
+
+
+def test_timetable_lessons_get_symbols(client, parent, server, lena, now):
+    client.put(
+        "/api/calendar/symbols",
+        json={"symbols": [{"icon": "fluent-emoji-flat:person-swimming", "terms": ["Schwimmen"]}]},
+        headers=csrf(parent),
+    )
+    [connection] = add_feed(client, parent, member_id=lena).json()["connections"]
+    as_timetable(client, parent, connection["calendars"][0]["id"], lena)
+
+    plan = client.get(f"/api/timetable/{lena}", params={"offset": 1}).json()
+
+    [swim] = next(day["lessons"] for day in plan["days"] if day["date"] == "2026-10-08")
+    assert swim["icon"] == "fluent-emoji-flat:person-swimming"
+
+
+def test_timetable_for_unknown_member(client, admin, server):
+    assert client.get("/api/timetable/999").status_code == 404
+
+
+def test_timetable_needs_login(client, server):
+    assert client.get("/api/timetable/1").status_code == 401

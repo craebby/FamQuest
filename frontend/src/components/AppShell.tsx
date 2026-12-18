@@ -12,6 +12,7 @@ import MealIcon from '~icons/fluent-emoji-flat/fork-and-knife-with-plate'
 import CartIcon from '~icons/fluent-emoji-flat/shopping-cart'
 import CookIcon from '~icons/fluent-emoji-flat/cook'
 import PawIcon from '~icons/fluent-emoji-flat/paw-prints'
+import BackpackIcon from '~icons/fluent-emoji-flat/backpack'
 import PuzzleIcon from '~icons/fluent-emoji-flat/puzzle-piece'
 
 import { useCalendarStatus } from '../api/calendar'
@@ -78,7 +79,10 @@ export function AppShell() {
   const onTasks = pathname.startsWith('/tasks') || pathname.startsWith('/member/')
   const pending = useToday().data?.pending_approvals ?? 0
   // Den Kalender gibt es erst, wenn im Elternbereich einer ausgewählt ist.
-  const calendarEnabled = useCalendarStatus().data?.enabled ?? false
+  const calendarStatus = useCalendarStatus().data
+  const calendarEnabled = calendarStatus?.enabled ?? false
+  // Den Stundenplan gibt es, sobald ein Kalender als Stundenplan eines Kindes markiert ist.
+  const hasTimetable = (calendarStatus?.timetable_member_ids ?? []).length > 0
   // Den Bilderrahmen gibt es erst, wenn mindestens ein Foto sichtbar ist.
   const hasPhotos = usePhotos().data?.some((photo) => photo.visible) ?? false
   // Mealie gibt es, wenn es im Elternbereich eingeschaltet ist.
@@ -132,6 +136,16 @@ export function AppShell() {
             label={t('nav.calendar')}
             icon={CalendarIcon}
             active={pathname.startsWith('/calendar')}
+          />
+        )}
+        {hasTimetable && (
+          // Am Handy ist die Leiste voll; der Stundenplan ist fürs Display gedacht.
+          <NavItem
+            to="/timetable"
+            label={t('nav.timetable')}
+            icon={BackpackIcon}
+            active={pathname.startsWith('/timetable')}
+            className="max-sm:hidden"
           />
         )}
         <NavItem

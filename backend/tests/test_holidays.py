@@ -69,11 +69,11 @@ def test_holiday_settings(client, parent, open_holidays):
 
 
 def test_holidays_alone_enable_the_calendar(client, parent, open_holidays):
-    assert client.get("/api/calendar/status").json() == {"enabled": False}
+    assert client.get("/api/calendar/status").json()["enabled"] is False
     set_holidays(client, parent, region="BY", public=True)
-    assert client.get("/api/calendar/status").json() == {"enabled": True}
+    assert client.get("/api/calendar/status").json()["enabled"] is True
     set_holidays(client, parent, region="BY", public=False, school=False)
-    assert client.get("/api/calendar/status").json() == {"enabled": False}
+    assert client.get("/api/calendar/status").json()["enabled"] is False
 
 
 def test_public_holidays_in_family_or_device_language(client, parent, now, open_holidays):

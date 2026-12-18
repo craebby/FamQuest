@@ -11,8 +11,8 @@ One installation belongs to one family, or optionally to [several](#several-fami
 services and without external CDNs. The full specification (in German) is in
 [`docs/SPEC.md`](docs/SPEC.md).
 
-> **Status:** version 1.9. Contains the task system (routines, family view, points, rewards,
-> parent checks), Google Calendar and calendars subscribed by link (e.g. iCloud, Untis), the start page "Today" as a week dashboard with
+> **Status:** version 2.0. Contains the task system (routines, family view, points, rewards,
+> parent checks), Google Calendar, Apple iCloud (read and write) and calendars subscribed by link (e.g. Untis), a timetable page per child, the start page "Today" as a week dashboard with
 > weather, the picture frame with night mode, the meal plan, the shopping list, the household
 > (cleaning plan with a traffic light, "To do"), the kitchen view for a small tablet, recipes with
 > optional Mealie connection and the shopping list as an installable app that works offline in the
@@ -111,7 +111,7 @@ docker compose up -d --build
 ```
 
 `main` always has the latest state. For a fixed version, check out a
-[release](https://github.com/craebby/FamQuest/releases) instead, e.g. `git fetch --tags && git checkout v1.9.0`,
+[release](https://github.com/craebby/FamQuest/releases) instead, e.g. `git fetch --tags && git checkout v2.0.0`,
 then `docker compose up -d --build`.
 
 On macOS, use `sed -i ''` instead of `sed -i`, or simply edit `.env` by hand.
@@ -501,8 +501,9 @@ Google and your own installation, and the access tokens are stored encrypted the
 
 **Doesn't work (yet):**
 
-- **Other calendars:** only read-only, by link (see [below](#subscribing-to-a-calendar-by-link-icloud-untis)).
-  Creating and changing events works for Google only; iCloud via CalDAV is planned.
+- **Other calendars:** Google and iCloud (or another CalDAV server such as Nextcloud) can be
+  read and written; everything else only read-only, by link (see
+  [below](#subscribing-to-a-calendar-by-link-icloud-untis)). Event colours exist only at Google.
 - **Whole series (on purpose):** FamQuest is for the event that comes to mind while you're standing
   at the kitchen tablet. It changes or deletes one occurrence only and can't create recurring
   events; do those in Google Calendar, e.g. on your phone.
@@ -534,6 +535,36 @@ then fetches it again every 15 minutes.
   come through the link.
 - **Trying it without an Apple device:** any public ICS link will do, e.g. the "Secret address in
   iCal format" of a Google calendar.
+
+### Apple iCloud (read and write)
+
+*New in 2.0.* Under **Calendar & weather → Calendar → Connect Apple iCloud**, enter the Apple ID and
+an **app-specific password** (not the normal Apple password). FamQuest then finds all calendars of
+the account; switch them on and assign them like Google calendars. Events can be created, edited
+and deleted with the parent PIN, in calendars that allow it.
+
+- **App-specific password:** sign in at appleid.apple.com, "Sign-In and Security" → "App-Specific
+  Passwords" → plus, enter a name such as "FamQuest" and paste the password shown
+  (xxxx-xxxx-xxxx-xxxx). Two-factor authentication has to be on. The password can be revoked there
+  at any time; FamQuest then asks for a new one ("Enter new password").
+- **Stored encrypted** with `TOKEN_ENCRYPTION_KEY` (see [configuration](#configuration)), like the
+  Google tokens. FamQuest talks to iCloud directly, every 5 minutes, and only fetches events when
+  a calendar has changed.
+- **Series:** like at Google, FamQuest changes or deletes a single occurrence only.
+- **Other servers:** under "Other CalDAV server" enter the address, e.g.
+  `https://cloud.example.org/remote.php/dav/` for Nextcloud, with user name and app password.
+- **Tested** against a CalDAV test server (Radicale), but not yet with a real iCloud account:
+  feedback is very welcome.
+
+### Timetable per child
+
+*New in 2.0.* A calendar that belongs to a child (e.g. the Untis link, see above) can be switched to
+**Show as timetable** in the parents' area. Its lessons then no longer appear in the calendar, on
+"Today" or on the picture frame, but on a page of their own: the navigation bar shows a **backpack**,
+and the child sees their week Monday to Friday (weekend only if there are lessons), today
+highlighted, the running lesson marked "Now", with time and room. With several children, the
+backpack first asks whose timetable to show. Event symbols (e.g. "Swimming" → swimmer) also work for
+lessons.
 
 ### Using the calendar
 
@@ -1313,7 +1344,7 @@ described in [`.env.example`](.env.example).
 | `PROXY_NETWORK` | `proxy` | Docker network of your reverse proxy (see below) |
 | `GOOGLE_CLIENT_ID` | – | OAuth client for [Google Calendar](#google-calendar) |
 | `GOOGLE_CLIENT_SECRET` | – | Its client secret |
-| `TOKEN_ENCRYPTION_KEY` | – | Encrypts the Google tokens and the Mealie API token in the database |
+| `TOKEN_ENCRYPTION_KEY` | – | Encrypts the Google tokens, the iCloud password, calendar links and the Mealie API token in the database |
 | `PUBLIC_URL` | – | Public address, e.g. `https://family.example.com`; fixes the Google redirect URI behind a reverse proxy |
 | `CALENDAR_SYNC_MINUTES` | `5` | Minutes between calendar syncs in the background; `0` = off |
 | `MEALIE_SYNC_MINUTES` | `10` | Minutes between [Mealie](#mealie) syncs in the background; `0` = only by hand |
@@ -1652,8 +1683,12 @@ a single app image that runs as an unprivileged user.
 
 ## Roadmap
 
-Current state: **1.9** ([releases](https://github.com/craebby/FamQuest/releases)). Versions after
-1.9 are a first plan and may still change.
+Current state: **2.0** ([releases](https://github.com/craebby/FamQuest/releases)). Versions after
+2.0 are a first plan and may still change.
+
+**2.0: released.** Apple calendar and timetable (phase 19 below): iCloud via CalDAV with an
+app-specific password, read and write (also Nextcloud and other CalDAV servers), and a timetable
+page per child (backpack in the navigation bar) for calendars switched to "timetable".
 
 **1.9: released.** The pet, part two (phase 18 below): 30 animated pixel animals that walk, play,
 sleep on their sleeping spot and grow with sparkles, tricks with their own moves, new toys and
@@ -1837,12 +1872,12 @@ in everyday use.
 - [x] 4. From issue #1: apps & links (the print apps become general embedded web pages) and evening
   mode (warmer and dimmed from sunset)
 
-**Calendar by link (phase 19):** step 1 released with 1.8, the rest follows with 2.0.
+**Calendar by link, iCloud and timetable (phase 19):** step 1 released with 1.8, steps 2 and 3 with 2.0.
 
 - [x] 1. Subscribe to calendars by link (ICS), read-only: iCloud (public calendar), Untis and
   others, assigned to a person or the family
-- [ ] 2. iCloud via CalDAV: read and write with an app-specific password
-- [ ] 3. Timetable per child: its own page where each child can look up their school timetable
+- [x] 2. iCloud via CalDAV: read and write with an app-specific password
+- [x] 3. Timetable per child: its own page where each child can look up their school timetable
 
 **Kitchen view (phase 8):** released with 1.2, polish on the real tablet to follow.
 
@@ -1850,12 +1885,6 @@ in everyday use.
   days, swipe for the children's routine, household and shopping, header with date, weather and
   clock, night mode; plus a "Photo for …" button right at the planned dish in the meal plan
 - [ ] 2. Polish on the real tablet
-
-**2.0: Apple calendar and timetable**
-
-- iCloud via CalDAV: read and write events (with an app-specific password)
-- Timetable per child: the school timetable (e.g. from Untis) on its own page, so each child can
-  look up their lessons
 
 **2.1: make it your own**
 

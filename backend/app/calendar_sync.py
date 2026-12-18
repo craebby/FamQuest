@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from app import google, ics_feed
+from app import caldav, google, ics_feed
 from app.auth import utcnow
 from app.config import get_settings
 from app.crypto import DecryptError, decrypt
@@ -236,6 +236,98 @@ def _sync_feed(
             db.commit()
 
 
+def refresh_caldav_calendars(
+    db: Session, connection: CalendarConnection, account: caldav.Account
+) -> None:
+    """Gleicht die gespeicherten Kalender mit den Kalendern des CalDAV-Kontos ab."""
+    found = {info.url: info for info in caldav.discover(account)}
+    known = {
+        calendar.external_id: calendar
+        for calendar in db.scalars(select(Calendar).where(Calendar.connection_id == connection.id))
+    }
+    for url, calendar in known.items():
+        info = found.get(url)
+        if info is None:
+            db.delete(calendar)
+        else:
+            calendar.name = info.name
+            calendar.access_role = "writer" if info.writable else "reader"
+    for url, info in found.items():
+        if url not in known:
+            db.add(
+                Calendar(
+                    connection_id=connection.id,
+                    external_id=url,
+                    name=info.name,
+                    access_role="writer" if info.writable else "reader",
+                )
+            )
+    db.commit()
+
+
+def sync_caldav_calendar(
+    db: Session,
+    calendar: Calendar,
+    account: caldav.Account,
+    window: tuple[dt.date, dt.date],
+    tz: ZoneInfo,
+    now: dt.datetime,
+    force: bool = False,
+) -> None:
+    """Lädt den Zeitraum neu, wenn sich der Kalender geändert hat (ctag) oder es Zeit ist."""
+    tag = caldav.ctag(account, calendar.external_id)
+    reload = (
+        force
+        or tag is None
+        or tag != calendar.sync_token
+        or calendar.window_start != window[0]
+        or calendar.window_loaded_at is None
+        or now - calendar.window_loaded_at >= FULL_RELOAD_AFTER
+    )
+    if reload:
+        events = caldav.events_between(account, calendar.external_id, window, tz)
+        db.execute(delete(CalendarEvent).where(CalendarEvent.calendar_id == calendar.id))
+        db.add_all(CalendarEvent(calendar_id=calendar.id, **event) for event in events)
+        calendar.window_start = window[0]
+        calendar.window_loaded_at = now
+        logger.info("CalDAV-Kalender %s neu geladen: %s Termine", calendar.id, len(events))
+    calendar.sync_token = tag
+    calendar.synced_at = now
+    calendar.sync_error = None
+    db.commit()
+
+
+def _sync_caldav(
+    db: Session,
+    connection: CalendarConnection,
+    window: tuple[dt.date, dt.date],
+    tz: ZoneInfo,
+    now: dt.datetime,
+) -> None:
+    selected = select(Calendar).where(
+        Calendar.connection_id == connection.id, Calendar.selected.is_(True)
+    )
+    try:
+        account = caldav.Account.of(connection)
+        refresh_caldav_calendars(db, connection, account)
+    except caldav.CalDavError as exc:
+        db.rollback()
+        if exc.code == "calendar.caldav_auth":
+            # Passwort widerrufen oder geändert: neu verbinden, bis dahin nicht weiter versuchen.
+            connection.status = "reconnect"
+        for calendar in db.scalars(selected):
+            calendar.sync_error = exc.code
+        db.commit()
+        return
+    for calendar in db.scalars(selected).all():
+        try:
+            sync_caldav_calendar(db, calendar, account, window, tz, now)
+        except caldav.CalDavError as exc:
+            db.rollback()
+            calendar.sync_error = exc.code
+            db.commit()
+
+
 def _sync_connection(
     db: Session,
     connection: CalendarConnection,
@@ -266,7 +358,7 @@ def _sync_connection(
 
 
 def sync_all(now: dt.datetime | None = None) -> bool:
-    """Ein Durchlauf: Schulferien, Google und Abos. False, wenn schon einer läuft."""
+    """Ein Durchlauf: Schulferien, Google, CalDAV und Abos. False, wenn schon einer läuft."""
     now = now or utcnow()
     # Eigene Verbindung ohne offene Transaktion, die die Sperre bis zum Ende hält.
     with current_engine().connect().execution_options(isolation_level="AUTOCOMMIT") as lock:
@@ -290,6 +382,9 @@ def sync_all(now: dt.datetime | None = None) -> bool:
                     if connection.provider == ics_feed.PROVIDER:
                         if ics_feed.configured():
                             _sync_feed(db, connection, window, tz, now)
+                    elif connection.provider == caldav.PROVIDER:
+                        if ics_feed.configured():
+                            _sync_caldav(db, connection, window, tz, now)
                     elif google_ok:
                         _sync_connection(db, connection, window, tz, now)
         finally:

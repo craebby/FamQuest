@@ -39,6 +39,7 @@ from app.api import (
     shopping,
     task_week,
     tasks,
+    timetable,
     today,
     todos,
     weather,
@@ -122,6 +123,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         family_admin,
         apps,
         evening,
+        timetable,
     ):
         api.include_router(module.router)
     app.include_router(api)
