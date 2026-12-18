@@ -10,12 +10,12 @@ Self-hosted, zweisprachige (Deutsch/Englisch) Familien-App für ein Touchscreen-
 Eine Installation gehört einer Familie, auf Wunsch auch [mehreren](#mehrere-familien). Alles läuft lokal in Docker, ohne Cloud-Dienste und
 ohne externe CDNs. Die vollständige Spezifikation steht in [`docs/SPEC.md`](docs/SPEC.md).
 
-> **Status:** Version 1.8. Enthält das Aufgabensystem (Routinen, Familienansicht, Punkte,
+> **Status:** Version 1.9. Enthält das Aufgabensystem (Routinen, Familienansicht, Punkte,
 > Belohnungen, Kontrolle durch die Eltern), den Google Kalender und Kalender per Link (z. B. iCloud, Untis), die Startseite „Heute“
 > als Wochen-Dashboard mit Wetter, den Bilderrahmen mit Nachtmodus, den Essensplan, die
 > Einkaufsliste, den Haushalt (Putzplan mit Ampel, „Zu erledigen“), die Küchenansicht fürs
 > kleine Tablet, Rezepte mit optionaler Mealie-Anbindung und die Einkaufsliste als installierbare
-> App, die im Laden auch ohne Netz funktioniert und sich nach Läden sortiert, dazu API-Schlüssel für Home Assistant und einen Bon-Drucker, das Begleiter-Tier für Kinder, eigene Apps am Display, einen Abendmodus und auf Wunsch mehrere Familien auf einer Installation. Der Feinschliff läuft im Alltag weiter (siehe [Roadmap](#roadmap)).
+> App, die im Laden auch ohne Netz funktioniert und sich nach Läden sortiert, dazu API-Schlüssel für Home Assistant und einen Bon-Drucker, das Begleiter-Tier für Kinder mit bewegten Pixel-Tieren, eigene Apps am Display, einen Abendmodus und auf Wunsch mehrere Familien auf einer Installation. Der Feinschliff läuft im Alltag weiter (siehe [Roadmap](#roadmap)).
 
 **Ausprobieren ohne Installation:** [demo-de.kaufmann.city](https://demo-de.kaufmann.city/) –
 „Demo öffnen“ antippen, die Eltern-PIN steht auf der Anmeldeseite. Die Beispielfamilie setzt sich
@@ -113,7 +113,7 @@ docker compose up -d --build
 ```
 
 `main` hat immer den neuesten Stand. Für eine feste Version stattdessen ein
-[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v1.8.0`,
+[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v1.9.0`,
 danach `docker compose up -d --build`.
 
 Unter macOS `sed -i ''` statt `sed -i` verwenden oder die `.env` einfach von Hand bearbeiten.
@@ -1696,8 +1696,12 @@ einziges App-Image, das als unprivilegierter Benutzer läuft.
 
 ## Roadmap
 
-Aktueller Stand: **1.8** ([Releases](https://github.com/craebby/FamQuest/releases)). Die Versionen
-nach 1.8 sind ein erster Plan und können sich noch ändern.
+Aktueller Stand: **1.9** ([Releases](https://github.com/craebby/FamQuest/releases)). Die Versionen
+nach 1.9 sind ein erster Plan und können sich noch ändern.
+
+**1.9: veröffentlicht.** Das Tier, Teil zwei (Phase 18 unten): 30 bewegte Pixel-Tiere, die laufen,
+spielen, auf ihrem Schlafplatz schlafen und mit Glitzern wachsen, Kunststücke mit eigenen
+Bewegungen, neues Spielzeug und Schlafplätze.
 
 **1.8: veröffentlicht.** Kalender per Link (Phase 19 unten): einen geteilten iCloud-Kalender, den
 Untis-Stundenplan oder jeden anderen iCal-Link abonnieren, nur lesend.
@@ -1894,12 +1898,6 @@ Feinschliff läuft im Alltag weiter.
   nächsten Tage, per Wisch Routine der Kinder, Haushalt und Einkauf, Kopf mit Datum, Wetter und
   Uhr, Nachtmodus; dazu im Essensplan der Knopf „Foto für …“ direkt beim geplanten Gericht
 - [ ] 2. Feinschliff am echten Tablet
-
-**1.9: Das Tier, Teil zwei**
-
-- Pixel-Tiere statt Emojis (rund 30 Arten), die über ihre Wiese laufen, fressen und sich freuen;
-  mehr Charakter je Art, eigene Reaktionen und Fähigkeiten; weitere Ideen aus dem Alltag mit den
-  Kindern
 
 **2.0: Apple-Kalender und Stundenplan**
 

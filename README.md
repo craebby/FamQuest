@@ -11,12 +11,12 @@ One installation belongs to one family, or optionally to [several](#several-fami
 services and without external CDNs. The full specification (in German) is in
 [`docs/SPEC.md`](docs/SPEC.md).
 
-> **Status:** version 1.8. Contains the task system (routines, family view, points, rewards,
+> **Status:** version 1.9. Contains the task system (routines, family view, points, rewards,
 > parent checks), Google Calendar and calendars subscribed by link (e.g. iCloud, Untis), the start page "Today" as a week dashboard with
 > weather, the picture frame with night mode, the meal plan, the shopping list, the household
 > (cleaning plan with a traffic light, "To do"), the kitchen view for a small tablet, recipes with
 > optional Mealie connection and the shopping list as an installable app that works offline in the
-> shop and sorts itself by shop, plus API keys for Home Assistant and a receipt printer, the pet companion for children, your own apps on the display, an evening mode and optionally several families on one installation. Polish continues in everyday use (see [Roadmap](#roadmap)).
+> shop and sorts itself by shop, plus API keys for Home Assistant and a receipt printer, the pet companion for children with animated pixel animals, your own apps on the display, an evening mode and optionally several families on one installation. Polish continues in everyday use (see [Roadmap](#roadmap)).
 
 **Try it without installing:** [demo-en.kaufmann.city](https://demo-en.kaufmann.city/) – tap
 "Open the demo"; the parent PIN is shown on the sign-in page. The sample family resets itself on
@@ -111,7 +111,7 @@ docker compose up -d --build
 ```
 
 `main` always has the latest state. For a fixed version, check out a
-[release](https://github.com/craebby/FamQuest/releases) instead, e.g. `git fetch --tags && git checkout v1.8.0`,
+[release](https://github.com/craebby/FamQuest/releases) instead, e.g. `git fetch --tags && git checkout v1.9.0`,
 then `docker compose up -d --build`.
 
 On macOS, use `sed -i ''` instead of `sed -i`, or simply edit `.env` by hand.
@@ -1652,8 +1652,12 @@ a single app image that runs as an unprivileged user.
 
 ## Roadmap
 
-Current state: **1.8** ([releases](https://github.com/craebby/FamQuest/releases)). Versions after
-1.8 are a first plan and may still change.
+Current state: **1.9** ([releases](https://github.com/craebby/FamQuest/releases)). Versions after
+1.9 are a first plan and may still change.
+
+**1.9: released.** The pet, part two (phase 18 below): 30 animated pixel animals that walk, play,
+sleep on their sleeping spot and grow with sparkles, tricks with their own moves, new toys and
+sleeping spots.
 
 **1.8: released.** Calendars by link (phase 19 below): subscribe to a shared iCloud calendar, the
 Untis timetable or any other iCal link, read-only.
@@ -1846,12 +1850,6 @@ in everyday use.
   days, swipe for the children's routine, household and shopping, header with date, weather and
   clock, night mode; plus a "Photo for …" button right at the planned dish in the meal plan
 - [ ] 2. Polish on the real tablet
-
-**1.9: the pet, part two**
-
-- Pixel animals instead of emojis (about 30 species), walking around their meadow, eating and
-  being happy; more character per species, its own reactions and abilities; more ideas from
-  everyday use with the children
 
 **2.0: Apple calendar and timetable**
 
