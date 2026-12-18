@@ -41,6 +41,7 @@ describe('Kalender im Elternbereich', () => {
     mockParents({
       configured: false,
       redirect_uri: REDIRECT_URI,
+      feeds_configured: true,
       family_color: 'pink',
       holidays: NO_HOLIDAYS,
       connections: [],
@@ -61,6 +62,7 @@ describe('Kalender im Elternbereich', () => {
       {
         configured: true,
         redirect_uri: REDIRECT_URI,
+        feeds_configured: true,
         family_color: 'pink',
         holidays: NO_HOLIDAYS,
         connections: [],
@@ -86,6 +88,7 @@ describe('Kalender im Elternbereich', () => {
       {
         configured: true,
         redirect_uri: REDIRECT_URI,
+        feeds_configured: true,
         family_color: 'pink',
         holidays: NO_HOLIDAYS,
         connections: [
@@ -131,6 +134,7 @@ describe('Kalender im Elternbereich', () => {
     mockParents({
       configured: true,
       redirect_uri: REDIRECT_URI,
+      feeds_configured: true,
       family_color: 'pink',
       holidays: NO_HOLIDAYS,
       connections: [],
@@ -146,6 +150,7 @@ describe('Kalender im Elternbereich', () => {
     mockParents({
       configured: true,
       redirect_uri: REDIRECT_URI,
+      feeds_configured: true,
       family_color: 'pink',
       holidays: NO_HOLIDAYS,
       connections: [],
@@ -293,6 +298,7 @@ function withCalendars(calendars: Calendar[]): CalendarSettings {
   return {
     configured: true,
     redirect_uri: REDIRECT_URI,
+    feeds_configured: true,
     family_color: 'pink',
     holidays: NO_HOLIDAYS,
     connections: [
@@ -315,6 +321,7 @@ describe('Feiertage und Ferien im Elternbereich', () => {
     const base: CalendarSettings = {
       configured: false,
       redirect_uri: REDIRECT_URI,
+      feeds_configured: true,
       family_color: 'pink',
       holidays: NO_HOLIDAYS,
       connections: [],
@@ -348,6 +355,7 @@ describe('Feiertage und Ferien im Elternbereich', () => {
       {
         configured: true,
         redirect_uri: REDIRECT_URI,
+        feeds_configured: true,
         family_color: 'pink',
         holidays: NO_HOLIDAYS,
         connections: [],
@@ -375,5 +383,72 @@ describe('Schreibzugriff im Elternbereich', () => {
     const section = await calendarSection()
     expect(await section.findByText(/Neu verbinden, damit sich Termine/)).toBeVisible()
     expect(section.getByRole('button', { name: 'Neu verbinden' })).toBeVisible()
+  })
+})
+
+describe('Kalender per Link im Elternbereich', () => {
+  const FEED_URL = 'webcal://p42-caldav.icloud.com/published/2/GEHEIM'
+
+  it('abonniert einen Link, auch ohne Google', async () => {
+    const user = userEvent.setup()
+    const empty: CalendarSettings = {
+      configured: false,
+      redirect_uri: REDIRECT_URI,
+      feeds_configured: true,
+      family_color: 'pink',
+      holidays: NO_HOLIDAYS,
+      connections: [],
+    }
+    const subscribed: CalendarSettings = {
+      ...empty,
+      connections: [
+        {
+          id: 3,
+          provider: 'ics',
+          account_email: 'p42-caldav.icloud.com',
+          status: 'ok',
+          can_write: false,
+          created_at: '2026-12-18T10:00:00Z',
+          calendars: [makeCalendar({ id: 7, name: 'Stundenplan', primary: false, selected: true })],
+        },
+      ],
+    }
+    const calls = mockParents(empty, {
+      'POST /api/calendar/feeds': Response.json(subscribed),
+    })
+    renderApp('/parents/connections')
+
+    const section = await calendarSection()
+    await user.type(await section.findByLabelText('Link zum Kalender'), FEED_URL)
+    await user.type(section.getByLabelText('Name (optional)'), 'Stundenplan')
+    await user.click(section.getByRole('button', { name: 'Abonnieren' }))
+
+    const post = calls.find((call) => call.key === 'POST /api/calendar/feeds')
+    expect(post?.body).toEqual({ url: FEED_URL, name: 'Stundenplan', member_id: null })
+    const [connection] = await section.findAllByTestId('calendar-connection')
+    expect(within(connection!).getByText('Abo per Link, nur lesen')).toBeVisible()
+    // Abos haben keine Terminfarben und kein Neu-Verbinden.
+    expect(within(connection!).queryByText(/Farben/)).toBeNull()
+    expect(within(connection!).queryByRole('button', { name: 'Neu verbinden' })).toBeNull()
+    expect(within(connection!).getByRole('button', { name: 'Abo entfernen' })).toBeVisible()
+    expect(section.getByLabelText('Link zum Kalender')).toHaveValue('')
+  })
+
+  it('erklärt, dass der Schlüssel fehlt', async () => {
+    mockParents({
+      configured: false,
+      redirect_uri: REDIRECT_URI,
+      feeds_configured: false,
+      family_color: 'pink',
+      holidays: NO_HOLIDAYS,
+      connections: [],
+    })
+    renderApp('/parents/connections')
+
+    const section = await calendarSection()
+    expect(
+      await section.findByText(/braucht die Konfiguration \(\.env\) TOKEN_ENCRYPTION_KEY/),
+    ).toBeVisible()
+    expect(section.queryByRole('button', { name: 'Abonnieren' })).toBeNull()
   })
 })

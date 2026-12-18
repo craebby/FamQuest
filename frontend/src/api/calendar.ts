@@ -26,7 +26,9 @@ export interface Calendar {
 
 export interface CalendarConnection {
   id: number
-  provider: 'google'
+  /** `ics`: Kalender per Link abonniert (nur lesen). */
+  provider: 'google' | 'ics'
+  /** Bei Google die E-Mail, beim Abo der Host des Links. */
   account_email: string
   /** `reconnect`: Zugriff widerrufen oder abgelaufen, neu verbinden nötig. */
   status: 'ok' | 'reconnect'
@@ -71,6 +73,8 @@ export interface CalendarSettings {
   configured: boolean
   /** In der Google Cloud Console als Weiterleitungs-URI einzutragen. */
   redirect_uri: string
+  /** False, solange TOKEN_ENCRYPTION_KEY fehlt; dann lassen sich keine Abos speichern. */
+  feeds_configured: boolean
   family_color: FamilyColor
   holidays: HolidaySettings
   connections: CalendarConnection[]
@@ -268,6 +272,12 @@ export const useSetFamilyColor = () =>
 export const useSetHolidays = () =>
   useSettingsMutation((holidays: HolidaySettings) =>
     api<CalendarSettings>('PUT', '/calendar/holidays', holidays),
+  )
+
+/** Kalender per Link (ICS) abonnieren; der Link wird gleich geprüft und geladen. */
+export const useAddFeed = () =>
+  useSettingsMutation((input: { url: string; name: string; member_id: number | null }) =>
+    api<CalendarSettings>('POST', '/calendar/feeds', input),
   )
 
 export const useSyncCalendars = () =>

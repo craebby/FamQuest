@@ -50,6 +50,7 @@ def test_settings_without_configuration(client, parent):
     assert response.json() == {
         "configured": False,
         "redirect_uri": REDIRECT_URI,
+        "feeds_configured": False,
         "family_color": "pink",
         "holidays": {"region": None, "public": False, "school": False},
         "connections": [],
