@@ -9,25 +9,41 @@ import { TODAY_KEY } from './today'
 export const SPECIES = [
   'cat',
   'dog',
-  'fox',
-  'dragon',
-  'unicorn',
   'horse',
-  'snow_leopard',
-  'giraffe',
-  'turtle',
-  'shark',
-  'dolphin',
-  'panda',
   'rabbit',
-  'penguin',
+  'fox',
+  'red_panda',
+  'panda',
   'koala',
+  'hedgehog',
+  'hamster',
+  'capybara',
+  'otter',
+  'axolotl',
+  'duck',
+  'pig',
+  'sheep',
+  'alpaca',
+  'deer',
+  'elephant',
+  'giraffe',
+  'lion',
+  'tiger',
+  'snow_leopard',
+  'polar_bear',
+  'penguin',
+  'owl',
+  'turtle',
+  'dolphin',
+  'shark',
+  'narwhal',
 ] as const
-export type Species = (typeof SPECIES)[number]
+/** Drache und Einhorn aus 1.6: nicht mehr zur Wahl, bestehende Tiere bleiben. */
+export type Species = (typeof SPECIES)[number] | 'dragon' | 'unicorn'
 export type Stage = 'egg' | 'baby' | 'kid' | 'teen' | 'grown'
 export type Trick =
   'spin' | 'jump' | 'music' | 'bubbles' | 'rainbow' | 'fireworks' | 'rocket' | 'magic'
-export type ItemSlot = 'head' | 'face' | 'toy' | 'place'
+export type ItemSlot = 'head' | 'face' | 'toy' | 'place' | 'bed'
 export type CompanionMode = 'both' | 'companion' | 'rewards'
 
 export interface CompanionItem {

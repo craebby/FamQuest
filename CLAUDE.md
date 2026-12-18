@@ -295,6 +295,17 @@ Familien legt nur der Betreiber an, per Einladungslink. Mit Apps & Links und Abe
    eigener Abschnitt unter „Einstellungen“, bis zu acht) und Abendmodus (Schalter für die Familie,
    ab Sonnenuntergang laut Open-Meteo bis zum Ende des Nachtfensters bzw. 06:00, je Gerät abschaltbar)
 
+## Etappen (Phase 18: Pixel-Tiere)
+
+Entschieden: Die Tiere kommen aus dem gekauften Pack „Cozy Pixel Animals“ (CC0, liegt nur lokal in
+`CozyPixelAnimals/`, nicht im Repo; `scripts/pixel_animals.py` schneidet die Sheets zu), keine
+eigenen SVG-Zeichnungen. 30 Arten, Drache und Einhorn bleiben nur für bestehende Tiere; von der
+Seite gesehen, Pinguin, Eule und Koala von vorn; kein Kopfschmuck, dafür Spielzeug, Schlafplatz und
+Kulisse. Als 1.9.0 veröffentlicht. Gearbeitet wurde auf dem Branch `phase-18-tier`.
+
+1. Pixel-Tiere: Arten, Animationen, Spielen und Schlafplatz, Kunststücke, Wachsen, Ei
+2. Feinschliff mit dem Kind
+
 ## Etappen (Phase 19: Kalender per Link)
 
 Entschieden: Wunsch nach iCloud-Kalender und Untis-Stundenplan. Zuerst Abo per ICS-Link (nur lesen,

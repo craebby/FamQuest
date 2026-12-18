@@ -10,12 +10,12 @@ Self-hosted, zweisprachige (Deutsch/Englisch) Familien-App für ein Touchscreen-
 Eine Installation gehört einer Familie, auf Wunsch auch [mehreren](#mehrere-familien). Alles läuft lokal in Docker, ohne Cloud-Dienste und
 ohne externe CDNs. Die vollständige Spezifikation steht in [`docs/SPEC.md`](docs/SPEC.md).
 
-> **Status:** Version 1.8. Enthält das Aufgabensystem (Routinen, Familienansicht, Punkte,
+> **Status:** Version 1.9. Enthält das Aufgabensystem (Routinen, Familienansicht, Punkte,
 > Belohnungen, Kontrolle durch die Eltern), den Google Kalender und Kalender per Link (z. B. iCloud, Untis), die Startseite „Heute“
 > als Wochen-Dashboard mit Wetter, den Bilderrahmen mit Nachtmodus, den Essensplan, die
 > Einkaufsliste, den Haushalt (Putzplan mit Ampel, „Zu erledigen“), die Küchenansicht fürs
 > kleine Tablet, Rezepte mit optionaler Mealie-Anbindung und die Einkaufsliste als installierbare
-> App, die im Laden auch ohne Netz funktioniert und sich nach Läden sortiert, dazu API-Schlüssel für Home Assistant und einen Bon-Drucker, das Begleiter-Tier für Kinder, eigene Apps am Display, einen Abendmodus und auf Wunsch mehrere Familien auf einer Installation. Der Feinschliff läuft im Alltag weiter (siehe [Roadmap](#roadmap)).
+> App, die im Laden auch ohne Netz funktioniert und sich nach Läden sortiert, dazu API-Schlüssel für Home Assistant und einen Bon-Drucker, das Begleiter-Tier für Kinder mit bewegten Pixel-Tieren, eigene Apps am Display, einen Abendmodus und auf Wunsch mehrere Familien auf einer Installation. Der Feinschliff läuft im Alltag weiter (siehe [Roadmap](#roadmap)).
 
 **Ausprobieren ohne Installation:** [demo-de.kaufmann.city](https://demo-de.kaufmann.city/) –
 „Demo öffnen“ antippen, die Eltern-PIN steht auf der Anmeldeseite. Die Beispielfamilie setzt sich
@@ -113,7 +113,7 @@ docker compose up -d --build
 ```
 
 `main` hat immer den neuesten Stand. Für eine feste Version stattdessen ein
-[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v1.8.0`,
+[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v1.9.0`,
 danach `docker compose up -d --build`.
 
 Unter macOS `sed -i ''` statt `sed -i` verwenden oder die `.env` einfach von Hand bearbeiten.
@@ -429,16 +429,20 @@ später geändert oder gelöscht wird. Die Vorschläge stehen in `frontend/src/p
 
 ## Begleiter-Tier
 
-*Neu in 1.6.* Jedes Kind sucht sich am Display ein eigenes
+*Neu in 1.6, Pixel-Tiere seit 1.9.* Jedes Kind sucht sich am Display ein eigenes
 Tier aus und versorgt es, indem es seine Aufgaben erledigt. Alles funktioniert über Bilder, also
 auch für Kinder, die noch nicht lesen.
 
-![Mias Einhorn als Teenager mit Mütze und Sonnenblume, darunter die gelernten Kunststücke](docs/screenshots/de/companion.png)
+![Mias Pixel-Pferd frisst Möhren auf seiner Wiese, mit Drachen, Körbchen und Sonnenblume, darunter die gelernten Kunststücke](docs/screenshots/de/companion.png)
 
 - **Tier aussuchen:** Die **Pfote** in der Navigationsleiste führt zum Tier des Kindes (bei mehreren
-  Kindern erst das Kind antippen). Zur Wahl stehen 15 Tiere: Katze, Hund, Fuchs, Drache, Einhorn,
-  Pferd, Schneeleopard, Giraffe, Schildkröte, Hai, Delfin, Panda, Hase, Pinguin und Koala. Ein Name
-  ist freiwillig.
+  Kindern erst das Kind antippen). Zur Wahl stehen 30 bewegte Pixel-Tiere, z. B. Katze, Hund,
+  Pferd, Hase, Fuchs, Roter Panda, Igel, Capybara, Axolotl, Alpaka, Elefant, Pinguin, Eule und
+  Narwal. Ein Name ist freiwillig. Drachen und Einhörner aus 1.6 bleiben, wie sie sind, lassen sich
+  aber nicht mehr neu aussuchen.
+- **Lebendig auf der Wiese:** Das Tier spaziert herum, setzt sich zwischendurch, spielt mit seinem
+  Spielzeug, schläft auf seinem Schlafplatz, wenn nichts zu tun ist, und freut sich mit Herzchen,
+  wenn alles erledigt ist.
 - **Füttern:** Jede heute erledigte Aufgabe (auch Extras) ist eine Portion Lieblingsfutter. Das Tier
   frisst mit Herzchen, alle drei Portionen macht es ein Häufchen zum Wegtippen. Ist alles erledigt,
   was heute zählt, gibt es Konfetti und das Tier tanzt. Neben dem Kind unter „Aufgaben“ hüpft das
@@ -449,13 +453,17 @@ auch für Kinder, die noch nicht lesen.
 - **Nichts wird bestraft:** Das Tier wird nicht krank, schrumpft nicht und stirbt nicht. Ist nichts
   zu tun, schläft es nur.
 - **Wachsen:** An jedem Tag mit mindestens einer Erledigung wächst das Tier ein Stück: Ei (am ersten
-  Tag mit Riss), Baby in der Eierschale ab Tag 2, Kind ab Tag 12, Teenager mit Kopfhörern
-  ab Tag 25, groß ab Tag 42. Unterwegs lernt es je Stufe zwei Kunststücke, schon als Baby (Pirouette, Salto, Tanzen, Seifenblasen, Regenbogen,
-  Feuerwerk, Raketenflug, Zaubern; das letzte an Tag 60, also nach rund zwei Monaten täglicher
+  Tag mit Riss), Baby ab Tag 2, Kind ab Tag 12, Teenager ab Tag 25, groß ab Tag 42. Mit jeder Stufe
+  wird es größer und wächst beim nächsten Blick mit Glitzern; manche Tiere beginnen als Jungtier
+  (Kätzchen, Pinguinküken, Entlein, Ferkel, Lamm, Kitz, Babyelefant). Unterwegs lernt es je Stufe
+  zwei Kunststücke, schon als Baby (Pirouette, Sprung, Tanzen, Seifenblasen, Regenbogen,
+  Feuerwerk, Wettrennen über die Wiese, Zaubern; das letzte an Tag 60, also nach rund zwei Monaten täglicher
   Pflege), zeigt sie auf Tipp und zwischendurch von selbst. Pfoten zeigen den Weg zum Nächsten:
   das Tier für eine neue Stufe, ein Geschenk für ein neues Kunststück.
-- **Zubehör:** Mit Punkten kauft das Kind Schleife, Krone, Sonnenbrille, Luftballon, Häuschen und
-  mehr (15–80 Punkte) und zieht es per Tipp an oder aus. Die Buchungen stehen wie eingelöste
+- **Zubehör:** Mit Punkten kauft das Kind Spielzeug (Luftballon, Drachen, Ball, Wollknäuel,
+  Frisbee …), einen Schlafplatz (Körbchen, Zelt, Bettchen) und Kulisse (Sonnenblume, Regenbogen,
+  Häuschen …) für 15–80 Punkte und stellt es per Tipp hin oder räumt es weg. Pixel-Tiere tragen
+  nichts auf dem Kopf; Mützen und Brillen gibt es weiter für Drachen und Einhörner aus 1.6. Die Buchungen stehen wie eingelöste
   Belohnungen in der Punkte-Historie.
 - **Elternbereich → Belohnungen → Begleiter-Tier:** je Kind „Tier und Belohnungen“ (Standard), „Nur
   Tier“ (das Geschenk verschwindet für dieses Kind) oder „Nur Belohnungen“ (kein Tier), dazu „Neues
@@ -1688,8 +1696,12 @@ einziges App-Image, das als unprivilegierter Benutzer läuft.
 
 ## Roadmap
 
-Aktueller Stand: **1.8** ([Releases](https://github.com/craebby/FamQuest/releases)). Die Versionen
-nach 1.8 sind ein erster Plan und können sich noch ändern.
+Aktueller Stand: **1.9** ([Releases](https://github.com/craebby/FamQuest/releases)). Die Versionen
+nach 1.9 sind ein erster Plan und können sich noch ändern.
+
+**1.9: veröffentlicht.** Das Tier, Teil zwei (Phase 18 unten): 30 bewegte Pixel-Tiere, die laufen,
+spielen, auf ihrem Schlafplatz schlafen und mit Glitzern wachsen, Kunststücke mit eigenen
+Bewegungen, neues Spielzeug und Schlafplätze.
 
 **1.8: veröffentlicht.** Kalender per Link (Phase 19 unten): einen geteilten iCloud-Kalender, den
 Untis-Stundenplan oder jeden anderen iCal-Link abonnieren, nur lesend.
@@ -1850,6 +1862,13 @@ Feinschliff läuft im Alltag weiter.
 - [ ] 2. Feinschliff mit dem Kind (Tier auf „Heute“ und in der Küchenansicht, Feier am Ende eines
   Routinenblocks)
 
+**Pixel-Tiere (Phase 18):** veröffentlicht mit 1.9.
+
+- [x] 1. Pixel-Tiere aus „Cozy Pixel Animals“ (CC0) statt Emojis: 30 Arten, die laufen, sitzen,
+  spielen, auf ihrem Schlafplatz schlafen, fressen und sich freuen; Ei im Pixel-Stil, Wachsen mit
+  Glitzern, Kunststücke mit eigenen Bewegungen, neues Spielzeug und Schlafplätze
+- [ ] 2. Feinschliff mit dem Kind
+
 **Druckmodul (Phase 16):** veröffentlicht mit 1.6.
 
 - [x] 1. Kalenderwoche drucken (Knopf im Kalender, `POST /api/v1/calendar/print` für Home
@@ -1879,12 +1898,6 @@ Feinschliff läuft im Alltag weiter.
   nächsten Tage, per Wisch Routine der Kinder, Haushalt und Einkauf, Kopf mit Datum, Wetter und
   Uhr, Nachtmodus; dazu im Essensplan der Knopf „Foto für …“ direkt beim geplanten Gericht
 - [ ] 2. Feinschliff am echten Tablet
-
-**1.9: Das Tier, Teil zwei**
-
-- Pixel-Tiere statt Emojis (rund 30 Arten), die über ihre Wiese laufen, fressen und sich freuen;
-  mehr Charakter je Art, eigene Reaktionen und Fähigkeiten; weitere Ideen aus dem Alltag mit den
-  Kindern
 
 **2.0: Apple-Kalender und Stundenplan**
 
@@ -1992,4 +2005,5 @@ betreibt, muss deren Quellcode unter derselben Lizenz veröffentlichen.
 
 FamQuest wird ohne jede Gewährleistung bereitgestellt; Details stehen im Lizenztext (englisch). Die
 mitgelieferten [Fluent-Emoji](https://github.com/microsoft/fluentui-emoji)-Symbole sind © Microsoft,
-MIT-Lizenz.
+MIT-Lizenz. Die Pixel-Tiere stammen aus „Cozy Pixel Animals“ (CC0, gemeinfrei); danke an den
+Urheber.

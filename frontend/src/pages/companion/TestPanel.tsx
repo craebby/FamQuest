@@ -2,11 +2,13 @@ import { useTranslation } from 'react-i18next'
 
 import {
   type Companion,
+  type Species,
   STAGE_STARTS,
   type Stage,
   TRICK_STARTS,
   type Trick,
 } from '../../api/companions'
+import { SpeciesIcon } from './pixel'
 
 /**
  * Testmodus (nur mit `?test=1` in der Adresse): Pflegetage und Portionen nur in der Anzeige
@@ -16,6 +18,8 @@ export interface TestState {
   days: number
   food: number
   allDone: boolean
+  /** Ein anderes Tier nur zum Anschauen. */
+  species?: Species
 }
 
 const MAX_DAYS = 60
@@ -37,10 +41,12 @@ export function previewCompanion(companion: Companion, days: number): Companion 
 
 export function TestPanel({
   state,
+  species,
   onChange,
   onExit,
 }: {
   state: TestState
+  species: Species[]
   onChange: (state: TestState) => void
   onExit: () => void
 }) {
@@ -118,6 +124,23 @@ export function TestPanel({
         >
           {t('companion.test.all_done')}
         </button>
+      </div>
+      <div className="flex flex-col gap-2">
+        <p className="text-amber-900">{t('companion.test.species')}</p>
+        <div className="flex flex-wrap gap-2">
+          {species.map((key) => (
+            <button
+              key={key}
+              type="button"
+              aria-label={t(`companion.species.${key}`)}
+              aria-pressed={state.species === key}
+              className={`${chip} px-2! ${state.species === key ? 'ring-4 ring-amber-400' : ''}`}
+              onClick={() => onChange({ ...state, species: key })}
+            >
+              <SpeciesIcon species={key} stage="grown" className="size-12" />
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   )

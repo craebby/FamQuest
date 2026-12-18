@@ -8,7 +8,7 @@ import { type Species, useChooseCompanion } from '../../api/companions'
 import type { Member } from '../../api/members'
 import { Alert, TextField } from '../../components/ui'
 import { errorMessage } from '../../errors'
-import { SPECIES_ICONS, SPECIES_STYLE } from './icons'
+import { SpeciesIcon } from './pixel'
 
 /** Das Kind sucht sich sein Tier aus: große Bilder, ein Tipp, dann Haken. */
 export function ChooseAnimal({ member, species }: { member: Member; species: Species[] }) {
@@ -18,7 +18,6 @@ export function ChooseAnimal({ member, species }: { member: Member; species: Spe
   const choose = useChooseCompanion(member.id)
 
   if (picked) {
-    const Animal = SPECIES_ICONS[picked]
     return (
       <form
         className="mx-auto flex w-full max-w-md flex-col items-center gap-5 rounded-[2.5rem] bg-white p-6 shadow-sm"
@@ -28,11 +27,7 @@ export function ChooseAnimal({ member, species }: { member: Member; species: Spe
         }}
       >
         <div className="relative">
-          <Animal
-            className="size-48 animate-pet-bob"
-            style={SPECIES_STYLE[picked]}
-            aria-hidden="true"
-          />
+          <SpeciesIcon species={picked} animated className="size-48" />
           <EggIcon className="absolute -right-6 bottom-0 size-16" aria-hidden="true" />
         </div>
         <p className="text-3xl font-extrabold text-slate-800">{t(`companion.species.${picked}`)}</p>
@@ -74,7 +69,6 @@ export function ChooseAnimal({ member, species }: { member: Member; species: Spe
       </h2>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-4">
         {species.map((key) => {
-          const Animal = SPECIES_ICONS[key]
           return (
             <li key={key}>
               <button
@@ -82,7 +76,7 @@ export function ChooseAnimal({ member, species }: { member: Member; species: Spe
                 onClick={() => setPicked(key)}
                 className="flex w-full flex-col items-center gap-2 rounded-3xl bg-white p-4 shadow-sm transition-transform hover:bg-orange-50 focus-visible:outline-4 focus-visible:outline-orange-400 active:scale-95 motion-reduce:active:scale-100"
               >
-                <Animal className="size-24" style={SPECIES_STYLE[key]} aria-hidden="true" />
+                <SpeciesIcon species={key} className="size-24" />
                 <span className="text-lg font-bold text-slate-700">
                   {t(`companion.species.${key}`)}
                 </span>

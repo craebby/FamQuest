@@ -244,6 +244,15 @@ Manche Familien pflegen alle Termine in einem Kalender und erkennen die Person a
 - Gezeichnet mit dem gebündelten Emoji-Set und eigenen Animationen (CSS, „Bewegung reduzieren“ wird beachtet), ohne 3D und ohne Text, den ein Kind lesen muss.
 - Testmodus für Eltern: `/companion?test=1` zeigt einen Kasten, der Pflegetage, Portionen und „alles erledigt“ nur in der Anzeige verstellt (nichts wird gespeichert; Zubehör kaufen und Umbenennen bleiben echt).
 
+**Pixel-Tiere** *(Phase 18, entschieden am 2026-12-16, veröffentlicht mit 1.9)*
+
+- Die Tiere kommen aus dem Pack „Cozy Pixel Animals“ (CC0), nicht aus dem Emoji-Set: 30 Arten (Katze, Hund, Pferd, Hase, Fuchs, Roter Panda, Panda, Koala, Igel, Hamster, Capybara, Otter, Axolotl, Ente, Schwein, Schaf, Alpaka, Reh, Elefant, Giraffe, Löwe, Tiger, Schneeleopard, Eisbär, Pinguin, Eule, Schildkröte, Delfin, Hai, Narwal). `scripts/pixel_animals.py` schneidet aus dem Pack je Tier ein kleines Sheet (Stehen, Laufen, Rennen, Sitzen, Schlafen, Fressen, Freuen; vier Richtungen); das Pack selbst liegt nicht im Repo. Kampf, Verletzt und Tod werden nicht genutzt.
+- Drache und Einhorn gibt es im Pack nicht: Bestehende Tiere dieser Arten bleiben als Emoji, neu aussuchen lassen sie sich nicht mehr.
+- Ansicht von der Seite; Pinguin, Eule und Koala schauen im Stand nach vorn. Das Tier spaziert über die Wiese, setzt sich, spielt mit seinem Spielzeug (das hüpft mit), wartet bei Hunger still, schläft ohne Aufgaben (auf dem Schlafplatz, wenn es einen hat) und freut sich, wenn alles erledigt ist.
+- Wachsen: je Stufe größer; Baby und Kind als Jungtier, wo das Pack eines hat (Kätzchen, Pinguinküken, Entlein, Ferkel, Lamm, Kitz, Babyelefant; das Pony fürs Pferd wirkte fremd). Hat das Tier seit dem letzten Blick (je Gerät) eine Stufe erreicht, wächst es mit Glitzern. Das Ei ist im Pixel-Stil gezeichnet.
+- Kunststücke mit eigener Choreografie: Pirouette (schnell links/rechts), Sprung, Tanzen (freuen und im Takt umdrehen), Wettrennen quer über die Wiese statt Raketenflug, die übrigen mit Freu-Animation und Effekten.
+- Zubehör: kein Kopfschmuck und keine Brillen für Pixel-Tiere (im Laden ausgeblendet, bereits gekaufte bleiben für Emoji-Tiere). Neu: Wollknäuel und Frisbee (Spielzeug) und der Platz „Schlafplatz“ mit Körbchen, Zelt und Bettchen.
+
 **Druckmodul** *(Phase 16, entschieden am 2026-12-04, veröffentlicht mit 1.6)*
 
 - Kalenderwoche drucken: Knopf „Woche drucken“ in der Kalenderansicht (ohne PIN, wie die Einkaufsliste) schickt die gezeigte Woche an den Bon-Drucker (`kind: calendar_week` mit Text fester Breite, Markup `# Woche 49` / `## Montag, 30.11.` / `- 08:00 Termin (Person)` und den Tagen als Daten). Personen wie in FamQuest zugeordnet (Kalender, Terminfarbe, Familie), Feiertage, Tage ohne Termine als „frei“.

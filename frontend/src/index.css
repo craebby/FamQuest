@@ -92,6 +92,7 @@
   --animate-pet-dance: pet-dance 1.2s ease-in-out infinite;
   --animate-pet-rocket: pet-rocket 2200ms ease-in-out;
   --animate-pet-magic: pet-magic 2000ms ease-in-out;
+  --animate-pet-grow: pet-grow 1600ms ease-out;
   --animate-egg-wobble: egg-wobble 3s ease-in-out infinite;
   --animate-egg-shake: egg-shake 1100ms ease-in-out;
   --animate-egg-glow: egg-glow 1600ms ease-out forwards;
@@ -242,6 +243,20 @@
     }
     70% {
       opacity: 1;
+    }
+  }
+  @keyframes pet-grow {
+    0% {
+      transform: scale(0.7);
+      filter: drop-shadow(0 0 0 transparent);
+    }
+    55% {
+      transform: scale(1.18);
+      filter: drop-shadow(0 0 1.25rem #fde047);
+    }
+    100% {
+      transform: scale(1);
+      filter: drop-shadow(0 0 0 transparent);
     }
   }
   @keyframes pet-magic {

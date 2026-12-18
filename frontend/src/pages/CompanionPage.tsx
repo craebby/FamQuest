@@ -174,6 +174,7 @@ function ChildCompanion({
       {testState && (
         <TestPanel
           state={testState}
+          species={data.species}
           onChange={setTest}
           onExit={() => {
             setTest(null)
@@ -186,7 +187,7 @@ function ChildCompanion({
           key={testState ? 'test' : 'real'}
           test={testState !== null}
           member={member}
-          companion={{ ...shown, species }}
+          companion={{ ...shown, species: testState?.species ?? species }}
           items={data.items}
           date={today.date}
           food={food}

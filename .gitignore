@@ -29,3 +29,6 @@ frontend/playwright-report/
 
 # Kopie der Bereichsregeln im Image (Dockerfile)
 backend/app/area-rules.json
+
+# Gekauftes Pixel-Pack (CC0); ins Projekt kommen nur die Tiere aus scripts/pixel_animals.py
+CozyPixelAnimals/

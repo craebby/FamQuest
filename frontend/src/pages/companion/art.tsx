@@ -1,10 +1,12 @@
-import type { CSSProperties } from 'react'
+import { type CSSProperties, useState } from 'react'
 import EggIcon from '~icons/fluent-emoji-flat/egg'
 import HeadphoneIcon from '~icons/fluent-emoji-flat/headphone'
 
 import type { ItemSlot, Species, Stage } from '../../api/companions'
 import type { Mood } from './mood'
-import { type Icon, ITEM_ICONS, SPECIES_ICONS, SPECIES_STYLE } from './icons'
+import { FOOD_ICONS, type Icon, ITEM_ICONS, SPECIES_ICONS, SPECIES_STYLE } from './icons'
+import { PixelEgg, PixelPet } from './pixel'
+import { hasPixel } from './pixelSheets'
 
 /** Größe des Tiers je Stufe (Anteil an der Bühne). */
 const STAGE_SIZE: Record<Exclude<Stage, 'egg'>, string> = {
@@ -19,7 +21,7 @@ const STAGE_SIZE: Record<Exclude<Stage, 'egg'>, string> = {
  * Viele Tiere sind von der Seite gezeichnet (Kopf links), deshalb sitzt Kopfschmuck nicht einfach
  * oben in der Mitte.
  */
-const HEAD: Record<Species, { x: number; top: number; eye: number; w: number }> = {
+const HEAD: Partial<Record<Species, { x: number; top: number; eye: number; w: number }>> = {
   cat: { x: 20, top: 25, eye: 37, w: 30 },
   dog: { x: 21, top: 23, eye: 35, w: 30 },
   fox: { x: 50, top: 22, eye: 57, w: 62 },
@@ -37,8 +39,10 @@ const HEAD: Record<Species, { x: number; top: number; eye: number; w: number }> 
   koala: { x: 50, top: 16, eye: 54, w: 64 },
 }
 
+const NO_HEAD = { x: 50, top: 20, eye: 40, w: 40 }
+
 function slotStyle(species: Species, slot: 'head' | 'face' | 'toy' | 'headphones'): CSSProperties {
-  const head = HEAD[species]
+  const head = HEAD[species] ?? NO_HEAD
   switch (slot) {
     case 'head':
       return {
@@ -130,7 +134,13 @@ export function CompanionFigure({
   actionKey,
 }: FigureProps) {
   const Animal = SPECIES_ICONS[species]
+  const pixel = hasPixel(species) && stage !== 'egg'
+  const Toy = equipped.toy ? ITEM_ICONS[equipped.toy] : undefined
   const Place = equipped.place ? ITEM_ICONS[equipped.place] : undefined
+  const Bed = equipped.bed ? ITEM_ICONS[equipped.bed] : undefined
+  const pixelEgg = stage === 'egg' && hasPixel(species)
+  // Spielt das Tier mit dem Spielzeug, hüpft es kurz mit.
+  const [toyKey, setToyKey] = useState(0)
   const idle =
     mood === 'sleepy'
       ? 'animate-pet-breathe'
@@ -152,8 +162,29 @@ export function CompanionFigure({
           }}
         />
       )}
-      {/* Schatten auf dem Boden */}
-      <div className="absolute bottom-[8%] left-1/2 h-[6%] w-[46%] -translate-x-1/2 rounded-[50%] bg-slate-900/10" />
+      {/* Schatten auf dem Boden (Pixel-Tiere bringen ihren eigenen mit) */}
+      {!pixel && (
+        <div className="absolute bottom-[8%] left-1/2 h-[6%] w-[46%] -translate-x-1/2 rounded-[50%] bg-slate-900/10" />
+      )}
+      {Bed && (
+        // Schlafplatz links auf der Wiese; dort schläft das Pixel-Tier.
+        <Bed
+          aria-hidden="true"
+          data-testid="pet-bed"
+          className="absolute bottom-[7%] left-[16%] w-[22%]"
+          style={{ height: 'auto' }}
+        />
+      )}
+      {pixel && Toy && (
+        // Spielzeug liegt auf der Wiese; das Tier läuft ab und zu hin und spielt damit.
+        <Toy
+          key={toyKey}
+          aria-hidden="true"
+          data-testid="pet-toy"
+          className={`absolute bottom-[8%] left-[2%] w-[15%] origin-bottom ${toyKey ? 'animate-pet-hop' : ''}`}
+          style={{ height: 'auto' }}
+        />
+      )}
       {stage === 'egg' && motion && (
         // Das Ei leuchtet bei jeder Portion und jedem Tipp kurz auf.
         <div
@@ -162,15 +193,31 @@ export function CompanionFigure({
           className="absolute bottom-[4%] left-1/2 aspect-square w-[70%] -translate-x-1/2 animate-egg-glow rounded-full bg-[radial-gradient(circle,_rgba(253,224,71,0.85)_0%,_rgba(251,191,36,0.45)_40%,_transparent_70%)] opacity-0"
         />
       )}
-      {stage === 'egg' ? (
+      {pixel ? (
+        <PixelPet
+          species={species}
+          stage={stage}
+          mood={mood}
+          motion={motion}
+          actionKey={actionKey}
+          food={FOOD_ICONS[species]}
+          toy={Boolean(Toy)}
+          onPlay={() => setToyKey((value) => value + 1)}
+          bed={Boolean(Bed)}
+        />
+      ) : stage === 'egg' ? (
         <div
           key={actionKey}
           className={`absolute bottom-[10%] left-1/2 w-[38%] -translate-x-1/2 ${motion ?? 'animate-egg-wobble'}`}
         >
-          <div className="relative">
-            <EggIcon aria-hidden="true" className="size-full" style={{ height: 'auto' }} />
-            {careDays > 0 && <Cracks />}
-          </div>
+          {pixelEgg ? (
+            <PixelEgg cracked={careDays > 0} className="block w-full" />
+          ) : (
+            <div className="relative">
+              <EggIcon aria-hidden="true" className="size-full" style={{ height: 'auto' }} />
+              {careDays > 0 && <Cracks />}
+            </div>
+          )}
         </div>
       ) : (
         <div
@@ -178,11 +225,13 @@ export function CompanionFigure({
           style={{ width: STAGE_SIZE[stage] }}
         >
           <div key={actionKey} className={`relative origin-bottom ${motion ?? idle}`}>
-            <Animal
-              aria-hidden="true"
-              className="block size-full"
-              style={{ height: 'auto', ...SPECIES_STYLE[species] }}
-            />
+            {Animal && (
+              <Animal
+                aria-hidden="true"
+                className="block size-full"
+                style={{ height: 'auto', ...SPECIES_STYLE[species] }}
+              />
+            )}
             {stage === 'teen' && !equipped.head && (
               // Der Teenager trägt Kopfhörer, solange er keinen Kopfschmuck aufhat.
               <HeadphoneIcon
@@ -206,7 +255,7 @@ export function CompanionFigure({
           {stage === 'baby' && <Shell className="absolute -bottom-[8%] left-[-8%] w-[116%]" />}
         </div>
       )}
-      {mood === 'sleepy' && stage !== 'egg' && (
+      {mood === 'sleepy' && stage !== 'egg' && !pixel && (
         <span
           aria-hidden="true"
           className="absolute top-[18%] right-[18%] animate-zzz text-4xl font-extrabold text-sky-400"

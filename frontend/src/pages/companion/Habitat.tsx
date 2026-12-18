@@ -16,6 +16,7 @@ import {
   type Companion,
   type CompanionItem,
   type Species,
+  type Stage,
   STAGE_STARTS,
   TRICK_STARTS,
   useBuyItem,
@@ -27,23 +28,17 @@ import { Alert, Button, TextField } from '../../components/ui'
 import { errorMessage } from '../../errors'
 import { colorTokens } from '../../memberColors'
 import { CompanionFigure, Particles } from './art'
-import {
-  FOOD_ICONS,
-  HeartIcon,
-  ITEM_ICONS,
-  type Icon,
-  SPECIES_ICONS,
-  SPECIES_STYLE,
-  SparklesIcon,
-  TRICKS,
-} from './icons'
+import { FOOD_ICONS, HeartIcon, ITEM_ICONS, type Icon, SparklesIcon, TRICKS } from './icons'
 import { moodFor } from './mood'
+import { SpeciesIcon } from './pixel'
+import { hasPixel } from './pixelSheets'
 import { useDailyCounter } from './useDailyCounter'
 
 /** Alle so vielen Portionen macht das Tier ein Häufchen (zum Wegtippen). */
 const FOOD_PER_POOP = 3
 /** Das große Tier zeigt von selbst ab und zu ein Kunststück. */
 const SHOW_OFF_MS = 30 * 1000
+const STAGE_ORDER = Object.keys(STAGE_STARTS) as Stage[]
 
 interface Action {
   motion?: string
@@ -109,6 +104,17 @@ export function Habitat({
       else play('animate-pet-munch', [HeartIcon, FOOD_ICONS[species]])
     } else if (food < seenFood) setSeenFood(food)
   }, [food, seenFood, setSeenFood, species, isEgg])
+
+  // Neue Stufe seit dem letzten Blick: Das Tier wächst mit Glitzern ein Stück.
+  const stage = companion.stage
+  useEffect(() => {
+    const key = `famquest.companion.stage.${member.id}${suffix}`
+    const seen = localStorage.getItem(key)
+    localStorage.setItem(key, stage)
+    if (seen && STAGE_ORDER.indexOf(stage) > STAGE_ORDER.indexOf(seen as Stage)) {
+      play('animate-pet-grow', [SparklesIcon, StarIcon])
+    }
+  }, [member.id, suffix, stage])
 
   // Das große Tier zeigt zwischendurch von selbst, was es kann.
   const tricks = companion.tricks
@@ -349,7 +355,6 @@ function CompanionName({
 function Growth({ companion }: { companion: Companion & { species: Species } }) {
   const { t } = useTranslation()
   const days = companion.care_days
-  const Animal = SPECIES_ICONS[companion.species]
   // Nächstes Ereignis: neue Stufe oder neues Kunststück, je nachdem, was zuerst kommt.
   const lastTrick = companion.tricks.at(-1)
   const start = Math.max(STAGE_STARTS[companion.stage], lastTrick ? TRICK_STARTS[lastTrick] : 0)
@@ -389,7 +394,9 @@ function Growth({ companion }: { companion: Companion & { species: Species } }) 
         {next === 'trick' ? (
           <GiftIcon className="size-12 animate-pet-wiggle" />
         ) : (
-          <Animal
+          <SpeciesIcon
+            species={companion.species}
+            stage={next}
             className={
               next === 'baby'
                 ? 'size-9'
@@ -399,7 +406,6 @@ function Growth({ companion }: { companion: Companion & { species: Species } }) 
                     ? 'size-12'
                     : 'size-14'
             }
-            style={SPECIES_STYLE[companion.species]}
           />
         )}
       </span>
@@ -424,7 +430,12 @@ function Shop({
 }) {
   const { t } = useTranslation()
   const wear = useWearItem(member.id)
-  const sorted = [...items].sort((a, b) => a.cost - b.cost)
+  // Pixel-Tiere tragen nichts am Kopf: Spielzeug und Kulisse stehen neben ihnen.
+  const shown =
+    companion.species && hasPixel(companion.species)
+      ? items.filter((item) => item.slot !== 'head' && item.slot !== 'face')
+      : items
+  const sorted = [...shown].sort((a, b) => a.cost - b.cost)
   return (
     <section aria-label={t('companion.shop')} className="flex flex-col gap-3">
       <h2 className="flex items-center gap-2 text-2xl font-extrabold text-slate-800">
