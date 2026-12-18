@@ -391,12 +391,15 @@ class CalendarConnection(Base):
     __table_args__ = (UniqueConstraint("provider", "account_id"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    # Erweiterbare Werte, bewusst kein Datenbank-Enum; vorerst nur "google".
+    # Erweiterbare Werte, bewusst kein Datenbank-Enum: "google" oder "ics" (Abo per Link).
     provider: Mapped[str] = mapped_column(String(20))
-    # Stabile Konto-Id des Anbieters (bei Google `sub`) und die E-Mail zur Anzeige.
+    # Stabile Konto-Id des Anbieters (bei Google `sub`, beim Abo ein Hash des Links) und zur
+    # Anzeige die E-Mail (beim Abo der Host).
     account_id: Mapped[str] = mapped_column(String(255))
     account_email: Mapped[str] = mapped_column(String(254))
-    refresh_token: Mapped[str] = mapped_column(Text)
+    # Nur bei Google; ein Abo hat stattdessen den verschlüsselten Link.
+    refresh_token: Mapped[str | None] = mapped_column(Text)
+    feed_url: Mapped[str | None] = mapped_column(Text)
     access_token: Mapped[str | None] = mapped_column(Text)
     access_token_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # "ok" oder "reconnect" (Zugriff widerrufen, Token ungültig); siehe app.google.

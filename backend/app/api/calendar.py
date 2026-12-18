@@ -1,13 +1,14 @@
 from datetime import datetime, timedelta
 from typing import Annotated, Literal
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, BackgroundTasks, Request, status
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, exists, func, select
 
-from app import google
+from app import google, ics_feed
 from app.auth import (
     SESSION_COOKIE,
     CurrentSession,
@@ -18,8 +19,15 @@ from app.auth import (
     utcnow,
 )
 from app.calendar_colors import COLOR_IDS, ColorRules
-from app.calendar_sync import clear_events, refresh_calendar_list, sync_all
+from app.calendar_sync import (
+    clear_events,
+    refresh_calendar_list,
+    store_feed,
+    sync_all,
+    window_for,
+)
 from app.config import get_settings
+from app.crypto import encrypt
 from app.demo_mode import NotInDemo
 from app.errors import ApiError
 from app.holidays import REGIONS
@@ -64,7 +72,8 @@ class CalendarOut(BaseModel):
 
 class ConnectionOut(BaseModel):
     id: int
-    provider: str
+    provider: Literal["google", "ics"]
+    # Bei Google die E-Mail, beim Abo der Host des Links (der Link selbst bleibt geheim).
     account_email: str
     status: Literal["ok", "reconnect"]
     # False: Das Konto wurde verbunden, bevor FamQuest Termine ändern konnte; neu verbinden hilft.
@@ -85,6 +94,8 @@ class CalendarSettingsOut(BaseModel):
     configured: bool
     # Muss in der Google Cloud Console als „Autorisierte Weiterleitungs-URI“ eingetragen sein.
     redirect_uri: str
+    # False, solange TOKEN_ENCRYPTION_KEY fehlt; dann lassen sich keine Abos speichern.
+    feeds_configured: bool
     family_color: str
     holidays: HolidaySettings
     connections: list[ConnectionOut]
@@ -108,6 +119,14 @@ class CalendarStatusOut(BaseModel):
     # Mindestens ein Kalender ist ausgewählt oder Feiertage/Ferien sind eingeschaltet;
     # sonst zeigt das Display keinen Kalender an.
     enabled: bool
+
+
+class FeedIn(BaseModel):
+    url: Annotated[str, Field(min_length=1, max_length=ics_feed.URL_MAX_LENGTH)]
+    # Leer: Name aus der Datei (X-WR-CALNAME), sonst der Host.
+    name: Annotated[str, Field(max_length=255)] = ""
+    # None = ganze Familie.
+    member_id: int | None = None
 
 
 class ConnectOut(BaseModel):
@@ -134,6 +153,7 @@ def settings_out(request: Request, db: DbSession) -> CalendarSettingsOut:
     return CalendarSettingsOut(
         configured=get_settings().calendar_configured,
         redirect_uri=redirect_uri(request),
+        feeds_configured=ics_feed.configured(),
         family_color=family.calendar_color,
         holidays=HolidaySettings(
             region=family.holiday_region,
@@ -213,7 +233,7 @@ def update_calendar(
     if not body.selected:
         clear_events(db, calendar)
     db.commit()
-    if newly_selected and get_settings().calendar_configured:
+    if newly_selected:
         # Termine gleich laden, nicht erst beim nächsten Durchlauf im Hintergrund.
         background.add_task(sync_all)
     return settings_out(request, db)
@@ -276,10 +296,64 @@ def set_holidays(
 @router.post("/sync")
 def sync_now(request: Request, auth_session: ParentSession, db: DbSession) -> CalendarSettingsOut:
     """„Jetzt aktualisieren“; läuft gerade ein Durchlauf, gilt dessen Ergebnis."""
-    if not get_settings().calendar_configured:
+    if not get_settings().calendar_configured and not ics_feed.configured():
         raise ApiError(status.HTTP_409_CONFLICT, "calendar.not_configured")
     sync_all()
     db.expire_all()
+    return settings_out(request, db)
+
+
+@router.post("/feeds", dependencies=[NotInDemo])
+def add_feed(
+    body: FeedIn, request: Request, auth_session: ParentSession, db: DbSession
+) -> CalendarSettingsOut:
+    """Kalender per Link abonnieren; der Link wird gleich geprüft und die Termine geladen."""
+    if not ics_feed.configured():
+        raise ApiError(status.HTTP_409_CONFLICT, "calendar.feed_not_configured")
+    if body.member_id is not None and db.get(FamilyMember, body.member_id) is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "member.not_found")
+    try:
+        url = ics_feed.normalize_url(body.url)
+    except ics_feed.FeedError as exc:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, exc.code) from exc
+    account_id = ics_feed.account_id_for(url)
+    duplicate = select(CalendarConnection).where(
+        CalendarConnection.provider == ics_feed.PROVIDER,
+        CalendarConnection.account_id == account_id,
+    )
+    if db.scalar(duplicate) is not None:
+        raise ApiError(status.HTTP_409_CONFLICT, "calendar.feed_exists")
+
+    family = get_family(db)
+    tz = ZoneInfo(family.timezone)
+    now = utcnow()
+    window = window_for(now.astimezone(tz).date())
+    try:
+        feed = ics_feed.parse(ics_feed.fetch(url), window, tz)
+    except ics_feed.FeedError as exc:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, exc.code) from exc
+
+    host = ics_feed.host_of(url)
+    connection = CalendarConnection(
+        provider=ics_feed.PROVIDER,
+        account_id=account_id,
+        account_email=host,
+        feed_url=encrypt(url),
+        created_by_user_id=auth_session.user_id,
+    )
+    db.add(connection)
+    db.flush()
+    calendar = Calendar(
+        connection_id=connection.id,
+        external_id=ics_feed.EXTERNAL_ID,
+        name=body.name.strip() or feed.name or host,
+        selected=True,
+        member_id=body.member_id,
+    )
+    db.add(calendar)
+    db.flush()
+    store_feed(db, calendar, feed, window[0], now)
+    logger.info("Kalender-Abo %s hinzugefügt (%s)", connection.id, host)
     return settings_out(request, db)
 
 
@@ -399,6 +473,7 @@ def disconnect(connection_id: int, auth_session: ParentSession, db: DbSession) -
     connection = db.get(CalendarConnection, connection_id)
     if connection is None:
         raise ApiError(status.HTTP_404_NOT_FOUND, "calendar.connection_not_found")
-    google.revoke(connection)
+    if connection.provider == "google":
+        google.revoke(connection)
     db.delete(connection)
     db.commit()

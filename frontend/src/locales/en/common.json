@@ -461,7 +461,15 @@
       "event_not_found": "This event no longer exists",
       "event_gone": "This event no longer exists at Google",
       "event_read_only": "This calendar is read-only",
-      "event_write_denied": "Google doesn't allow this change. For invitations, only the organiser can change the event."
+      "event_write_denied": "Google doesn't allow this change. For invitations, only the organiser can change the event.",
+      "feed_not_configured": "Subscribing needs TOKEN_ENCRYPTION_KEY in the configuration",
+      "feed_invalid_url": "That’s not a valid calendar link. It starts with webcal://, https:// or http://.",
+      "feed_exists": "This calendar is already subscribed",
+      "feed_not_found": "There is no calendar (any more) at this link. Maybe sharing was turned off.",
+      "feed_unreachable": "The calendar can’t be reached right now. It will be tried again later.",
+      "feed_invalid": "There is no readable calendar (iCal) at this link",
+      "feed_too_large": "This calendar is too large (more than 10 MB)",
+      "feed_key_changed": "The link can no longer be read because TOKEN_ENCRYPTION_KEY was changed. Please remove the subscription and add it again."
     },
     "weather": {
       "unavailable": "The weather is not available right now"
@@ -727,7 +735,21 @@
     },
     "print_label": "Print week",
     "printed_one": "Sent the week with 1 event.",
-    "printed_other": "Sent the week with {{count}} events."
+    "printed_other": "Sent the week with {{count}} events.",
+    "feed_title": "Subscribe to a calendar by link",
+    "feed_intro": "For a shared iCloud calendar, the school timetable from Untis or any other calendar with an iCal link (webcal:// or https://). FamQuest only reads the events and fetches them again every 15 minutes.",
+    "feed_not_configured": "Subscribing needs TOKEN_ENCRYPTION_KEY in the configuration (.env), because the link is stored encrypted. See the README for instructions.",
+    "feed_url": "Calendar link",
+    "feed_name": "Name (optional)",
+    "feed_name_placeholder": "e.g. Lena’s timetable",
+    "feed_add": "Subscribe",
+    "feed_adding": "Checking the link …",
+    "feed_status": "Subscribed by link, read-only",
+    "feed_remove": "Remove subscription",
+    "feed_remove_confirm": "Really remove the subscription from {{email}}? Its events will no longer be shown.",
+    "feed_help": "Where do I find the link?",
+    "feed_help_icloud": "In the Calendar app or on icloud.com, tap “Share” on the calendar, turn on “Public Calendar” and copy the link. Note: anyone with the link can see the events.",
+    "feed_help_untis": "In the Untis app under “Start” → “Calendar”, or in WebUntis in the timetable menu (⋮) “Subscribe to calendar”, copy the link. If it’s missing, the school hasn’t enabled it."
   },
   "regions": {
     "BW": "Baden-Württemberg",

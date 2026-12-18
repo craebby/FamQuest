@@ -502,8 +502,8 @@ eurer eigenen Installation hin und her, die Zugangs-Tokens liegen dort verschlü
 
 **Das geht (noch) nicht:**
 
-- **Andere Kalender:** Nur Google. iCal/ICS-Links, Apple-, Outlook- und Nextcloud-Kalender werden
-  nicht unterstützt; sie stehen als Idee in der [Roadmap](#roadmap).
+- **Andere Kalender:** nur lesend, per Link (siehe [unten](#kalender-per-link-abonnieren-icloud-untis)).
+  Termine anlegen und ändern geht nur bei Google; iCloud per CalDAV ist geplant.
 - **Ganze Serien (mit Absicht):** FamQuest ist für den Termin, der einem einfällt, wenn man eh am
   Küchentablet steht. Es ändert oder löscht nur einen einzelnen Termin und legt keine
   wiederkehrenden Termine an; das geht im Google Kalender, z. B. am Handy.
@@ -517,6 +517,28 @@ eurer eigenen Installation hin und her, die Zugangs-Tokens liegen dort verschlü
 - **Ohne HTTPS unter einer Domain:** Eine Installation, die nur per IP-Adresse oder `http://`
   erreichbar ist, kann sich nicht mit Google verbinden (siehe
   [Einrichtung](#zugang-bei-google-einrichten)).
+
+### Kalender per Link abonnieren (iCloud, Untis …)
+
+Jeder Kalender mit iCal-Link (`webcal://…` oder `https://…`) lässt sich abonnieren, auch ohne
+Google-Konto: ein geteilter iCloud-Kalender, der Stundenplan aus Untis, Outlook, Nextcloud oder der
+Sportverein. Unter **Kalender & Wetter → Kalender → Kalender per Link abonnieren** den Link einfügen,
+optional einen Namen vergeben und wählen, wem er gehört. FamQuest prüft den Link sofort und holt ihn
+danach alle 15 Minuten neu.
+
+- **Nur lesen:** Abonnierte Termine lassen sich in FamQuest nicht ändern; Terminfarben gibt es dort
+  auch nicht.
+- **Der Link ist geheim:** Wer ihn kennt, sieht die Termine. FamQuest speichert ihn verschlüsselt
+  (dafür braucht es `TOKEN_ENCRYPTION_KEY`, siehe [Konfiguration](#konfiguration)) und zeigt nur den
+  Host an.
+- **iCloud:** In der Kalender-App oder auf icloud.com beim Kalender auf „Teilen“ tippen,
+  „Öffentlicher Kalender“ einschalten und den Link kopieren. Änderungen in iCloud brauchen manchmal
+  etwas, bis sie im öffentlichen Link ankommen.
+- **Untis:** In der Untis-App unter „Start“ → „Kalender“ bzw. in WebUntis im Stundenplan über das
+  Menü (⋮) „Kalender abonnieren“. Die Schule muss das freigeschaltet haben; kurzfristig verlegte
+  Stunden kommen über den Link nicht immer an.
+- **Ausprobieren ohne Apple-Gerät:** Jeder öffentliche ICS-Link geht, z. B. die „Privatadresse im
+  iCal-Format“ eines Google-Kalenders.
 
 ### Kalender benutzen
 
@@ -1841,6 +1863,12 @@ Feinschliff läuft im Alltag weiter.
 - [x] 4. Aus Issue #1: Apps & Links (die Druck-Apps werden allgemeine eingebettete Webseiten) und
   Abendmodus (ab Sonnenuntergang wärmer und gedimmt)
 
+**Kalender per Link (Phase 19):** in Arbeit auf dem Branch `phase-19-kalender-abo`.
+
+- [x] 1. Kalender per Link (ICS) abonnieren, nur lesen: iCloud (öffentlicher Kalender), Untis und
+  andere, einer Person oder der Familie zugeordnet
+- [ ] 2. iCloud per CalDAV: lesen und schreiben mit app-spezifischem Passwort
+
 **Küchenansicht (Phase 8):** veröffentlicht mit 1.2, Feinschliff am echten Tablet folgt.
 
 - [x] 1. Küchenansicht unter `/kitchen` für ein 8-Zoll-Tablet im Querformat: Termine und Essen der
@@ -1912,7 +1940,7 @@ Ampel ersetzt; die Routinen der Kinder bleiben.
 
 **Ideen ohne Version**
 
-- Weitere Kalender: iCal-/ICS-Links und andere Anbieter (z. B. iCloud, Outlook, Nextcloud)
+- Weitere Kalender mit Schreibzugriff: Outlook, Nextcloud (CalDAV)
 - Bilderrahmen: Fotos aus Immich (oder Nextcloud) statt nur hochgeladener Fotos, Alben
 - Urlaubsmodus: Routinen für eine Zeit pausieren (z. B. im Urlaub) oder auf eine abgespeckte Version
   umschalten

@@ -493,8 +493,8 @@ Google and your own installation, and the access tokens are stored encrypted the
 
 **Doesn't work (yet):**
 
-- **Other calendars:** Google only. iCal/ICS links, Apple, Outlook and Nextcloud calendars aren't
-  supported; they're on the [roadmap](#roadmap) as an idea.
+- **Other calendars:** only read-only, by link (see [below](#subscribing-to-a-calendar-by-link-icloud-untis)).
+  Creating and changing events works for Google only; iCloud via CalDAV is planned.
 - **Whole series (on purpose):** FamQuest is for the event that comes to mind while you're standing
   at the kitchen tablet. It changes or deletes one occurrence only and can't create recurring
   events; do those in Google Calendar, e.g. on your phone.
@@ -507,6 +507,25 @@ Google and your own installation, and the access tokens are stored encrypted the
   can browse further, but those weeks stay empty.
 - **Without HTTPS on a domain:** an installation reachable only by IP address or `http://` can't
   connect to Google (see [setup](#setting-up-google-access)).
+
+### Subscribing to a calendar by link (iCloud, Untis …)
+
+Any calendar with an iCal link (`webcal://…` or `https://…`) can be subscribed to, without a Google
+account: a shared iCloud calendar, the school timetable from Untis, Outlook, Nextcloud or a sports
+club. Under **Calendar & weather → Calendar → Subscribe to a calendar by link**, paste the link,
+optionally give it a name and choose who it belongs to. FamQuest checks the link straight away and
+then fetches it again every 15 minutes.
+
+- **Read-only:** subscribed events can't be changed in FamQuest; there are no event colours either.
+- **The link is a secret:** whoever knows it sees the events. FamQuest stores it encrypted (it needs
+  `TOKEN_ENCRYPTION_KEY`, see [configuration](#configuration)) and shows only the host.
+- **iCloud:** in the Calendar app or on icloud.com, tap "Share" on the calendar, turn on "Public
+  Calendar" and copy the link. Changes in iCloud can take a while to show up in the public link.
+- **Untis:** in the Untis app under "Start" → "Calendar", or in WebUntis in the timetable menu (⋮)
+  "Subscribe to calendar". The school has to enable it; at short notice moved lessons don't always
+  come through the link.
+- **Trying it without an Apple device:** any public ICS link will do, e.g. the "Secret address in
+  iCal format" of a Google calendar.
 
 ### Using the calendar
 
@@ -1796,6 +1815,12 @@ in everyday use.
 - [x] 4. From issue #1: apps & links (the print apps become general embedded web pages) and evening
   mode (warmer and dimmed from sunset)
 
+**Calendar by link (phase 19):** in progress on the branch `phase-19-kalender-abo`.
+
+- [x] 1. Subscribe to calendars by link (ICS), read-only: iCloud (public calendar), Untis and
+  others, assigned to a person or the family
+- [ ] 2. iCloud via CalDAV: read and write with an app-specific password
+
 **Kitchen view (phase 8):** released with 1.2, polish on the real tablet to follow.
 
 - [x] 1. Kitchen view at `/kitchen` for an 8-inch tablet in landscape: events and meals of the next
@@ -1869,7 +1894,7 @@ them; the children's routines stay.
 
 **Ideas without a version yet**
 
-- More calendars: iCal/ICS links and other providers (e.g. iCloud, Outlook, Nextcloud)
+- More calendars with write access: Outlook, Nextcloud (CalDAV)
 - Picture frame: photos from Immich (or Nextcloud) instead of uploads only, albums
 - Holiday mode: pause routines for a while (e.g. on holiday) or switch to a slimmed-down version
 - Recipes: splitting pasted text with AI; for Mealie: single sign-on, syncing the shopping list

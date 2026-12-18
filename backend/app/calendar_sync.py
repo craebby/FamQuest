@@ -9,6 +9,9 @@ Zeitraum neu geladen und ersetzt.
 Fehler landen als Code am Kalender (`sync_error`); die zuletzt geladenen Termine bleiben sichtbar.
 """
 
+# ics_feed nutzt Hilfen von hier; ohne späte Auswertung der Typen gäbe es einen Importkreis.
+from __future__ import annotations
+
 import asyncio
 import datetime as dt
 import html
@@ -18,9 +21,10 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from app import google
+from app import google, ics_feed
 from app.auth import utcnow
 from app.config import get_settings
+from app.crypto import DecryptError, decrypt
 from app.db import SessionLocal, current_engine
 from app.families import for_each_family
 from app.holidays import refresh_school_holidays
@@ -184,6 +188,54 @@ def sync_calendar(
     db.commit()
 
 
+def store_feed(
+    db: Session, calendar: Calendar, feed: ics_feed.Feed, window_start: dt.date, now: dt.datetime
+) -> None:
+    """Termine eines Abos ersetzen die gespeicherten."""
+    db.execute(delete(CalendarEvent).where(CalendarEvent.calendar_id == calendar.id))
+    db.add_all(CalendarEvent(calendar_id=calendar.id, **event) for event in feed.events)
+    calendar.window_start = window_start
+    calendar.window_loaded_at = now
+    calendar.synced_at = now
+    calendar.sync_error = None
+    db.commit()
+    logger.info("Kalender-Abo %s neu geladen: %s Termine", calendar.id, len(feed.events))
+
+
+def _sync_feed(
+    db: Session,
+    connection: CalendarConnection,
+    window: tuple[dt.date, dt.date],
+    tz: ZoneInfo,
+    now: dt.datetime,
+) -> None:
+    """Abo (Link auf eine ICS-Datei) neu laden, wenn der Zeitraum weiterrückt oder es Zeit ist."""
+    for calendar in db.scalars(
+        select(Calendar).where(Calendar.connection_id == connection.id, Calendar.selected.is_(True))
+    ).all():
+        fresh = (
+            calendar.sync_error is None
+            and calendar.window_start == window[0]
+            and calendar.window_loaded_at is not None
+            and now - calendar.window_loaded_at < ics_feed.RELOAD_AFTER
+        )
+        if fresh:
+            continue
+        try:
+            url = decrypt(connection.feed_url or "")
+            store_feed(
+                db, calendar, ics_feed.parse(ics_feed.fetch(url), window, tz), window[0], now
+            )
+        except DecryptError:
+            db.rollback()
+            calendar.sync_error = "calendar.feed_key_changed"
+            db.commit()
+        except ics_feed.FeedError as exc:
+            db.rollback()
+            calendar.sync_error = exc.code
+            db.commit()
+
+
 def _sync_connection(
     db: Session,
     connection: CalendarConnection,
@@ -214,7 +266,7 @@ def _sync_connection(
 
 
 def sync_all(now: dt.datetime | None = None) -> bool:
-    """Ein Durchlauf: Schulferien und alle Google-Verbindungen. False, wenn schon einer läuft."""
+    """Ein Durchlauf: Schulferien, Google und Abos. False, wenn schon einer läuft."""
     now = now or utcnow()
     # Eigene Verbindung ohne offene Transaktion, die die Sperre bis zum Ende hält.
     with current_engine().connect().execution_options(isolation_level="AUTOCOMMIT") as lock:
@@ -226,8 +278,7 @@ def sync_all(now: dt.datetime | None = None) -> bool:
                 if family is None:
                     return True
                 refresh_school_holidays(db, family, now)
-                if not get_settings().calendar_configured:
-                    return True
+                google_ok = get_settings().calendar_configured
                 tz = ZoneInfo(family.timezone)
                 window = window_for(now.astimezone(tz).date())
                 connections = db.scalars(
@@ -236,7 +287,11 @@ def sync_all(now: dt.datetime | None = None) -> bool:
                     .order_by(CalendarConnection.id)
                 ).all()
                 for connection in connections:
-                    _sync_connection(db, connection, window, tz, now)
+                    if connection.provider == ics_feed.PROVIDER:
+                        if ics_feed.configured():
+                            _sync_feed(db, connection, window, tz, now)
+                    elif google_ok:
+                        _sync_connection(db, connection, window, tz, now)
         finally:
             lock.scalar(select(func.pg_advisory_unlock(_LOCK_KEY)))
     return True
