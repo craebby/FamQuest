@@ -295,8 +295,9 @@ export const useSetHolidays = () =>
 
 /** Kalender per Link (ICS) abonnieren; der Link wird gleich geprüft und geladen. */
 export const useAddFeed = () =>
-  useSettingsMutation((input: { url: string; name: string; member_id: number | null }) =>
-    api<CalendarSettings>('POST', '/calendar/feeds', input),
+  useSettingsMutation(
+    (input: { url: string; name: string; member_id: number | null; timetable: boolean }) =>
+      api<CalendarSettings>('POST', '/calendar/feeds', input),
   )
 
 /** iCloud (Apple-ID und app-spezifisches Passwort) oder ein anderer CalDAV-Server. */

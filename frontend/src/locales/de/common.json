@@ -477,7 +477,8 @@
       "caldav_forbidden": "Der Server erlaubt das nicht. Vielleicht lässt sich der Kalender nur lesen.",
       "caldav_not_found": "Auf diesem Server wurde kein Kalender gefunden",
       "caldav_conflict": "Der Termin wurde inzwischen woanders geändert. Bitte nochmal versuchen.",
-      "caldav_failed": "Der Kalender-Server hat die Anfrage abgelehnt. Bitte später nochmal versuchen."
+      "caldav_failed": "Der Kalender-Server hat die Anfrage abgelehnt. Bitte später nochmal versuchen.",
+      "timetable_needs_member": "Ein Stundenplan gehört zu einer Person. Bitte das Kind auswählen."
     },
     "weather": {
       "unavailable": "Das Wetter ist gerade nicht verfügbar"
@@ -745,11 +746,11 @@
     "printed_one": "Woche mit 1 Termin geschickt.",
     "printed_other": "Woche mit {{count}} Terminen geschickt.",
     "feed_title": "Kalender per Link abonnieren",
-    "feed_intro": "Für einen geteilten iCloud-Kalender, den Stundenplan aus Untis oder jeden anderen Kalender mit iCal-Link (webcal:// oder https://). FamQuest liest die Termine nur und holt sie alle 15 Minuten neu.",
+    "feed_intro": "Für einen geteilten iCloud-Kalender, den Sportverein oder jeden anderen Kalender mit iCal-Link (webcal:// oder https://). FamQuest liest die Termine nur und holt sie alle 15 Minuten neu.",
     "feed_not_configured": "Zum Abonnieren braucht die Konfiguration (.env) TOKEN_ENCRYPTION_KEY, denn der Link wird verschlüsselt gespeichert. Die Anleitung steht in der README.",
     "feed_url": "Link zum Kalender",
     "feed_name": "Name (optional)",
-    "feed_name_placeholder": "z. B. Stundenplan Lena",
+    "feed_name_placeholder": "z. B. Fußballverein",
     "feed_add": "Abonnieren",
     "feed_adding": "Link wird geprüft …",
     "feed_status": "Abo per Link, nur lesen",
@@ -773,7 +774,14 @@
     "caldav_new_password": "Neues Passwort eingeben",
     "timetable": "Stundenplan",
     "timetable_switch": "{{name}} als Stundenplan zeigen",
-    "timetable_hint": "Erscheint nicht im Kalender, sondern auf der eigenen Seite „Stundenplan“ (Rucksack) für das Kind."
+    "timetable_hint": "Erscheint nicht im Kalender, sondern auf der eigenen Seite „Stundenplan“ (Rucksack) für das Kind.",
+    "timetable_feed_title": "Stundenplan per Link abonnieren",
+    "timetable_feed_intro": "Für den Stundenplan der Schule, z. B. aus Untis. Die Stunden erscheinen nicht im Kalender, sondern auf der eigenen Seite „Stundenplan“ (Rucksack) für das Kind. FamQuest liest sie nur und holt sie alle 15 Minuten neu.",
+    "timetable_feed_url": "Link zum Stundenplan",
+    "timetable_feed_name_placeholder": "z. B. Klasse 3b",
+    "timetable_feed_for": "Für wen?",
+    "timetable_feed_status": "Stundenplan per Link, nur lesen",
+    "timetable_feeds": "Abonnierte Stundenpläne"
   },
   "regions": {
     "BW": "Baden-Württemberg",

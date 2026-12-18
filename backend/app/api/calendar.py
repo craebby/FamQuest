@@ -145,6 +145,8 @@ class FeedIn(BaseModel):
     name: Annotated[str, Field(max_length=255)] = ""
     # None = ganze Familie.
     member_id: int | None = None
+    # Stundenplan eines Kindes: erscheint nur auf dessen Seite „Stundenplan“.
+    timetable: bool = False
 
 
 class ConnectOut(BaseModel):
@@ -344,6 +346,8 @@ def add_feed(
     """Kalender per Link abonnieren; der Link wird gleich geprüft und die Termine geladen."""
     if not ics_feed.configured():
         raise ApiError(status.HTTP_409_CONFLICT, "calendar.feed_not_configured")
+    if body.timetable and body.member_id is None:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "calendar.timetable_needs_member")
     if body.member_id is not None and db.get(FamilyMember, body.member_id) is None:
         raise ApiError(status.HTTP_404_NOT_FOUND, "member.not_found")
     try:
@@ -383,6 +387,7 @@ def add_feed(
         name=body.name.strip() or feed.name or host,
         selected=True,
         member_id=body.member_id,
+        timetable=body.timetable,
     )
     db.add(calendar)
     db.flush()

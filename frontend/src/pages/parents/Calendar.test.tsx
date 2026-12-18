@@ -422,11 +422,18 @@ describe('Kalender per Link im Elternbereich', () => {
 
     const section = await calendarSection()
     await user.type(await section.findByLabelText('Link zum Kalender'), FEED_URL)
-    await user.type(section.getByLabelText('Name (optional)'), 'Stundenplan')
-    await user.click(section.getByRole('button', { name: 'Abonnieren' }))
+    const [form] = section.getAllByRole('button', { name: 'Abonnieren' })
+    const feedForm = within(form!.closest('form')!)
+    await user.type(feedForm.getByLabelText('Name (optional)'), 'Stundenplan')
+    await user.click(form!)
 
     const post = calls.find((call) => call.key === 'POST /api/calendar/feeds')
-    expect(post?.body).toEqual({ url: FEED_URL, name: 'Stundenplan', member_id: null })
+    expect(post?.body).toEqual({
+      url: FEED_URL,
+      name: 'Stundenplan',
+      member_id: null,
+      timetable: false,
+    })
     const [connection] = await section.findAllByTestId('calendar-connection')
     expect(within(connection!).getByText('Abo per Link, nur lesen')).toBeVisible()
     // Abos haben keine Terminfarben und kein Neu-Verbinden.
@@ -448,10 +455,10 @@ describe('Kalender per Link im Elternbereich', () => {
     renderApp('/parents/connections')
 
     const section = await calendarSection()
-    // Für iCloud und für Abos.
+    // Für iCloud, Kalender- und Stundenplan-Abos.
     expect(
       await section.findAllByText(/braucht die Konfiguration \(\.env\) TOKEN_ENCRYPTION_KEY/),
-    ).toHaveLength(2)
+    ).toHaveLength(3)
     expect(section.queryByRole('button', { name: 'Abonnieren' })).toBeNull()
   })
 })
@@ -539,6 +546,70 @@ describe('iCloud per CalDAV im Elternbereich', () => {
 })
 
 describe('Stundenplan im Elternbereich', () => {
+  it('abonniert einen Stundenplan per Link für ein Kind, eigener Kasten', async () => {
+    const user = userEvent.setup()
+    const URL = 'https://ajax.webuntis.com/WebUntis/Ical.do?school=x&key=GEHEIM'
+    const base: CalendarSettings = {
+      configured: false,
+      redirect_uri: REDIRECT_URI,
+      feeds_configured: true,
+      family_color: 'pink',
+      holidays: NO_HOLIDAYS,
+      connections: [],
+    }
+    const subscribed: CalendarSettings = {
+      ...base,
+      connections: [
+        {
+          id: 5,
+          provider: 'ics',
+          account_email: 'ajax.webuntis.com',
+          status: 'ok',
+          can_write: false,
+          created_at: '2026-12-18T20:00:00Z',
+          calendars: [
+            makeCalendar({
+              id: 8,
+              name: 'Klasse 3b',
+              selected: true,
+              member_id: 2,
+              timetable: true,
+            }),
+          ],
+        },
+      ],
+    }
+    const calls = mockParents(base, {
+      'GET /api/members': Response.json([
+        makeMember({ id: 1, name: 'Papa', role: 'parent', color: 'blue' }),
+        makeMember({ id: 2, name: 'Lena', color: 'purple' }),
+      ]),
+      'POST /api/calendar/feeds': Response.json(subscribed),
+    })
+    renderApp('/parents/connections')
+
+    const section = await calendarSection()
+    const box = within(
+      (await section.findByText('Stundenplan per Link abonnieren')).closest('form')!,
+    )
+    // Keine Familie, das Kind ist vorgewählt.
+    expect(box.queryByRole('radio', { name: 'Familie' })).toBeNull()
+    expect(box.getByRole('radio', { name: 'Lena' })).toBeChecked()
+    await user.type(box.getByLabelText('Link zum Stundenplan'), URL)
+    await user.click(box.getByRole('button', { name: 'Abonnieren' }))
+
+    expect(calls.find((call) => call.key === 'POST /api/calendar/feeds')?.body).toEqual({
+      url: URL,
+      name: '',
+      member_id: 2,
+      timetable: true,
+    })
+    // Der Stundenplan steht unter seinem Kasten, nicht bei den Kalendern.
+    const list = await box.findByRole('list', { name: 'Abonnierte Stundenpläne' })
+    expect(within(list).getByText('Stundenplan per Link, nur lesen')).toBeVisible()
+    expect(section.queryByText(/Welche Kalender sollen am Display erscheinen/)).toBeNull()
+  })
+
   it('macht einen Kalender eines Kindes zum Stundenplan', async () => {
     const user = userEvent.setup()
     const settings = withCalendars([

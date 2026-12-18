@@ -224,7 +224,7 @@ Manche Familien pflegen alle Termine in einem Kalender und erkennen die Person a
 
 **Stundenplan je Kind** *(Phase 19, Etappe 3, umgesetzt in 2.0)*
 
-- Ein Kalender, der einem Kind (oder einer anderen Person) gehört, lässt sich im Elternbereich auf „als Stundenplan zeigen“ stellen (`calendars.timetable`); ohne Person geht das nicht.
+- Eigener Kasten „Stundenplan per Link abonnieren“ im Elternbereich (ohne „Familie“, das erste Kind vorgewählt); abonnierte Stundenpläne stehen dort und nicht bei den Kalendern. Außerdem lässt sich jeder Kalender, der einer Person gehört, auf „als Stundenplan zeigen“ stellen (`calendars.timetable`); ohne Person geht das nicht (`calendar.timetable_needs_member`).
 - Stundenplan-Kalender erscheinen nicht in Kalenderansicht, „Heute“, Küchenansicht, Bilderrahmen, ICS-/JSON-Ausgabe und Kalender-Bon und lassen sich nicht beschreiben.
 - Gibt es mindestens einen, zeigt die Navigationsleiste einen Rucksack (`/timetable`). Bei mehreren Personen mit Stundenplan zuerst die Auswahl mit Avatar, sonst direkt die Woche (`/timetable/:id`): Montag bis Freitag, Samstag und Sonntag nur mit Stunden, heute hervorgehoben, laufende Stunde mit „Jetzt“, Uhrzeit und Raum, Termin-Symbole wie im Kalender, Wochen blättern. Ohne Eltern-PIN.
 
