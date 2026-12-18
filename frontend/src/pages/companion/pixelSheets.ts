@@ -18,6 +18,14 @@ interface Sheet {
   frame: number
 }
 
+/** Diese Tiere wirken von vorn besser; beim Laufen sieht man sie trotzdem von der Seite. */
+const FRONT: ReadonlySet<Species> = new Set<Species>(['penguin', 'owl', 'koala'])
+
+/** Blickrichtung im Stand: von vorn oder von der Seite, je nachdem, wie das Tier am besten wirkt. */
+export function restingFacing(species: Species, side: Facing): Facing {
+  return FRONT.has(species) ? 'down' : side
+}
+
 export function hasPixel(species: Species): boolean {
   return species in ANIMALS
 }

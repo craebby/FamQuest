@@ -65,10 +65,6 @@
       "adult": {
         "frame": 64,
         "pivot": [32, 49]
-      },
-      "young": {
-        "frame": 64,
-        "pivot": [32, 49]
       }
     },
     "snow_leopard": {

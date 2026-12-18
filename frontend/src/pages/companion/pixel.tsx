@@ -15,6 +15,7 @@ import {
   type PixelAnimation,
   PIXEL,
   pixelScale,
+  restingFacing,
   reducedMotion,
   ROWS,
   sheetFor,
@@ -94,6 +95,7 @@ export function SpeciesIcon({
         <PixelSprite
           species={species}
           stage={stage === 'egg' ? 'baby' : stage}
+          facing={restingFacing(species, 'right')}
           still={!animated}
           className="absolute"
           style={{ left: '-30%', top: '-45%', width: '160%', height: '160%' }}
@@ -189,6 +191,7 @@ export function PixelPet({ species, stage, mood, motion, actionKey, food: Food }
           : walkMs > 0
             ? 'walk'
             : resting)
+  const look: Facing = animation === 'walk' ? facing : restingFacing(species, facing)
   const width = PIXEL_SIZE[stage] * pixelScale(species, stage)
   const trick = motion && motion !== MUNCH ? motion : ''
 
@@ -205,7 +208,7 @@ export function PixelPet({ species, stage, mood, motion, actionKey, food: Food }
       }}
     >
       <div key={actionKey} className={`relative origin-bottom ${trick}`}>
-        <PixelSprite species={species} stage={stage} animation={animation} facing={facing} />
+        <PixelSprite species={species} stage={stage} animation={animation} facing={look} />
         {animation === 'eat' && (
           <Food
             aria-hidden="true"
@@ -213,7 +216,11 @@ export function PixelPet({ species, stage, mood, motion, actionKey, food: Food }
             className="absolute bottom-[22%] w-[22%] animate-pop"
             style={{
               height: 'auto',
-              ...(facing === 'left' ? { left: '12%' } : { right: '12%' }),
+              ...(look === 'left'
+                ? { left: '12%' }
+                : look === 'right'
+                  ? { right: '12%' }
+                  : { left: '39%' }),
             }}
           />
         )}

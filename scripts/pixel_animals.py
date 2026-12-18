@@ -19,7 +19,7 @@ ANIMALS = {
     "cat": ("Orange Cat", "Kitten"),
     "dog": ("Corgi", None),
     "fox": ("Fox", None),
-    "horse": ("Horse", "Pony"),
+    "horse": ("Horse", None),  # Das Pony wirkte als Fohlen fremd
     "snow_leopard": ("Snow Leopard", None),
     "giraffe": ("Giraffe", None),
     "turtle": ("Turtle", None),
