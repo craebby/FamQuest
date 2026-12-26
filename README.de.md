@@ -113,7 +113,7 @@ docker compose up -d --build
 ```
 
 `main` hat immer den neuesten Stand. Für eine feste Version stattdessen ein
-[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v2.0.1`,
+[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v2.0.2`,
 danach `docker compose up -d --build`.
 
 Unter macOS `sed -i ''` statt `sed -i` verwenden oder die `.env` einfach von Hand bearbeiten.
@@ -136,6 +136,8 @@ weitere Konten lassen sich nicht über die Oberfläche registrieren.
   eigene Adresse (z. B. `/parents/routines`), beim Neuladen bleibt man also, wo man war.
 - Die PIN lässt sich im Elternbereich ändern oder abschalten. PIN vergessen: Mit dem Passwort des
   Kontos eine neue PIN festlegen.
+- Das Passwort lässt sich unter „Einstellungen → Konto“ ändern (bisheriges und zweimal das neue);
+  auf Wunsch werden dabei alle anderen Geräte abgemeldet.
 - Nach 5 falschen Versuchen (Passwort oder PIN) sind weitere Versuche 15 Minuten lang gesperrt.
 - Familienname, Sprache der Familie und Zeitzone lassen sich im Elternbereich unter
   „Einstellungen“ ändern. Die Zeitzone bestimmt, wann ein neuer Tag beginnt (Standard: Europe/Berlin).
@@ -1514,7 +1516,9 @@ docker compose exec app python -m app.cli suspend 2       # Familie 2 sperren (u
 
 Eine gesperrte Familie kann sich nicht mehr anmelden, ihre Geräte und Schlüssel funktionieren
 nicht mehr (nach spätestens 30 Sekunden). Die erste Familie lässt sich nicht sperren. Jede
-E-Mail-Adresse gehört zu genau einer Familie.
+E-Mail-Adresse gehört zu genau einer Familie. **Löschen** entfernt eine Familie endgültig, z. B.
+eine Testfamilie: Konten, Datenbank und Uploads. Zur Sicherheit muss ihr Name eingetippt werden;
+die erste Familie lässt sich nicht löschen.
 
 **Datensicherung:** `scripts/backup.sh` (siehe [Backup und Restore](#backup-und-restore)) sichert
 zusätzlich die zentrale Liste (`famquest-central-….dump`) und jede weitere Familie als eigene Datei

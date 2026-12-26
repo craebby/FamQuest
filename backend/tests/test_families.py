@@ -362,3 +362,53 @@ def test_rename_shows_in_overview(multi, second, first):
     assert response.status_code == 200, response.text
     assert central.family(2).name == "Oma und Opa"
     assert central.family(1).name == "Familie Test"
+
+
+def delete_family(client, me, family_id, name):
+    return client.request(
+        "DELETE", f"/api/families/{family_id}", json={"name": name}, headers=csrf(me)
+    )
+
+
+def test_delete_family_removes_everything(multi, second, first):
+    first_client, first_me = first
+    client, me = second
+    unlock(client, me)
+    member = client.post("/api/members", json=LENA, headers=csrf(me)).json()
+    assert upload(client, me, member["id"], image_bytes()).status_code == 200
+    db_name = central.family(2).db_name
+    unlock(first_client, first_me)
+
+    # Ohne den richtigen Namen passiert nichts.
+    response = delete_family(first_client, first_me, 2, "Familie Falsch")
+    assert response.status_code == 422
+    assert response.json()["code"] == "families.name_mismatch"
+
+    response = delete_family(first_client, first_me, 2, " familie berger ")
+    assert response.status_code == 204
+    assert [f["id"] for f in first_client.get("/api/families").json()] == [1]
+    assert central.family_for_email(BERGER["email"]) is None
+    assert not (UPLOAD_DIR / "f2").exists()
+    admin = create_engine(get_settings().database_url("postgres"), isolation_level="AUTOCOMMIT")
+    with admin.connect() as conn:
+        exists = conn.scalar(text("SELECT 1 FROM pg_database WHERE datname = :n"), {"n": db_name})
+    admin.dispose()
+    assert exists is None
+    # Die Familie ist abgemeldet, die E-Mail-Adresse wieder frei.
+    assert client.get("/api/auth/me").status_code in (401, 403)
+    assert first_client.get("/api/auth/me").status_code == 200
+
+
+def test_first_family_cannot_be_deleted(multi, second, first):
+    first_client, first_me = first
+    unlock(first_client, first_me)
+
+    response = delete_family(first_client, first_me, 1, SETUP_DATA["family_name"])
+    assert response.json()["code"] == "families.first_not_deletable"
+    response = delete_family(first_client, first_me, 9, "Gibt es nicht")
+    assert response.json()["code"] == "families.not_found"
+    # Nur der Betreiber darf löschen.
+    client, me = second
+    unlock(client, me)
+    assert delete_family(client, me, 2, "Familie Berger").status_code == 404
+    assert central.family(2) is not None

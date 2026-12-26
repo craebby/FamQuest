@@ -54,6 +54,7 @@ import { TaskEditor } from './parents/TaskEditor'
 import { TasksSection } from './parents/TasksSection'
 import { WeatherSection } from './parents/WeatherSection'
 import { ParentsNav } from './parents/ParentsNav'
+import { PasswordForm } from './parents/PasswordForm'
 import { PhotosSection } from './parents/PhotosSection'
 import { FrameSettingsSection } from './parents/FrameSettingsSection'
 import { IntegrationsSection } from './parents/IntegrationsSection'
@@ -213,6 +214,7 @@ function NewPinFlow({
 }
 
 function ParentSettings({ me, area, onLeave }: { me: Me; area: ParentArea; onLeave: () => void }) {
+  const demo = useDemo()
   const { t } = useTranslation()
   const navigate = useNavigate()
   const setPin = useSetPin()
@@ -701,6 +703,7 @@ function ParentSettings({ me, area, onLeave }: { me: Me; area: ParentArea; onLea
               <p className="text-lg text-slate-600">
                 {t('parents.signed_in_as', { email: me.user.email })}
               </p>
+              {!demo && <PasswordForm onSaved={setNotice} />}
               <Button
                 variant="secondary"
                 className="self-start"

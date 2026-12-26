@@ -52,3 +52,11 @@ export const useSuspendFamily = () =>
       api<ManagedFamily>('PUT', `/families/${id}/suspended`, { suspended }),
     [FAMILIES_KEY],
   )
+
+/** Familie mit allen Daten endgültig löschen; zur Sicherheit mit ihrem Namen. */
+export const useDeleteFamily = () =>
+  useParentMutation(
+    ({ id, name }: { id: number; name: string }) =>
+      api<void>('DELETE', `/families/${id}`, { name }),
+    [FAMILIES_KEY],
+  )

@@ -115,7 +115,14 @@
     "pin_saved": "The new PIN has been saved.",
     "pin_disabled": "The PIN is turned off.",
     "account_section": "Account",
-    "signed_in_as": "Signed in as {{email}}"
+    "signed_in_as": "Signed in as {{email}}",
+    "change_password": "Change password",
+    "current_password": "Current password",
+    "new_password": "New password",
+    "repeat_password": "Repeat new password",
+    "logout_others": "Sign out on all other devices",
+    "logout_others_hint": "Useful if someone knows the old password. The display on the fridge then has to sign in again.",
+    "password_saved": "The new password is saved."
   },
   "parents_nav": {
     "label": "Parents' area sections",
@@ -395,7 +402,8 @@
       "invalid_credentials": "Email or password is incorrect",
       "rate_limited": "Too many attempts. Please wait a few minutes.",
       "csrf_failed": "Security check failed. Please reload the page.",
-      "family_suspended": "This family has been suspended. Please contact the administrator."
+      "family_suspended": "This family has been suspended. Please contact the administrator.",
+      "wrong_password": "The current password is wrong"
     },
     "setup": {
       "already_done": "Setup has already been completed",
@@ -559,7 +567,9 @@
     "families": {
       "not_found": "This family doesn't exist",
       "already_set_up": "This family has already been set up",
-      "first_not_suspendable": "The first family can't be suspended"
+      "first_not_suspendable": "The first family can't be suspended",
+      "first_not_deletable": "The first family can't be deleted",
+      "name_mismatch": "The name you typed doesn't match the family"
     }
   },
   "rewards": {
@@ -1535,7 +1545,12 @@
     "create": "Create family",
     "creating": "Creating …",
     "invite_ready": "Invitation link for {{name}}",
-    "invite_hint": "Valid for 7 days and only once. Whoever opens it sets up the family just like on first start. Best open it in a private window, otherwise your sign-in in this browser ends."
+    "invite_hint": "Valid for 7 days and only once. Whoever opens it sets up the family just like on first start. Best open it in a private window, otherwise your sign-in in this browser ends.",
+    "delete": "Delete",
+    "delete_warning": "{{name}} will be deleted permanently with all its data: accounts, tasks, points, photos and calendars. This can't be undone.",
+    "delete_name": "Type the name to confirm",
+    "delete_confirm": "Delete permanently",
+    "deleted": "{{name}} has been deleted."
   },
   "evening": {
     "section": "Evening mode",

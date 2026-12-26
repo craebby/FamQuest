@@ -1,5 +1,5 @@
 """Familien verwalten (Phase 17, MULTI_FAMILY): nur der Betreiber, im Elternbereich der ersten
-Familie. Anlegen per Einladungslink, neuen Link erzeugen, sperren und entsperren."""
+Familie. Anlegen per Einladungslink, neuen Link erzeugen, sperren, entsperren und löschen."""
 
 import datetime as dt
 
@@ -37,6 +37,11 @@ class InviteOut(BaseModel):
 
 class SuspendIn(BaseModel):
     suspended: bool
+
+
+class DeleteIn(BaseModel):
+    # Zur Sicherheit muss der Name der Familie eingetippt werden.
+    name: str
 
 
 def _out(family_id: int) -> ManagedFamilyOut:
@@ -87,3 +92,19 @@ def set_suspended(family_id: int, body: SuspendIn, _: OperatorSession) -> Manage
         raise ApiError(status.HTTP_404_NOT_FOUND, "families.not_found") from error
     logger.info("Familie %s %s", family_id, "gesperrt" if body.suspended else "entsperrt")
     return _out(family_id)
+
+
+@router.delete("/{family_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_family(family_id: int, body: DeleteIn, _: OperatorSession) -> None:
+    """Familie mit allen Daten endgültig löschen (z. B. eine Testfamilie)."""
+    if family_id == tenancy.FIRST:
+        raise ApiError(status.HTTP_409_CONFLICT, "families.first_not_deletable")
+    info = central.family(family_id)
+    if info is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "families.not_found")
+    if body.name.strip().casefold() != info.name.strip().casefold():
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "families.name_mismatch")
+    try:
+        families.delete_family(family_id)
+    except LookupError as error:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "families.not_found") from error
