@@ -119,4 +119,33 @@ describe('Familien verwalten', () => {
     await user.click(panel.getByRole('button', { name: 'Entsperren' }))
     expect(await panel.findByText('Eingerichtet · 1 Konto')).toBeVisible()
   })
+
+  it('löscht eine Familie erst, wenn ihr Name eingetippt ist', async () => {
+    const user = userEvent.setup()
+    let families = [OURS, GRANDMA]
+    const calls = mockSettings(true, {
+      'GET /api/families': () => Response.json(families),
+      'DELETE /api/families/2': () => {
+        families = [OURS]
+        return new Response(null, { status: 204 })
+      },
+    })
+    renderApp('/parents/settings')
+
+    const panel = await section()
+    expect(await panel.findByText('Oma und Opa')).toBeVisible()
+    await user.click(panel.getByRole('button', { name: 'Löschen' }))
+    expect(panel.getByText(/wird mit allen Daten endgültig gelöscht/)).toBeVisible()
+    const confirm = panel.getByRole('button', { name: 'Endgültig löschen' })
+    expect(confirm).toBeDisabled()
+
+    await user.type(panel.getByLabelText('Zum Bestätigen den Namen eintippen'), 'oma und opa')
+    await user.click(confirm)
+
+    expect(calls.find((c) => c.key === 'DELETE /api/families/2')?.body).toEqual({
+      name: 'oma und opa',
+    })
+    expect(await panel.findByText('Oma und Opa ist gelöscht.')).toBeVisible()
+    expect(panel.queryByRole('button', { name: 'Löschen' })).toBeNull()
+  })
 })

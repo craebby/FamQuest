@@ -6,11 +6,12 @@ bestehende Datenbank als erste Familie ein (mit ihren Konten) und migriert danac
 """
 
 import datetime as dt
+import shutil
 from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import create_engine, select, text
+from sqlalchemy import create_engine, delete, select, text
 
 from app import central, tenancy
 from app.config import get_settings
@@ -146,6 +147,34 @@ def set_suspended(family_id: int, suspended: bool) -> None:
         row.suspended = suspended
         db.commit()
     central.forget(family_id)
+
+
+def delete_family(family_id: int) -> central.FamilyInfo:
+    """Familie endgültig löschen: Eintrag, Konten, Datenbank und Uploads. Endgültig."""
+    from app.db import forget_engine
+
+    if family_id == tenancy.FIRST:
+        raise ValueError("Die erste Familie lässt sich nicht löschen")
+    with central.central_session() as db:
+        row = db.get(central.CentralFamily, family_id)
+        if row is None:
+            raise LookupError(family_id)
+        info = central.FamilyInfo(row.id, row.name, row.db_name, row.suspended)
+        db.execute(delete(central.Account).where(central.Account.family_id == family_id))
+        db.delete(row)
+        db.commit()
+    central.forget(family_id)
+    forget_engine(info.db_name)
+    admin = create_engine(get_settings().database_url("postgres"), isolation_level="AUTOCOMMIT")
+    try:
+        with admin.connect() as conn:
+            # Namen bildet FamQuest selbst (<POSTGRES_DB>_f<Nummer>), nie aus einer Eingabe.
+            conn.execute(text(f'DROP DATABASE IF EXISTS "{info.db_name}" WITH (FORCE)'))
+    finally:
+        admin.dispose()
+    shutil.rmtree(get_settings().upload_dir / f"f{family_id}", ignore_errors=True)
+    logger.info("Familie %s gelöscht: %s (%s)", info.id, info.name, info.db_name)
+    return info
 
 
 def invite_url(invite: str) -> str:

@@ -4,6 +4,7 @@ import HouseIcon from '~icons/fluent-emoji-flat/house-with-garden'
 import EnvelopeIcon from '~icons/fluent-emoji-flat/envelope-with-arrow'
 import LockIcon from '~icons/fluent-emoji-flat/locked'
 import UnlockIcon from '~icons/fluent-emoji-flat/unlocked'
+import TrashIcon from '~icons/fluent-emoji-flat/wastebasket'
 import CopyIcon from '~icons/lucide/copy'
 
 import {
@@ -11,6 +12,7 @@ import {
   type ManagedFamily,
   inviteUrl,
   useCreateFamily,
+  useDeleteFamily,
   useFamilies,
   useRenewInvite,
   useSuspendFamily,
@@ -28,12 +30,16 @@ export function FamiliesSection() {
   const create = useCreateFamily()
   const renew = useRenewInvite()
   const suspend = useSuspendFamily()
+  const remove = useDeleteFamily()
+  const [deleting, setDeleting] = useState<number | null>(null)
+  const [typed, setTyped] = useState('')
+  const [notice, setNotice] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [invite, setInvite] = useState<FamilyInvite | null>(null)
   const [confirm, setConfirm] = useState<number | null>(null)
   const language = i18n.resolvedLanguage ?? i18n.language
   const date = new Intl.DateTimeFormat(language, { dateStyle: 'medium' })
-  const error = create.error ?? renew.error ?? suspend.error ?? families.error
+  const error = create.error ?? renew.error ?? suspend.error ?? remove.error ?? families.error
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -61,6 +67,11 @@ export function FamiliesSection() {
     <Section title={t('families.section')}>
       <p className="-mt-2 text-base text-slate-500">{t('families.hint')}</p>
       {error ? <Alert>{errorMessage(t, error)}</Alert> : null}
+      {notice && (
+        <p role="status" className="text-lg font-semibold text-emerald-700">
+          {notice}
+        </p>
+      )}
       {invite && <InviteLink invite={invite} onDone={() => setInvite(null)} />}
 
       <ul className="flex flex-col gap-2">
@@ -132,7 +143,63 @@ export function FamiliesSection() {
                     {t('families.suspend')}
                   </Button>
                 )}
+                {deleting !== family.id && (
+                  <Button
+                    variant="danger"
+                    onClick={() => {
+                      setDeleting(family.id)
+                      setTyped('')
+                      setNotice(null)
+                    }}
+                  >
+                    <TrashIcon className="size-6" aria-hidden="true" />
+                    {t('families.delete')}
+                  </Button>
+                )}
               </div>
+            )}
+            {deleting === family.id && (
+              <form
+                className="flex w-full flex-col gap-3 rounded-2xl bg-red-50 p-4"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  remove.mutate(
+                    { id: family.id, name: typed },
+                    {
+                      onSuccess: () => {
+                        setDeleting(null)
+                        setNotice(t('families.deleted', { name: family.name }))
+                      },
+                    },
+                  )
+                }}
+              >
+                <p className="text-lg font-semibold text-red-800">
+                  {t('families.delete_warning', { name: family.name })}
+                </p>
+                <TextField
+                  label={t('families.delete_name')}
+                  value={typed}
+                  placeholder={family.name}
+                  autoComplete="off"
+                  onChange={(event) => setTyped(event.target.value)}
+                />
+                <div className="flex flex-wrap gap-3">
+                  <Button
+                    type="submit"
+                    variant="danger"
+                    disabled={
+                      remove.isPending ||
+                      typed.trim().toLowerCase() !== family.name.trim().toLowerCase()
+                    }
+                  >
+                    {t('families.delete_confirm')}
+                  </Button>
+                  <Button variant="secondary" onClick={() => setDeleting(null)}>
+                    {t('actions.cancel')}
+                  </Button>
+                </div>
+              </form>
             )}
           </li>
         ))}

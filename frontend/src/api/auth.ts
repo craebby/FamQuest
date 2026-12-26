@@ -150,3 +150,13 @@ export const useResetPin = () =>
   useMeMutation((data: { password: string; pin: string }) =>
     api<Me>('POST', '/parent/pin/reset', data),
   )
+
+/** Passwort des angemeldeten Kontos ändern; auf Wunsch andere Geräte abmelden. */
+export const useChangePassword = () =>
+  useMutation({
+    mutationFn: (data: {
+      current_password: string
+      new_password: string
+      logout_others: boolean
+    }) => api<void>('PUT', '/parent/password', data),
+  })

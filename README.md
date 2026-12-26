@@ -111,7 +111,7 @@ docker compose up -d --build
 ```
 
 `main` always has the latest state. For a fixed version, check out a
-[release](https://github.com/craebby/FamQuest/releases) instead, e.g. `git fetch --tags && git checkout v2.0.1`,
+[release](https://github.com/craebby/FamQuest/releases) instead, e.g. `git fetch --tags && git checkout v2.0.2`,
 then `docker compose up -d --build`.
 
 On macOS, use `sed -i ''` instead of `sed -i`, or simply edit `.env` by hand.
@@ -134,6 +134,8 @@ accounts can be registered through the interface.
   area has its own address (e.g. `/parents/routines`), so reloading keeps you where you are.
 - The PIN can be changed or switched off in the parents' area. Forgot the PIN? Set a new one with
   the account password.
+- The password can be changed under "Settings → Account" (current password plus the new one
+  twice); optionally all other devices are signed out at the same time.
 - After 5 wrong attempts (password or PIN), further attempts are blocked for 15 minutes.
 - Family name, family language and time zone can be changed under "Settings" in the parents' area.
   The time zone decides when a new day starts (default: Europe/Berlin).
@@ -1478,6 +1480,8 @@ docker compose exec app python -m app.cli suspend 2       # suspend family 2 (un
 
 A suspended family can no longer sign in, and its devices and keys stop working (within 30
 seconds). The first family can't be suspended. Each email address belongs to exactly one family.
+**Delete** removes a family for good, e.g. a test family: its accounts, database and uploads. To be
+safe, its name has to be typed in; the first family can't be deleted.
 **Backups:** `scripts/backup.sh` (see [Backup and restore](#backup-and-restore)) also saves the
 central list (`famquest-central-….dump`) and every further family as a file of its own
 (`famquest-f2-….dump` and so on). The pictures of all families are in `uploads-….tar.gz`, further

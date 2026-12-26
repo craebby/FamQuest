@@ -279,7 +279,7 @@ Manche Familien pflegen alle Termine in einem Kalender und erkennen die Person a
 - Je Familie getrennt: Migrationen beim Start, Kalender- und Mealie-Abgleich im Hintergrund, Uploads, API-Schlüssel (der Schlüssel trägt die Familie; bisherige gelten für die erste).
 - Verwaltung nur für den Betreiber (Elternbereich der ersten Familie): Familien sehen, per Einladungslink anlegen (die neue Familie richtet sich selbst ein wie beim ersten Start), sperren. Registrierung bleibt gesperrt.
 - Umsetzung Etappe 1: zentrale Datenbank `<POSTGRES_DB>_central` (Familien, Konten), weitere Familien in `<POSTGRES_DB>_f<Nummer>`; Session-Cookies weiterer Familien beginnen mit `f<Nummer>.`, API-Schlüssel mit `fq<Nummer>_` (ohne Kennung: erste Familie); Uploads unter `uploads/f<Nummer>/`; Migrationen beim Start per `python -m app.cli migrate`; Familien anlegen und sperren per Kommandozeile (`add-family`, `suspend`).
-- Umsetzung Etappe 2: Abschnitt „Familien“ unter Einstellungen im Elternbereich, nur für den Admin der ersten Familie (`operator` in `/auth/me`): Liste mit Status (eingerichtet, wartet mit Ablaufdatum des Links, gesperrt), „Familie anlegen“ mit Einladungslink zum Kopieren, „Neuer Link“ für noch nicht eingerichtete Familien, Sperren mit Rückfrage und Entsperren.
+- Umsetzung Etappe 2: Abschnitt „Familien“ unter Einstellungen im Elternbereich, nur für den Admin der ersten Familie (`operator` in `/auth/me`): Liste mit Status (eingerichtet, wartet mit Ablaufdatum des Links, gesperrt), „Familie anlegen“ mit Einladungslink zum Kopieren, „Neuer Link“ für noch nicht eingerichtete Familien, Sperren mit Rückfrage und Entsperren. Seit 2.0.2 auch Löschen (Konten, Datenbank, Uploads; nur mit eingetipptem Namen, nicht die erste Familie).
 - Umsetzung Etappe 3: `scripts/backup.sh` sichert zusätzlich die zentrale Liste und jede weitere Familie als eigene Datei; eine einzelne Familie lässt sich mit ihrem Dump und `uploads/f<Nummer>` zurückholen (README). Ein neuer Familienname im Elternbereich landet auch in der Übersicht des Betreibers.
 - Etappe 4 (aus Issue #1): **Apps & Links** – die Druck-Apps heißen jetzt allgemein Apps (`/api/apps`, Spalte `families.apps`, bis zu acht, mehr Symbole), eigener Abschnitt unter „Einstellungen“; mehrere teilen sich in der Leiste ein Puzzle-Symbol. **Abendmodus** – Schalter für die Familie (`/api/evening`); der Server rechnet in der Zeitzone der Familie: ab Sonnenuntergang (Open-Meteo, sonst 19:00) bis zum Ende des Nachtfensters des Bilderrahmens, wenn dessen Nachtmodus an ist, sonst 06:00. Am Display liegt dann eine warme, leicht dunkle Ebene über allem (Tippen geht durch); je Gerät abschaltbar unter „Dieses Gerät“.
 
@@ -296,6 +296,7 @@ Beim allerersten Start zeigt die App eine Setup-Seite mit Sprache (vorausgewähl
 **Konten und Familienmitglieder sind getrennt**
 
 - *User* = Login-Konto (E-Mail + Passwort). In Phase 1 gibt es nur den Admin; weitere Eltern-Konten kann der Admin optional anlegen.
+- Passwort ändern (seit 2.0.2): im Elternbereich unter „Einstellungen → Konto“ mit dem bisherigen Passwort; auf Wunsch werden alle anderen Sessions des Kontos beendet. Nicht in der Demo.
 - *FamilyMember* = Person im Haushalt, mit oder ohne Login. Kinder haben kein Passwort.
 - Ein FamilyMember kann optional mit einem User verknüpft sein. So sind echte Kinder-Konten später möglich, ohne das Modell umzubauen.
 

@@ -1,5 +1,6 @@
 from fastapi import APIRouter, status
 from pydantic import BaseModel
+from sqlalchemy import delete
 
 from app import central, tenancy
 from app.auth import (
@@ -14,7 +15,8 @@ from app.config import get_settings
 from app.demo_mode import NotInDemo
 from app.errors import ApiError
 from app.logs import logger
-from app.schemas import FamilyName, LanguageCode, MeResponse, Pin, Timezone
+from app.models import AuthSession
+from app.schemas import FamilyName, LanguageCode, MeResponse, Password, Pin, Timezone
 from app.security import hash_secret, login_limiter, pin_limiter, verify_secret
 
 router = APIRouter(prefix="/parent", tags=["parent"])
@@ -32,6 +34,13 @@ class FamilySettings(BaseModel):
     name: FamilyName
     default_language: LanguageCode
     timezone: Timezone
+
+
+class PasswordChangeRequest(BaseModel):
+    current_password: str
+    new_password: Password
+    # Andere Geräte abmelden; das Display am Kühlschrank bleibt sonst angemeldet.
+    logout_others: bool = False
 
 
 class PinResetRequest(BaseModel):
@@ -112,3 +121,32 @@ def reset_pin(body: PinResetRequest, auth_session: CurrentSession, db: DbSession
     unlock_parent_area(auth_session)
     db.commit()
     return me_response(db, auth_session)
+
+
+@router.put("/password", status_code=status.HTTP_204_NO_CONTENT, dependencies=[NotInDemo])
+def change_password(
+    body: PasswordChangeRequest, auth_session: ParentSession, db: DbSession
+) -> None:
+    """Passwort des angemeldeten Kontos ändern; das bisherige muss stimmen."""
+    user = auth_session.user
+    limit_key = f"email:{user.email}"
+    if login_limiter.is_blocked(limit_key):
+        raise ApiError(status.HTTP_429_TOO_MANY_REQUESTS, "auth.rate_limited")
+    if not verify_secret(user.password_hash, body.current_password):
+        login_limiter.record_failure(limit_key)
+        raise ApiError(status.HTTP_403_FORBIDDEN, "auth.wrong_password")
+
+    login_limiter.reset(limit_key)
+    user.password_hash = hash_secret(body.new_password)
+    if body.logout_others:
+        db.execute(
+            delete(AuthSession).where(
+                AuthSession.user_id == user.id, AuthSession.id != auth_session.id
+            )
+        )
+    db.commit()
+    logger.info(
+        "Passwort geändert: Konto %s%s",
+        user.id,
+        ", andere Geräte abgemeldet" if body.logout_others else "",
+    )

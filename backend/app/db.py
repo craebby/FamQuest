@@ -40,6 +40,14 @@ def engine_for(db_name: str) -> Engine:
         return _engines[db_name]
 
 
+def forget_engine(db_name: str) -> None:
+    """Verbindungen einer gelöschten Familie schließen."""
+    with _engines_lock:
+        engine_ = _engines.pop(db_name, None)
+    if engine_ is not None:
+        engine_.dispose()
+
+
 def current_engine() -> Engine:
     """Engine der Familie, die gerade dran ist (siehe app.tenancy)."""
     from app import central, tenancy

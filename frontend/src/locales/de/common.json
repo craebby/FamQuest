@@ -115,7 +115,14 @@
     "pin_saved": "Die neue PIN ist gespeichert.",
     "pin_disabled": "Die PIN ist abgeschaltet.",
     "account_section": "Konto",
-    "signed_in_as": "Angemeldet als {{email}}"
+    "signed_in_as": "Angemeldet als {{email}}",
+    "change_password": "Passwort ändern",
+    "current_password": "Bisheriges Passwort",
+    "new_password": "Neues Passwort",
+    "repeat_password": "Neues Passwort wiederholen",
+    "logout_others": "Auf allen anderen Geräten abmelden",
+    "logout_others_hint": "Sinnvoll, wenn jemand das alte Passwort kennt. Das Display am Kühlschrank muss sich dann neu anmelden.",
+    "password_saved": "Das neue Passwort ist gespeichert."
   },
   "parents_nav": {
     "label": "Bereiche des Elternbereichs",
@@ -395,7 +402,8 @@
       "invalid_credentials": "E-Mail oder Passwort ist falsch",
       "rate_limited": "Zu viele Versuche. Bitte warte ein paar Minuten.",
       "csrf_failed": "Sicherheitsprüfung fehlgeschlagen. Bitte lade die Seite neu.",
-      "family_suspended": "Diese Familie ist gesperrt. Bitte wende dich an den Betreiber."
+      "family_suspended": "Diese Familie ist gesperrt. Bitte wende dich an den Betreiber.",
+      "wrong_password": "Das bisherige Passwort stimmt nicht"
     },
     "setup": {
       "already_done": "Die Einrichtung ist bereits abgeschlossen",
@@ -559,7 +567,9 @@
     "families": {
       "not_found": "Diese Familie gibt es nicht",
       "already_set_up": "Diese Familie ist schon eingerichtet",
-      "first_not_suspendable": "Die erste Familie lässt sich nicht sperren"
+      "first_not_suspendable": "Die erste Familie lässt sich nicht sperren",
+      "first_not_deletable": "Die erste Familie lässt sich nicht löschen",
+      "name_mismatch": "Der eingetippte Name passt nicht zur Familie"
     }
   },
   "rewards": {
@@ -1535,7 +1545,12 @@
     "create": "Familie anlegen",
     "creating": "Wird angelegt …",
     "invite_ready": "Einladungslink für {{name}}",
-    "invite_hint": "Gültig 7 Tage und nur einmal. Wer ihn öffnet, richtet die Familie ein wie beim ersten Start. Am besten in einem privaten Fenster öffnen, sonst endet deine Anmeldung in diesem Browser."
+    "invite_hint": "Gültig 7 Tage und nur einmal. Wer ihn öffnet, richtet die Familie ein wie beim ersten Start. Am besten in einem privaten Fenster öffnen, sonst endet deine Anmeldung in diesem Browser.",
+    "delete": "Löschen",
+    "delete_warning": "{{name}} wird mit allen Daten endgültig gelöscht: Konten, Aufgaben, Punkte, Fotos und Kalender. Das lässt sich nicht rückgängig machen.",
+    "delete_name": "Zum Bestätigen den Namen eintippen",
+    "delete_confirm": "Endgültig löschen",
+    "deleted": "{{name}} ist gelöscht."
   },
   "evening": {
     "section": "Abendmodus",

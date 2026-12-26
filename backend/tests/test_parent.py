@@ -169,3 +169,59 @@ def test_update_family_validates_and_needs_pin(client, parent):
         headers=csrf(parent),
     )
     assert locked.status_code == 403
+
+
+def change_password(client, me, current=SETUP_DATA["password"], new="ganz-neu-4567", **extra):
+    body = {"current_password": current, "new_password": new, **extra}
+    return client.put("/api/parent/password", json=body, headers=csrf(me))
+
+
+def login(client, password):
+    return client.post("/api/auth/login", json={"email": SETUP_DATA["email"], "password": password})
+
+
+def test_change_password(client, parent):
+    response = change_password(client, parent)
+
+    assert response.status_code == 204
+    # Dieses Gerät bleibt angemeldet; danach gilt nur noch das neue Passwort.
+    assert client.get("/api/auth/me").status_code == 200
+    assert login(client, SETUP_DATA["password"]).status_code == 401
+    assert login(client, "ganz-neu-4567").status_code == 200
+
+
+def test_change_password_can_sign_out_other_devices(client, parent):
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    with TestClient(app) as fridge:
+        assert login(fridge, SETUP_DATA["password"]).status_code == 200
+        assert change_password(client, parent).status_code == 204
+        assert fridge.get("/api/auth/me").status_code == 200
+
+        assert login(fridge, "ganz-neu-4567").status_code == 200
+        me = client.get("/api/auth/me").json()
+        response = change_password(
+            client, me, current="ganz-neu-4567", new="noch-neuer-890", logout_others=True
+        )
+
+        assert response.status_code == 204
+        assert fridge.get("/api/auth/me").status_code == 401
+        assert client.get("/api/auth/me").status_code == 200
+
+
+def test_change_password_needs_the_current_one(client, parent):
+    response = change_password(client, parent, current="falsch-falsch")
+
+    assert response.status_code == 403
+    assert response.json() == {"code": "auth.wrong_password"}
+    assert login(client, SETUP_DATA["password"]).status_code == 200
+
+
+def test_change_password_checks_length_and_pin(client, admin, parent):
+    response = change_password(client, parent, new="kurz")
+
+    assert response.status_code == 422
+    assert client.post("/api/parent/lock", headers=csrf(parent)).status_code == 200
+    assert change_password(client, admin).json() == {"code": "parent.locked"}
