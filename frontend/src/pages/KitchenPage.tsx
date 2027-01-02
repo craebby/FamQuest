@@ -17,6 +17,7 @@ import { useNow } from '../useNow'
 import { formatLongDate } from '../weekdays'
 import { ChoresPage } from './ChoresPage'
 import { ShoppingPage } from './ShoppingPage'
+import { APP_IDLE_MS } from './AppsPage'
 import { APP_ICONS } from './apps/icons'
 import { NewEventToday } from './calendar/NewEventButton'
 import { NightScreen } from './frame/NightScreen'
@@ -83,6 +84,9 @@ export function KitchenPage() {
     setPage(index)
   }
 
+  // Eine geöffnete App (z. B. Druck) schließt sich nach längerer Ruhe, damit wieder Küche und
+  // Nachtbildschirm kommen.
+  useIdleTimeout(printApp ? APP_IDLE_MS : null, () => setPrinting(null))
   useIdleTimeout(KITCHEN_IDLE_MS, () => {
     show(0, 'auto')
     setAwake(false)

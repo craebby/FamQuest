@@ -1,9 +1,10 @@
-import { screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { App } from '../api/apps'
 import i18n from '../i18n'
+import { APP_IDLE_MS } from './AppsPage'
 import { makeMe, makeToday, mockApi, renderApp, setupDone } from '../test/utils'
 
 beforeEach(async () => {
@@ -11,6 +12,7 @@ beforeEach(async () => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllGlobals()
 })
 
@@ -66,6 +68,23 @@ describe('Eigene Apps', () => {
       'aria-current',
       'page',
     )
+  })
+
+  it('geht nach fünf Minuten Ruhe zurück zu „Heute“, ein Tipp in die App zählt als Eingabe', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    mockApps([HORSES])
+    renderApp('/apps/1')
+    await screen.findByTitle('Pferdekarten')
+
+    await act(() => vi.advanceTimersByTimeAsync(APP_IDLE_MS - 60 * 1000))
+    // Ein Tipp in den Rahmen nimmt dem Fenster den Fokus; mehr verrät die eingebettete Seite nicht.
+    fireEvent.blur(window)
+    await act(() => vi.advanceTimersByTimeAsync(APP_IDLE_MS - 60 * 1000))
+    expect(screen.getByTitle('Pferdekarten')).toBeInTheDocument()
+
+    await act(() => vi.advanceTimersByTimeAsync(60 * 1000 + 100))
+    expect(screen.queryByTitle('Pferdekarten')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Heute' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('fehlt in der Leiste ohne App', async () => {

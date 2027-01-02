@@ -111,7 +111,7 @@ docker compose up -d --build
 ```
 
 `main` always has the latest state. For a fixed version, check out a
-[release](https://github.com/craebby/FamQuest/releases) instead, e.g. `git fetch --tags && git checkout v2.0.2`,
+[release](https://github.com/craebby/FamQuest/releases) instead, e.g. `git fetch --tags && git checkout v2.0.3`,
 then `docker compose up -d --build`.
 
 On macOS, use `sed -i ''` instead of `sed -i`, or simply edit `.env` by hand.
@@ -1200,7 +1200,8 @@ open pop-ups. If a page needs a key, put it into the address if the page support
 the browser blocks it inside FamQuest; then make the app reachable over HTTPS as well (e.g. through
 the same reverse proxy) or open FamQuest over `http://` on that device. Some sites forbid being
 embedded at all (`X-Frame-Options`); their frame stays empty. The print apps of 1.6 move here
-automatically.
+automatically. After five minutes without input an app goes back to Today (in the kitchen view it
+closes), so the picture frame and the night screen take over again.
 
 ### Home Assistant
 

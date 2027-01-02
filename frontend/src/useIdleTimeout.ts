@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 
-const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const
+// `blur`: Ein Tipp in eine eingebettete Seite (Druck-App, Mealie) nimmt dem Fenster den Fokus; mehr
+// verrät der Rahmen nicht, es zählt aber als Eingabe.
+const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'blur'] as const
 
 /** Ruft `onIdle` auf, wenn so lange keine Eingabe erfolgt ist; `null` schaltet das ab. */
 export function useIdleTimeout(timeoutMs: number | null, onIdle: () => void) {
