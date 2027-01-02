@@ -1,10 +1,11 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { DEFAULT_FRAME_SETTINGS, type FrameSettings } from '../api/frame'
 import type { MealWeek } from '../api/meals'
 import i18n from '../i18n'
+import { APP_IDLE_MS } from './AppsPage'
 import {
   makeChorePlan,
   makeMe,
@@ -150,6 +151,28 @@ describe('Küchenansicht', () => {
       'http://druck.fritz.box:8200/pferd',
     )
     await user.click(dialog.getByRole('button', { name: 'Pferdekarten schließen' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('schließt eine offene App nach fünf Minuten Ruhe', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    mockKitchen(
+      {},
+      {
+        'GET /api/apps': Response.json([
+          { name: 'Pferdekarten', url: 'http://druck.fritz.box:8200/pferd', icon: 'horse-face' },
+        ]),
+      },
+    )
+    renderApp('/kitchen')
+
+    const tabs = within(await screen.findByRole('navigation', { name: 'Seiten der Küchenansicht' }))
+    await user.click(await tabs.findByRole('button', { name: 'Pferdekarten' }))
+    expect(screen.getByRole('dialog', { name: 'Pferdekarten' })).toBeInTheDocument()
+    await act(() => vi.advanceTimersByTimeAsync(APP_IDLE_MS - 1000))
+    expect(screen.getByRole('dialog', { name: 'Pferdekarten' })).toBeInTheDocument()
+    await act(() => vi.advanceTimersByTimeAsync(1100))
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 

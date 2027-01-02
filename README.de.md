@@ -113,7 +113,7 @@ docker compose up -d --build
 ```
 
 `main` hat immer den neuesten Stand. Für eine feste Version stattdessen ein
-[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v2.0.2`,
+[Release](https://github.com/craebby/FamQuest/releases) auschecken, z. B. `git fetch --tags && git checkout v2.0.3`,
 danach `docker compose up -d --build`.
 
 Unter macOS `sed -i ''` statt `sed -i` verwenden oder die `.env` einfach von Hand bearbeiten.
@@ -1235,7 +1235,9 @@ die Seite das kann (z. B. `https://druck.example.de/?key=…`). Läuft FamQuest 
 nur über `http://`, blockiert der Browser sie in FamQuest; dann die App ebenfalls per HTTPS
 erreichbar machen (z. B. über denselben Reverse Proxy) oder FamQuest an diesem Gerät über
 `http://` öffnen. Manche Seiten verbieten das Einbetten ganz (`X-Frame-Options`); ihr Rahmen bleibt
-leer. Die Druck-Apps aus 1.6 ziehen automatisch hierher um.
+leer. Die Druck-Apps aus 1.6 ziehen automatisch hierher um. Nach fünf Minuten ohne Eingabe geht es
+von einer App zurück zu „Heute“ (in der Küchenansicht schließt sie sich), damit Bilderrahmen und
+Nachtbildschirm wieder übernehmen.
 
 ### Home Assistant
 

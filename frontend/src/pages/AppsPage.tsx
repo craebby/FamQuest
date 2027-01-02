@@ -1,11 +1,18 @@
 import { useTranslation } from 'react-i18next'
-import { Link, Navigate, useParams } from 'react-router'
+import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import ExternalIcon from '~icons/lucide/external-link'
 
 import { type App, useApps } from '../api/apps'
 import { opensInTab } from '../mixedContent'
+import { useIdleTimeout } from '../useIdleTimeout'
 import { APP_ICONS, appPath } from './apps/icons'
 import { MealieFrame } from './mealie/MealieFrame'
+
+/**
+ * Nach so langer Ruhe geht es zurück zu „Heute“ (dort startet später der Bilderrahmen). Tippen in der
+ * eingebetteten Seite sieht FamQuest nicht, deshalb großzügig statt der einen Minute anderer Seiten.
+ */
+export const APP_IDLE_MS = 5 * 60 * 1000
 
 /**
  * Eigene Apps (Druckstation, Server-Übersicht …) als eigene Seite (`/apps/1`, …), eingebettet statt in einem neuen Fenster: Browser im
@@ -16,6 +23,8 @@ export function AppsPage() {
   const { t } = useTranslation()
   const { number } = useParams()
   const query = useApps()
+  const navigate = useNavigate()
+  useIdleTimeout(APP_IDLE_MS, () => navigate('/'))
   if (query.isPending) {
     return (
       <p role="status" className="p-6 text-xl text-slate-600">
